@@ -1,0 +1,38 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+const API_URL = process.env.API_URL ?? "http://localhost:3002";
+const AUTH_PAGES = ["/signin", "/signup"];
+
+async function hasSession(request: NextRequest) {
+  const cookie = request.headers.get("cookie");
+  if (!cookie) return false;
+  try {
+    const res = await fetch(`${API_URL}/api/auth/get-session`, {
+      headers: { cookie },
+      cache: "no-store",
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return Boolean(data?.session);
+  } catch {
+    return false;
+  }
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const isAuthPage = AUTH_PAGES.includes(pathname);
+  const signedIn = await hasSession(request);
+
+  if (!signedIn && !isAuthPage) {
+    return NextResponse.redirect(new URL("/signin", request.url));
+  }
+  if (signedIn && isAuthPage) {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)"],
+};

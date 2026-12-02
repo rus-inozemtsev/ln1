@@ -1,0 +1,14 @@
+{
+  "name": "ln1",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "packageManager": "bun@1.4.5",
+  "trustedDependencies": ["sharp", "unrs-resolver"],
+  "devDependencies": {
+    "turbo": "^2.11.13"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build"
+  }
+}
