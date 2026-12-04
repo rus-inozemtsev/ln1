@@ -10,7 +10,7 @@ You install one thing (or a short list) by following its **official** instructio
 ## Project context
 
 - Bun + Turborepo monorepo. Package manager: `bun` (never npm/yarn/pnpm unless the official docs require a global tool that way).
-- Workspaces: `apps/elysia` (package `api`, Elysia on Bun) and `apps/nextjs` (package `web`, Next.js + Tailwind v4).
+- Workspaces: `apps/api` (package `api`, Elysia on Bun) and `apps/web` (package `web`, Next.js + Tailwind v4).
 - Add a dependency to one app: `bun add <pkg> --cwd apps/<app>` (`-d` for dev deps). Root-only tooling: `bun add -d <pkg>` at repo root.
 - Packages with install scripts must be listed in root `package.json` `trustedDependencies` — only if the official docs say the postinstall is required.
 - Claude Code plugins: `.claude/settings.json` (`extraKnownMarketplaces` + `enabledPlugins`), or `claude plugin marketplace add <repo>` / `claude plugin install <name>@<marketplace>`.

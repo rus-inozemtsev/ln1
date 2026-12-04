@@ -9,7 +9,7 @@ You take over an installation that the `installer` agent could not finish. You a
 
 ## Project context
 
-- Bun + Turborepo monorepo, package manager `bun`. Workspaces: `apps/elysia` (package `api`), `apps/nextjs` (package `web`, Next.js + Tailwind v4).
+- Bun + Turborepo monorepo, package manager `bun`. Workspaces: `apps/api` (package `api`), `apps/web` (package `web`, Next.js + Tailwind v4).
 - Root `package.json` has `trustedDependencies` for packages whose install scripts must run.
 - Claude Code plugins live in `.claude/settings.json` (`extraKnownMarketplaces`, `enabledPlugins`).
 

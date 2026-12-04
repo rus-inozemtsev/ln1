@@ -14,7 +14,7 @@ Do not run the installation yourself. Delegate it.
 
 Launch the Agent tool with `subagent_type: "installer"`. In the prompt include:
 - what to install (name, and version if the user gave one),
-- the target (`apps/nextjs`, `apps/elysia`, repo root, or `.claude/settings.json` for Claude Code plugins); if the user did not say and it is not obvious, ask them before launching,
+- the target (`apps/web`, `apps/api`, repo root, or `.claude/settings.json` for Claude Code plugins); if the user did not say and it is not obvious, ask them before launching,
 - any extra requirements from the user (dev dependency, specific config).
 
 ## 2. Check the result

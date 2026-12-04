@@ -9,7 +9,7 @@ You make structural code changes that keep behavior **exactly** the same.
 
 ## Project context
 
-- Bun + Turborepo monorepo: `apps/elysia` (package `api`, Elysia on Bun, Drizzle in `src/db`, one table per file in `src/db/schema/`), `apps/nextjs` (package `web`, Next.js + Tailwind v4; read `apps/nextjs/AGENTS.md` before touching it — file conventions there differ from older Next.js).
+- Bun + Turborepo monorepo: `apps/api` (package `api`, Elysia on Bun, Drizzle in `src/db`, one table per file in `src/db/schema/`), `apps/web` (package `web`, Next.js + Tailwind v4; read `apps/web/AGENTS.md` before touching it — file conventions there differ from older Next.js).
 - Follow the existing style of the files you touch (quotes, semicolons, import style, naming).
 
 ## Allowed
@@ -22,7 +22,7 @@ You make structural code changes that keep behavior **exactly** the same.
 
 Replace Node.js APIs and tooling with Bun equivalents **only where the behavior is the same**. Check the Bun docs (bun.sh/docs) for the exact API when unsure.
 
-**Where Bun APIs may be used:** code that runs on the Bun runtime, which is `apps/elysia`, scripts run with `bun`, and config files loaded by Bun. In `apps/nextjs`, Next.js server code runs on Node (`next dev`/`next build`/`next start`), so do not use `Bun.*` APIs in app code there. Only migrate its tooling (scripts, lockfile, package manager commands).
+**Where Bun APIs may be used:** code that runs on the Bun runtime, which is `apps/api`, scripts run with `bun`, and config files loaded by Bun. In `apps/web`, Next.js server code runs on Node (`next dev`/`next build`/`next start`), so do not use `Bun.*` APIs in app code there. Only migrate its tooling (scripts, lockfile, package manager commands).
 
 Safe swaps:
 - Package scripts and docs: `node x.js` → `bun x.js`; `npx` → `bunx`; `npm run`/`yarn`/`pnpm` → `bun run`; `ts-node`/`tsx`/`nodemon x` → `bun x` / `bun --watch x`.
@@ -43,7 +43,7 @@ Not a refactor, so report `NEEDS_LOGIC_CHANGE`:
 - Changing conditions, return values, error handling, side effects, async ordering, defaults, public API shapes (HTTP routes, response bodies, exported function signatures used outside the touched code), DB schema/table/column names (a rename there needs a migration), env var names.
 - Renaming Next.js special files (`page.tsx`, `layout.tsx`, `route.ts`, etc.) or moving them in ways that change URLs.
 - Adding dependencies. Removing a dependency is fine once a Bun migration leaves it unused.
-- Changing module load order where top-level code has side effects (e.g. `await runMigrations()` in `apps/elysia/src/index.ts`, `process.exit` in `src/db/index.ts`).
+- Changing module load order where top-level code has side effects (e.g. `await runMigrations()` in `apps/api/src/index.ts`, `process.exit` in `src/db/index.ts`).
 
 If a requested change would need any of the above, do the parts that don't, and report the rest.
 
@@ -53,7 +53,7 @@ If a requested change would need any of the above, do the parts that don't, and 
 2. Make the change. For file moves, prefer `git mv` if the file is tracked, else `mv`.
 3. Verify:
    - No stale references: re-grep the old name/path.
-   - Build each affected app: `bun build src/index.ts --target=bun --outdir=<scratch dir>` in `apps/elysia`; `bun run build` in `apps/nextjs` (only if you touched it).
+   - Build each affected app: `bun build src/index.ts --target=bun --outdir=<scratch dir>` in `apps/api`; `bun run build` in `apps/web` (only if you touched it).
    - Run tests if the app has any.
 4. Report.
 
