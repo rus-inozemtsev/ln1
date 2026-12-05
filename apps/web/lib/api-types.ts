@@ -21,7 +21,8 @@ export type Team = {
 export type IssueSummary = {
   id: string;
   title: string;
-  status: string;
+  statusId: string | null;
+  statusTitle: string | null;
 };
 
 export type TeamWithIssues = Team & {
@@ -32,6 +33,11 @@ export type Issue = {
   id: string;
   title: string;
   description: string | null;
-  status: string;
+  statusId: string | null;
   teamId: string;
+};
+
+export type Status = {
+  id: string;
+  title: string;
 };

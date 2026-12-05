@@ -5,3 +5,4 @@ export { verification } from "@/db/schema/verification";
 export { workspace } from "@/db/schema/workspace";
 export { team } from "@/db/schema/team";
 export { issue } from "@/db/schema/issue";
+export { status } from "@/db/schema/status";

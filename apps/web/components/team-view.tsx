@@ -4,6 +4,7 @@ import { use } from "react";
 import Link from "next/link";
 import { CreateIssueDialog } from "@/components/create-issue-dialog";
 import { PageStatus } from "@/components/page-status";
+import { buttonVariants } from "@/components/ui/button";
 import type { TeamWithIssues } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
 
@@ -27,7 +28,15 @@ export function TeamView({
         </Link>
         <div className="flex items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold">{data.title}</h1>
-          <CreateIssueDialog workspaceId={data.workspaceId} teamId={data.id} />
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/${data.workspaceId}/${data.id}/settings`}
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Settings
+            </Link>
+            <CreateIssueDialog workspaceId={data.workspaceId} teamId={data.id} />
+          </div>
         </div>
       </div>
       {data.issues.length === 0 ? (
@@ -38,9 +47,10 @@ export function TeamView({
             <li key={issue.id}>
               <Link
                 href={`/${data.workspaceId}/${data.id}/${issue.id}`}
-                className="block rounded-lg border px-4 py-3 text-sm font-medium hover:bg-muted"
+                className="flex items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm font-medium hover:bg-muted"
               >
-                {issue.title}
+                <span className="truncate">{issue.title}</span>
+                <span className="shrink-0 text-muted-foreground">{issue.statusTitle ?? "No status"}</span>
               </Link>
             </li>
           ))}

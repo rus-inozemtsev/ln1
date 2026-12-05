@@ -1,7 +1,7 @@
 import { Elysia, t } from "elysia";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { issue, team, workspace } from "@/db/tables";
+import { issue, status as statusTable, team, workspace } from "@/db/tables";
 import { auth } from "@/lib/auth";
 
 const UUID_RE =
@@ -47,7 +47,7 @@ async function findOwnedTeam(
 }
 
 /**
- * Workspace, team and issue endpoints under `/api`. Every route requires a session
+ * Workspace, team, issue and status endpoints under `/api`. Every route requires a session
  * (401 otherwise). Only the workspace owner may access a workspace and its
  * teams; anyone else gets 404.
  */
@@ -114,8 +114,14 @@ export const workspaceRoutes = new Elysia({ prefix: "/api" })
       );
       if (!found) return status(404, "Not Found");
       const issues = await db
-        .select({ id: issue.id, title: issue.title, status: issue.status })
+        .select({
+          id: issue.id,
+          title: issue.title,
+          statusId: issue.statusId,
+          statusTitle: statusTable.title,
+        })
         .from(issue)
+        .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
         .where(eq(issue.teamId, found.id))
         .orderBy(asc(issue.createdAt));
       return { ...found, issues };
@@ -141,7 +147,7 @@ export const workspaceRoutes = new Elysia({ prefix: "/api" })
           id: issue.id,
           title: issue.title,
           description: issue.description,
-          status: issue.status,
+          statusId: issue.statusId,
           teamId: issue.teamId,
         });
       return created;
@@ -168,7 +174,7 @@ export const workspaceRoutes = new Elysia({ prefix: "/api" })
           id: issue.id,
           title: issue.title,
           description: issue.description,
-          status: issue.status,
+          statusId: issue.statusId,
           teamId: issue.teamId,
         })
         .from(issue)
@@ -176,6 +182,138 @@ export const workspaceRoutes = new Elysia({ prefix: "/api" })
         .limit(1);
       if (!row) return status(404, "Not Found");
       return row;
+    },
+    { auth: true },
+  )
+  .patch(
+    "/workspaces/:workspaceId/teams/:teamId/issues/:issueId",
+    async ({ user, params, body, status }) => {
+      const found = await findOwnedTeam(
+        params.workspaceId,
+        params.teamId,
+        user.id,
+      );
+      if (!found || !isUuid(params.issueId)) return status(404, "Not Found");
+      const title = body.title.trim();
+      if (!title) return status(422, "Title is required");
+      const description = body.description?.trim() ? body.description : null;
+      const statusId = body.statusId ?? null;
+      if (statusId !== null) {
+        if (!isUuid(statusId)) return status(422, "Unknown status");
+        const [owned] = await db
+          .select({ id: statusTable.id })
+          .from(statusTable)
+          .where(
+            and(eq(statusTable.id, statusId), eq(statusTable.teamId, found.id)),
+          )
+          .limit(1);
+        if (!owned) return status(422, "Unknown status");
+      }
+      const [updated] = await db
+        .update(issue)
+        .set({ title, description, statusId })
+        .where(and(eq(issue.id, params.issueId), eq(issue.teamId, found.id)))
+        .returning({
+          id: issue.id,
+          title: issue.title,
+          description: issue.description,
+          statusId: issue.statusId,
+          teamId: issue.teamId,
+        });
+      if (!updated) return status(404, "Not Found");
+      return updated;
+    },
+    {
+      auth: true,
+      body: t.Object({
+        title: t.String({ minLength: 1 }),
+        description: t.Optional(t.String()),
+        statusId: t.Optional(t.Nullable(t.String())),
+      }),
+    },
+  )
+  .get(
+    "/workspaces/:workspaceId/teams/:teamId/statuses",
+    async ({ user, params, status }) => {
+      const found = await findOwnedTeam(
+        params.workspaceId,
+        params.teamId,
+        user.id,
+      );
+      if (!found) return status(404, "Not Found");
+      return db
+        .select({ id: statusTable.id, title: statusTable.title })
+        .from(statusTable)
+        .where(eq(statusTable.teamId, found.id))
+        .orderBy(asc(statusTable.createdAt));
+    },
+    { auth: true },
+  )
+  .post(
+    "/workspaces/:workspaceId/teams/:teamId/statuses",
+    async ({ user, params, body, status }) => {
+      const found = await findOwnedTeam(
+        params.workspaceId,
+        params.teamId,
+        user.id,
+      );
+      if (!found) return status(404, "Not Found");
+      const title = body.title.trim();
+      if (!title) return status(422, "Title is required");
+      const [created] = await db
+        .insert(statusTable)
+        .values({ title, teamId: found.id })
+        .returning({ id: statusTable.id, title: statusTable.title });
+      return created;
+    },
+    { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
+  )
+  .patch(
+    "/workspaces/:workspaceId/teams/:teamId/statuses/:statusId",
+    async ({ user, params, body, status }) => {
+      const found = await findOwnedTeam(
+        params.workspaceId,
+        params.teamId,
+        user.id,
+      );
+      if (!found || !isUuid(params.statusId)) return status(404, "Not Found");
+      const title = body.title.trim();
+      if (!title) return status(422, "Title is required");
+      const [updated] = await db
+        .update(statusTable)
+        .set({ title })
+        .where(
+          and(
+            eq(statusTable.id, params.statusId),
+            eq(statusTable.teamId, found.id),
+          ),
+        )
+        .returning({ id: statusTable.id, title: statusTable.title });
+      if (!updated) return status(404, "Not Found");
+      return updated;
+    },
+    { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
+  )
+  .delete(
+    "/workspaces/:workspaceId/teams/:teamId/statuses/:statusId",
+    async ({ user, params, status }) => {
+      const found = await findOwnedTeam(
+        params.workspaceId,
+        params.teamId,
+        user.id,
+      );
+      if (!found || !isUuid(params.statusId)) return status(404, "Not Found");
+      const [deleted] = await db
+        .delete(statusTable)
+        .where(
+          and(
+            eq(statusTable.id, params.statusId),
+            eq(statusTable.teamId, found.id),
+          ),
+        )
+        .returning({ id: statusTable.id });
+      if (!deleted) return status(404, "Not Found");
+      return deleted;
     },
     { auth: true },
   );

@@ -3,8 +3,7 @@
 import { use } from "react";
 import Link from "next/link";
 import { CreateTeamDialog } from "@/components/create-team-dialog";
-import { PageStatus } from "@/components/page-status";
-import type { WorkspaceWithTeams } from "@/lib/api-types";
+import { PageStatus } from "@/components/page-status";import type { WorkspaceWithTeams } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
 
 export function WorkspaceView({ params }: { params: Promise<{ workspaceId: string }> }) {

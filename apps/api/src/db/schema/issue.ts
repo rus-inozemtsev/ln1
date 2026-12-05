@@ -1,6 +1,7 @@
 import { pgTable, text, timestamp, uuid, index } from "drizzle-orm/pg-core";
 import { team } from "@/db/schema/team";
 import { user } from "@/db/schema/user";
+import { status } from "@/db/schema/status";
 
 export const issue = pgTable(
   "issue",
@@ -10,7 +11,9 @@ export const issue = pgTable(
       .$defaultFn(() => Bun.randomUUIDv7()),
     title: text("title").notNull(),
     description: text("description"),
-    status: text("status").notNull().default("todo"),
+    statusId: uuid("status_id").references(() => status.id, {
+      onDelete: "set null",
+    }),
     teamId: uuid("team_id")
       .notNull()
       .references(() => team.id, { onDelete: "cascade" }),
@@ -29,5 +32,6 @@ export const issue = pgTable(
   (table) => [
     index("issue_teamId_idx").on(table.teamId),
     index("issue_assigneeId_idx").on(table.assigneeId),
+    index("issue_statusId_idx").on(table.statusId),
   ],
 );
