@@ -47,11 +47,11 @@ async function findOwnedTeam(
 }
 
 /**
- * Workspace, team, issue and status endpoints under `/api`. Every route requires a session
+ * Workspace, team, issue and status endpoints. Every route requires a session
  * (401 otherwise). Only the workspace owner may access a workspace and its
  * teams; anyone else gets 404.
  */
-export const workspaceRoutes = new Elysia({ prefix: "/api" })
+export const workspaceRoutes = new Elysia()
   .macro({
     auth: {
       async resolve({ status, request: { headers } }) {

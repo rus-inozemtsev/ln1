@@ -1,8 +1,14 @@
 import type { NextConfig } from "next";
 
+const apiUrl = process.env.API_URL;
+if (!apiUrl) throw new Error("API_URL is not set. Define it in apps/web/.env.");
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  allowedDevOrigins: ["49.13.14.15"],
+  output: "standalone",
+  allowedDevOrigins: (process.env.ALLOWED_DEV_ORIGINS ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
   experimental: {
     agentFeedback: true,
   },
@@ -13,11 +19,11 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/api/auth/:path*",
-        destination: `${process.env.API_URL ?? "http://localhost:3002"}/api/auth/:path*`,
+        destination: `${apiUrl}/api/auth/:path*`,
       },
       {
         source: "/api/:path*",
-        destination: `${process.env.API_URL ?? "http://localhost:3002"}/api/:path*`,
+        destination: `${apiUrl}/:path*`,
       },
     ];
   },

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const API_URL = process.env.API_URL ?? "http://localhost:3002";
+const API_URL = process.env.API_URL;
+if (!API_URL) throw new Error("API_URL is not set. Define it in apps/web/.env.");
 const AUTH_PAGES = ["/signin", "/signup"];
 
 async function hasSession(request: NextRequest) {
