@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ln1": {
+      "type": "http",
+      "url": "https://api.ln1.one/mcp"
+    }
+  }
+}
