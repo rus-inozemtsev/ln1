@@ -85,6 +85,23 @@ export const workspaceRoutes = new Elysia()
     },
     { auth: true },
   )
+  .patch(
+    "/workspaces/:workspaceId",
+    async ({ user, params, body, status }) => {
+      const found = await findOwnedWorkspace(params.workspaceId, user.id);
+      if (!found) return status(404, "Not Found");
+      const title = body.title.trim();
+      if (!title) return status(422, "Title is required");
+      const [updated] = await db
+        .update(workspace)
+        .set({ title })
+        .where(eq(workspace.id, found.id))
+        .returning({ id: workspace.id, title: workspace.title });
+      if (!updated) return status(404, "Not Found");
+      return updated;
+    },
+    { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
+  )
   .post(
     "/workspaces/:workspaceId/teams",
     async ({ user, params, body, status }) => {

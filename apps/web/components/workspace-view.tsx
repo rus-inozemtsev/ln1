@@ -5,10 +5,11 @@ import Link from "next/link";
 import { CreateTeamDialog } from "@/components/create-team-dialog";
 import { PageStatus } from "@/components/page-status";import type { WorkspaceWithTeams } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
+import { WorkspaceSettingsDialog } from "@/components/workspace-settings-dialog";
 
 export function WorkspaceView({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = use(params);
-  const { data, error, notFound } = useApi<WorkspaceWithTeams>(`/api/workspaces/${workspaceId}`);
+  const { data, error, notFound, mutate } = useApi<WorkspaceWithTeams>(`/api/workspaces/${workspaceId}`);
 
   if (notFound) return <PageStatus>Workspace not found.</PageStatus>;
   if (error) return <PageStatus>Could not load the workspace.</PageStatus>;
@@ -18,7 +19,10 @@ export function WorkspaceView({ params }: { params: Promise<{ workspaceId: strin
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">{data.title}</h1>
-        <CreateTeamDialog workspaceId={data.id} />
+        <div className="flex items-center gap-2">
+          <WorkspaceSettingsDialog workspace={data} onSaved={() => void mutate()} />
+          <CreateTeamDialog workspaceId={data.id} />
+        </div>
       </div>
       {data.teams.length === 0 ? (
         <PageStatus>No teams yet.</PageStatus>
