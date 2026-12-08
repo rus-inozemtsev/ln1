@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { openAPI } from "better-auth/plugins";
 import { db } from "@/db";
 import * as schema from "@/db/tables";
 import { initializeUser } from "@/lib/initialize-user";
@@ -14,6 +15,7 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     autoSignIn: true,
   },
+  plugins: [openAPI({ disableDefaultReference: true })],
   databaseHooks: {
     session: {
       create: {

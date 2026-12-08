@@ -3,13 +3,21 @@ import { openapi } from "@elysiajs/openapi";
 import { cors } from "@elysiajs/cors";
 import { runMigrations } from "@/db/migrate";
 import { auth } from "@/lib/auth";
+import { authOpenAPI } from "@/lib/auth-openapi";
 import { env } from "@/lib/env";
 import { workspaceRoutes } from "@/routes/workspace-routes";
 
 await runMigrations();
 
 const app = new Elysia()
-  .use(openapi())
+  .use(
+    openapi({
+      documentation: {
+        info: { title: "LN1 Documentation", version: "1.0.0" },
+        ...authOpenAPI,
+      },
+    })
+  )
   .use(
     cors({
       origin: env.trustedOrigins,
