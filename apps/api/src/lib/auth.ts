@@ -24,8 +24,9 @@ export const auth = betterAuth({
     },
   },
   advanced: {
-    // Traefik sets X-Forwarded-For and the Next.js rewrite passes it on to the API.
-    ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
+    // X-Forwarded-For arrives as "client, traefik, ..." (Traefik and the Next.js rewrite
+    // each add a hop). Trust private Docker hops so the client IP is the first public one.
+    ipAddress: { trustedProxies: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"] },
   },
   // BETTER_AUTH_URL, BETTER_AUTH_SECRET and BETTER_AUTH_TRUSTED_ORIGINS are read from env.
 });
