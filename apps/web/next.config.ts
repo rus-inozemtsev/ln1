@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        // OAuth discovery for MCP clients: the issuer is this origin's /api/auth.
+        source: "/.well-known/:path*",
+        destination: `${apiUrl}/.well-known/:path*`,
+      },
+      {
         source: "/api/auth/:path*",
         destination: `${apiUrl}/api/auth/:path*`,
       },

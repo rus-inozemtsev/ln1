@@ -5,6 +5,7 @@ import { runMigrations } from "@/db/migrate";
 import { auth } from "@/lib/auth";
 import { authOpenAPI } from "@/lib/auth-openapi";
 import { env } from "@/lib/env";
+import { mcpRoutes } from "@/routes/mcp-routes";
 import { workspaceRoutes } from "@/routes/workspace-routes";
 
 await runMigrations();
@@ -23,11 +24,13 @@ const app = new Elysia()
       origin: env.trustedOrigins,
       methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
       credentials: true,
-      allowedHeaders: ["Content-Type", "Authorization"],
+      allowedHeaders: ["Content-Type", "Authorization", "Mcp-Protocol-Version", "Mcp-Session-Id"],
+      exposeHeaders: ["WWW-Authenticate", "Mcp-Session-Id"],
     })
   )
   .mount(auth.handler)
   .use(workspaceRoutes)
+  .use(mcpRoutes)
   .get("/", () => "Hello Elysia")
   .listen(env.port);
 

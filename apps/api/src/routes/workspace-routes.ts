@@ -3,6 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { issue, status as statusTable, team, workspace } from "@/db/tables";
 import { auth } from "@/lib/auth";
+import { internalUser } from "@/lib/internal-user";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -48,14 +49,16 @@ async function findOwnedTeam(
 
 /**
  * Workspace, team, issue and status endpoints. Every route requires a session
- * (401 otherwise). Only the workspace owner may access a workspace and its
+ * or an in-process user from `internalUser` (401 otherwise). Only the workspace owner may access a workspace and its
  * teams; anyone else gets 404.
  */
 export const workspaceRoutes = new Elysia()
   .macro({
     auth: {
-      async resolve({ status, request: { headers } }) {
-        const session = await auth.api.getSession({ headers });
+      async resolve({ status, request }) {
+        const internal = internalUser.get(request);
+        if (internal) return { user: internal };
+        const session = await auth.api.getSession({ headers: request.headers });
         if (!session) return status(401, "Unauthorized");
         return { user: session.user };
       },

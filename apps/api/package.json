@@ -7,11 +7,14 @@
     "dev": "bun run --watch src/index.ts"
   },
   "dependencies": {
+    "@better-auth/mcp": "^1.7.30",
     "@elysiajs/cors": "^1.4.3",
     "@elysiajs/openapi": "^1.4.17",
-    "better-auth": "^1.7.29",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "better-auth": "^1.7.30",
     "drizzle-orm": "^1.0.0-rc.6",
-    "elysia": "latest"
+    "elysia": "latest",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "bun-types": "latest",

@@ -1,8 +1,10 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { openAPI } from "better-auth/plugins";
+import { jwt, openAPI } from "better-auth/plugins";
+import { mcp } from "@better-auth/mcp";
 import { db } from "@/db";
 import * as schema from "@/db/tables";
+import { env } from "@/lib/env";
 import { initializeUser } from "@/lib/initialize-user";
 
 export const auth = betterAuth({
@@ -15,7 +17,23 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     autoSignIn: true,
   },
-  plugins: [openAPI({ disableDefaultReference: true })],
+  // The JWT plugin's /token route would hand out session JWTs signed with the MCP access-token key.
+  disabledPaths: ["/token"],
+  plugins: [
+    openAPI({ disableDefaultReference: true }),
+    jwt({ disableSettingJwtHeader: true }),
+    // OAuth provider for MCP clients. Login and consent pages live in apps/web.
+    mcp({
+      loginPage: "/signin",
+      consentPage: "/consent",
+      resource: env.mcpUrl,
+      // Claude Code and most MCP clients still register themselves via DCR.
+      allowDynamicClientRegistration: true,
+      allowUnauthenticatedClientRegistration: true,
+      clientRegistrationDefaultApplicationType: "infer",
+      refreshTokenReuseInterval: 0,
+    }),
+  ],
   databaseHooks: {
     session: {
       create: {

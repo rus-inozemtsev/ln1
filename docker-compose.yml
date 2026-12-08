@@ -30,6 +30,7 @@ services:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET}
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?set BETTER_AUTH_URL}
       BETTER_AUTH_TRUSTED_ORIGINS: ${BETTER_AUTH_TRUSTED_ORIGINS:-${BETTER_AUTH_URL}}
+      MCP_URL: ${MCP_URL:-https://api.ln1.one/mcp}
     expose:
       - ${API_PORT:-3002}
     # Dokploy databases live on dokploy-network; default keeps web -> api working.

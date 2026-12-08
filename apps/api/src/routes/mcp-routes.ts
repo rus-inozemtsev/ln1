@@ -1,0 +1,109 @@
+import { Elysia } from "elysia";
+import { requireMcpAuth } from "@better-auth/mcp";
+import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
+import * as z from "zod";
+import { auth } from "@/lib/auth";
+import { env } from "@/lib/env";
+import { internalUser } from "@/lib/internal-user";
+import { workspaceRoutes } from "@/routes/workspace-routes";
+
+type Method = "GET" | "POST" | "PATCH";
+
+/** Runs a REST route in-process as `userId` and turns its response into a tool result. */
+async function callApi(userId: string, method: Method, path: string, body?: unknown) {
+  const request = new Request(`http://internal${path}`, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  internalUser.set(request, { id: userId });
+  const response = await workspaceRoutes.handle(request);
+  const text = await response.text();
+  return {
+    content: [{ type: "text" as const, text: response.ok ? text : `${response.status}: ${text}` }],
+    isError: !response.ok,
+  };
+}
+
+const workspaceId = z.string().describe("Workspace id");
+const teamId = z.string().describe("Team id");
+const issueId = z.string().describe("Issue id");
+
+function createServer(userId: string) {
+  const server = new McpServer({ name: "ln1", version: "1.0.0" });
+  const api = (method: Method, path: string, body?: unknown) =>
+    callApi(userId, method, path, body);
+
+  server.registerTool(
+    "list_workspaces",
+    { description: "List the user's workspaces" },
+    () => api("GET", "/workspaces"),
+  );
+  server.registerTool(
+    "get_workspace",
+    { description: "Get a workspace with its teams", inputSchema: z.object({ workspaceId }) },
+    (a) => api("GET", `/workspaces/${a.workspaceId}`),
+  );
+  server.registerTool(
+    "list_issues",
+    { description: "Get a team with its issues", inputSchema: z.object({ workspaceId, teamId }) },
+    (a) => api("GET", `/workspaces/${a.workspaceId}/teams/${a.teamId}`),
+  );
+  server.registerTool(
+    "get_issue",
+    { description: "Get an issue", inputSchema: z.object({ workspaceId, teamId, issueId }) },
+    (a) => api("GET", `/workspaces/${a.workspaceId}/teams/${a.teamId}/issues/${a.issueId}`),
+  );
+  server.registerTool(
+    "create_issue",
+    {
+      description: "Create an issue in a team",
+      inputSchema: z.object({
+        workspaceId,
+        teamId,
+        title: z.string().min(1),
+        description: z.string().optional(),
+      }),
+    },
+    ({ workspaceId, teamId, ...body }) =>
+      api("POST", `/workspaces/${workspaceId}/teams/${teamId}/issues`, body),
+  );
+  server.registerTool(
+    "update_issue",
+    {
+      description:
+        "Replace an issue's title, description and status. Omitted description or statusId are cleared.",
+      inputSchema: z.object({
+        workspaceId,
+        teamId,
+        issueId,
+        title: z.string().min(1),
+        description: z.string().optional(),
+        statusId: z.string().nullable().optional().describe("Status id from list_statuses"),
+      }),
+    },
+    ({ workspaceId, teamId, issueId, ...body }) =>
+      api("PATCH", `/workspaces/${workspaceId}/teams/${teamId}/issues/${issueId}`, body),
+  );
+  server.registerTool(
+    "list_statuses",
+    { description: "List a team's issue statuses", inputSchema: z.object({ workspaceId, teamId }) },
+    (a) => api("GET", `/workspaces/${a.workspaceId}/teams/${a.teamId}/statuses`),
+  );
+  return server;
+}
+
+const handler = requireMcpAuth(
+  auth,
+  (request, claims) => {
+    const userId = claims.sub;
+    if (!userId) return new Response("Token has no subject", { status: 403 });
+    return createMcpHandler(() => createServer(userId)).fetch(request);
+  },
+  { resource: env.mcpUrl },
+);
+
+/** MCP endpoint over Streamable HTTP, authorized by OAuth access tokens from Better Auth. */
+export const mcpRoutes = new Elysia().all("/mcp", ({ request }) => handler(request), {
+  parse: "none",
+});

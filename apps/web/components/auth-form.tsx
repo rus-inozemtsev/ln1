@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { followOAuthRedirect } from "@/lib/follow-oauth-redirect";
+import { oauthQuery } from "@/lib/oauth-query";
 
 type Mode = "signin" | "signup";
 
@@ -28,15 +30,16 @@ export function AuthForm({ mode }: { mode: Mode }) {
     const res = await fetch(`/api/auth/${isSignup ? "sign-up" : "sign-in"}/email`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({ ...body, oauth_query: oauthQuery() ?? undefined }),
     });
 
+    const data = await res.json().catch(() => null);
     if (!res.ok) {
-      const data = await res.json().catch(() => null);
       setError(data?.message ?? "Something went wrong");
       setPending(false);
       return;
     }
+    if (followOAuthRedirect(data)) return;
     router.replace("/");
     router.refresh();
   }
@@ -72,7 +75,17 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </Button>
         <p className="text-sm text-muted-foreground">
           {isSignup ? "Already have an account? " : "No account? "}
-          <Link href={isSignup ? "/signin" : "/signup"} className="underline">
+          <Link
+            href={isSignup ? "/signin" : "/signup"}
+            // Keep the OAuth request so signing up instead of in still finishes it.
+            onClick={(e) => {
+              const query = oauthQuery();
+              if (!query) return;
+              e.preventDefault();
+              router.push(`${isSignup ? "/signin" : "/signup"}?${query}`);
+            }}
+            className="underline"
+          >
             {isSignup ? "Sign in" : "Sign up"}
           </Link>
         </p>

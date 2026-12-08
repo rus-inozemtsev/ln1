@@ -9,6 +9,7 @@ function required(name: string): string {
 
 export const env = {
   port: Number(required("PORT")),
+  mcpUrl: required("MCP_URL"),
   trustedOrigins: required("BETTER_AUTH_TRUSTED_ORIGINS")
     .split(",")
     .map((origin) => origin.trim())
