@@ -6,6 +6,7 @@ import { db } from "@/db";
 import * as schema from "@/db/tables";
 import { env } from "@/lib/env";
 import { initializeUser } from "@/lib/initialize-user";
+import { sendEmail } from "@/lib/send-email";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -16,6 +17,17 @@ export const auth = betterAuth({
     enabled: true,
     requireEmailVerification: false,
     autoSignIn: true,
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail(
+        user.email,
+        "Confirm your LN1 email",
+        `<p>Welcome to LN1!</p><p><a href="${url}">Confirm your email</a></p>`,
+      );
+    },
   },
   // The JWT plugin's /token route would hand out session JWTs signed with the MCP access-token key.
   disabledPaths: ["/token"],

@@ -31,6 +31,8 @@ services:
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:?set BETTER_AUTH_URL}
       BETTER_AUTH_TRUSTED_ORIGINS: ${BETTER_AUTH_TRUSTED_ORIGINS:-${BETTER_AUTH_URL}}
       MCP_URL: ${MCP_URL:-https://api.ln1.one/mcp}
+      RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY}
+      EMAIL_FROM: ${EMAIL_FROM:-LN1 <noreply@ln1.one>}
     expose:
       - ${API_PORT:-3002}
     # Dokploy databases live on dokploy-network; default keeps web -> api working.
