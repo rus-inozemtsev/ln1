@@ -32,4 +32,12 @@ services:
       BETTER_AUTH_TRUSTED_ORIGINS: ${BETTER_AUTH_TRUSTED_ORIGINS:-${BETTER_AUTH_URL}}
     expose:
       - ${API_PORT:-3002}
+    # Dokploy databases live on dokploy-network; default keeps web -> api working.
+    networks:
+      - default
+      - dokploy-network
 
+
+networks:
+  dokploy-network:
+    external: true
