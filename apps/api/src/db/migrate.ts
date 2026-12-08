@@ -19,7 +19,8 @@ export async function runMigrations() {
     // Log only the message, never connection details.
     console.error(
       "Database migration failed:",
-      err instanceof Error ? err.message : "unknown error"
+      err instanceof Error ? err.message : "unknown error",
+      err instanceof Error && err.cause instanceof Error ? `(cause: ${err.cause.message})` : ""
     );
     process.exit(1);
   }
