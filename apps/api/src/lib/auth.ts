@@ -23,5 +23,9 @@ export const auth = betterAuth({
       },
     },
   },
+  advanced: {
+    // Traefik sets X-Forwarded-For and the Next.js rewrite passes it on to the API.
+    ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
+  },
   // BETTER_AUTH_URL, BETTER_AUTH_SECRET and BETTER_AUTH_TRUSTED_ORIGINS are read from env.
 });
