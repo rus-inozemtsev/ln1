@@ -7,9 +7,13 @@ const AUTH_PAGES = ["/signin", "/signup"];
 async function hasSession(request: NextRequest) {
   const cookie = request.headers.get("cookie");
   if (!cookie) return false;
+  // Forward the client IP so better-auth rate limiting doesn't fall back to a shared bucket.
+  const headers: Record<string, string> = { cookie };
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (forwardedFor) headers["x-forwarded-for"] = forwardedFor;
   try {
     const res = await fetch(`${API_URL}/api/auth/get-session`, {
-      headers: { cookie },
+      headers,
       cache: "no-store",
     });
     if (!res.ok) return false;
