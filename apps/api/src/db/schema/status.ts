@@ -1,19 +1,19 @@
-import { pgTable, text, timestamp, uuid, index } from "drizzle-orm/pg-core";
+import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 import { team } from "@/db/schema/team";
 
-export const status = pgTable(
+export const status = sqliteTable(
   "status",
   {
-    id: uuid("id")
+    id: text("id")
       .primaryKey()
       .$defaultFn(() => Bun.randomUUIDv7()),
     title: text("title").notNull(),
-    teamId: uuid("team_id")
+    teamId: text("team_id")
       .notNull()
       .references(() => team.id, { onDelete: "cascade" }),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
-    updatedAt: timestamp("updated_at")
-      .defaultNow()
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()).notNull(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
       .$onUpdate(() => new Date())
       .notNull(),
   },

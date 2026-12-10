@@ -1,14 +1,11 @@
 import { Elysia } from "elysia";
 import { openapi } from "@elysiajs/openapi";
 import { cors } from "@elysiajs/cors";
-import { runMigrations } from "@/db/migrate";
 import { auth } from "@/lib/auth";
 import { authOpenAPI } from "@/lib/auth-openapi";
 import { env } from "@/lib/env";
 import { mcpRoutes } from "@/routes/mcp-routes";
 import { workspaceRoutes } from "@/routes/workspace-routes";
-
-await runMigrations();
 
 const app = new Elysia()
   .use(

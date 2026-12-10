@@ -1,10 +1,10 @@
-import { pgTable, text, timestamp, jsonb, index } from "drizzle-orm/pg-core";
+import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 import { user } from "@/db/schema/user";
 import { session } from "@/db/schema/session";
 import { oauthClient } from "@/db/schema/oauth-client";
 import { oauthRefreshToken } from "@/db/schema/oauth-refresh-token";
 
-export const oauthAccessToken = pgTable(
+export const oauthAccessToken = sqliteTable(
   "oauth_access_token",
   {
     id: text("id").primaryKey(),
@@ -18,16 +18,16 @@ export const oauthAccessToken = pgTable(
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     referenceId: text("reference_id"),
     authorizationCodeId: text("authorization_code_id"),
-    resources: text("resources").array(),
-    requestedUserInfoClaims: text("requested_user_info_claims").array(),
+    resources: text("resources"),
+    requestedUserInfoClaims: text("requested_user_info_claims"),
     refreshId: text("refresh_id").references(() => oauthRefreshToken.id, {
       onDelete: "cascade",
     }),
-    expiresAt: timestamp("expires_at").notNull(),
-    createdAt: timestamp("created_at").notNull(),
-    revoked: timestamp("revoked"),
-    confirmation: jsonb("confirmation"),
-    scopes: text("scopes").array().notNull(),
+    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+    revoked: integer("revoked", { mode: "timestamp_ms" }),
+    confirmation: text("confirmation"),
+    scopes: text("scopes").notNull(),
   },
   (table) => [
     index("oauthAccessToken_clientId_idx").on(table.clientId),

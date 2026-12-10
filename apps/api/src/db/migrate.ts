@@ -1,10 +1,10 @@
 import { existsSync, readdirSync } from "node:fs";
-import { migrate } from "drizzle-orm/bun-sql/migrator";
-import { db } from "@/db";
+import { migrate } from "drizzle-orm/tursodatabase/migrator";
+import type { TursoDatabaseDatabase } from "drizzle-orm/tursodatabase/driver-core";
 
-const migrationsFolder = `${import.meta.dir}/../../drizzle`;
+const migrationsFolder = "drizzle";
 
-export async function runMigrations() {
+export async function runMigrations(db: TursoDatabaseDatabase) {
   const hasMigrations =
     existsSync(migrationsFolder) &&
     readdirSync(migrationsFolder, { withFileTypes: true }).some((e) => e.isDirectory());

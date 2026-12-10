@@ -12,5 +12,6 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY --from=deps /app/apps/api/node_modules ./apps/api/node_modules
 COPY apps/api ./apps/api
 WORKDIR /app/apps/api
+RUN mkdir -p data && chown bun:bun data
 USER bun
 CMD ["bun", "run", "src/index.ts"]

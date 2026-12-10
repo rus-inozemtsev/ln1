@@ -26,6 +26,12 @@ Then tell me how to start the sign-in. A browser window opens on ln1.one, where 
 
 Once connected, the agent gets these tools: `list_workspaces`, `get_workspace`, `list_issues`, `get_issue`, `create_issue`, `update_issue`, `list_statuses`.
 
+## Secure by design
+
+Every LN1 deployment has its own database, fully isolated from every other deployment. The database is a single [Turso](https://turso.tech) (SQLite-compatible) file inside the deployment, so there is no shared database server and no network connection to one. Your data never leaves your instance.
+
+The file lives in a persistent Docker volume (`api-data`), so redeploys keep your data.
+
 ## Development
 
 Bun + Turborepo monorepo: `apps/api` (Elysia) and `apps/web` (Next.js).
@@ -34,6 +40,8 @@ Bun + Turborepo monorepo: `apps/api` (Elysia) and `apps/web` (Next.js).
 bun install
 bun run dev
 ```
+
+No external database is needed: the API creates `apps/api/data/ln1.db` and applies migrations on first start.
 
 ## License
 

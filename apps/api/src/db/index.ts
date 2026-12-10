@@ -1,9 +1,13 @@
-import { drizzle } from "drizzle-orm/bun-sql";
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import { drizzle } from "drizzle-orm/tursodatabase/database";
+import { runMigrations } from "@/db/migrate";
 
-const url = process.env.DATABASE_URL;
-if (!url) {
-  console.error("DATABASE_URL is not set. Define it in apps/api/.env.");
-  process.exit(1);
-}
+// Local file database. In Docker, data/ is a named volume, so redeploys keep it.
+const path = process.env.DB_FILE_NAME ?? "data/ln1.db";
+mkdirSync(dirname(path), { recursive: true });
 
-export const db = drizzle(url);
+export const db = drizzle(path);
+
+// Migrate on first import, before better-auth or routes touch the database.
+await runMigrations(db);
