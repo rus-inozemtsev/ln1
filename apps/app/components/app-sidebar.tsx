@@ -65,7 +65,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       },
       { title: t("Team issues"), url: `/${workspaceId}/${team.id}` },
       { title: t("Board"), url: `/${workspaceId}/${team.id}/board` },
-      { title: t("Statuses"), url: `/${workspaceId}/${team.id}/settings/status` },
       { title: t("Settings"), url: `/${workspaceId}/${team.id}/settings` },
     ],
   }))
