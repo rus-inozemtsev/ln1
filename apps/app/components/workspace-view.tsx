@@ -6,16 +6,18 @@ import { CreateTeamDialog } from "@/components/create-team-dialog";
 import { PageStatus } from "@/components/page-status";
 import type { WorkspaceWithTeams } from "@/lib/api-types";
 import { buttonVariants } from "@/components/ui/button";
+import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { WorkspaceSettingsDialog } from "@/components/workspace-settings-dialog";
 
 export function WorkspaceView({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = use(params);
+  const t = useT();
   const { data, error, notFound, mutate } = useApi<WorkspaceWithTeams>(`/api/workspace/${workspaceId}`);
 
-  if (notFound) return <PageStatus>Workspace not found.</PageStatus>;
-  if (error) return <PageStatus>Could not load the workspace.</PageStatus>;
-  if (!data) return <PageStatus>Loading…</PageStatus>;
+  if (notFound) return <PageStatus>{t("Workspace not found.")}</PageStatus>;
+  if (error) return <PageStatus>{t("Could not load the workspace.")}</PageStatus>;
+  if (!data) return <PageStatus>{t("Loading…")}</PageStatus>;
 
   return (
     <div className="flex flex-col gap-6">
@@ -24,13 +26,13 @@ export function WorkspaceView({ params }: { params: Promise<{ workspaceId: strin
         <div className="flex items-center gap-2">
           <WorkspaceSettingsDialog workspace={data} onSaved={() => void mutate()} />
           <Link href={`/${data.id}/settings/membership`} className={buttonVariants({ variant: "link" })}>
-            Members
+            {t("Members")}
           </Link>
           <CreateTeamDialog workspaceId={data.id} />
         </div>
       </div>
       {data.teams.length === 0 ? (
-        <PageStatus>No teams yet.</PageStatus>
+        <PageStatus>{t("No teams yet.")}</PageStatus>
       ) : (
         <ul className="flex flex-col gap-2">
           {data.teams.map((team) => (

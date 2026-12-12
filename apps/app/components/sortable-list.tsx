@@ -4,6 +4,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /**
@@ -57,6 +58,7 @@ export function SortableList<T extends { id: string }>({
 function SortableRow({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id });
+  const t = useT();
   return (
     <li
       ref={setNodeRef}
@@ -69,7 +71,7 @@ function SortableRow({ id, label, children }: { id: string; label: string; child
       <button
         ref={setActivatorNodeRef}
         type="button"
-        aria-label={`Reorder ${label}`}
+        aria-label={t("Reorder {label}", { label })}
         className="ml-2 shrink-0 cursor-grab touch-none rounded p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing"
         {...attributes}
         {...listeners}

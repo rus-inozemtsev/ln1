@@ -8,6 +8,7 @@ import { MarkdownEditor } from "@/components/markdown-editor";
 import { ProjectSelect } from "@/components/project-select";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Issue } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
 const inputClass =
@@ -21,6 +22,7 @@ export function CreateIssueForm({
 }) {
   const { workspaceId, teamId } = use(params);
   const router = useRouter();
+  const t = useT();
   const [description, setDescription] = useState("");
   // undefined until picked: the API then assigns the creator, so show the signed-in user.
   const [assigneeId, setAssigneeId] = useState<string | null | undefined>(undefined);
@@ -34,7 +36,7 @@ export function CreateIssueForm({
     e.preventDefault();
     const title = String(new FormData(e.currentTarget).get("title") ?? "").trim();
     if (!title) {
-      setError("Title is required");
+      setError(t("Title is required"));
       return;
     }
     setPending(true);
@@ -48,7 +50,7 @@ export function CreateIssueForm({
         body: JSON.stringify({ title, description, assigneeId, projectId }),
       });
     } catch {
-      setError("Could not create issue");
+      setError(t("Could not create issue"));
       setPending(false);
       return;
     }
@@ -58,7 +60,7 @@ export function CreateIssueForm({
       return;
     }
     if (!res.ok) {
-      setError(res.status === 404 ? "Team not found" : "Could not create issue");
+      setError(res.status === 404 ? t("Team not found") : t("Could not create issue"));
       setPending(false);
       return;
     }
@@ -70,26 +72,26 @@ export function CreateIssueForm({
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <Link href={teamUrl} className="text-sm text-muted-foreground underline">
-          Back to team
+          {t("Back to team")}
         </Link>
-        <h1 className="text-2xl font-semibold">Create issue</h1>
+        <h1 className="text-2xl font-semibold">{t("Create issue")}</h1>
       </div>
       <label className="flex flex-col gap-1.5 text-sm">
-        Title
+        {t("Title")}
         <input name="title" required autoFocus className={inputClass} />
       </label>
       <div className="flex flex-col gap-1.5 text-sm">
-        Assignee
+        {t("Assignee")}
         <MemberPicker
-          label="Assignee"
-          placeholder="Unassigned"
+          label={t("Assignee")}
+          placeholder={t("Unassigned")}
           workspaceId={workspaceId}
           value={assigneeId === undefined ? (session?.user.id ?? null) : assigneeId}
           onChange={setAssigneeId}
         />
       </div>
       <label className="flex flex-col gap-1.5 text-sm">
-        Project
+        {t("Project")}
         <ProjectSelect
           workspaceId={workspaceId}
           teamId={teamId}
@@ -99,7 +101,7 @@ export function CreateIssueForm({
         />
       </label>
       <div className="flex flex-col gap-1.5 text-sm">
-        Description (optional)
+        {t("Description (optional)")}
         <div className="min-h-40 rounded-md border border-input px-3 py-2">
           <MarkdownEditor onChange={setDescription} />
         </div>
@@ -107,10 +109,10 @@ export function CreateIssueForm({
       {error && <p className="text-sm text-destructive">{error}</p>}
       <div className="flex justify-end gap-2">
         <Link href={teamUrl} className={buttonVariants({ variant: "outline" })}>
-          Cancel
+          {t("Cancel")}
         </Link>
         <Button type="submit" disabled={pending}>
-          {pending ? "Creating…" : "Create"}
+          {pending ? t("Creating…") : t("Create")}
         </Button>
       </div>
     </form>

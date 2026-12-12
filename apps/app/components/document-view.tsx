@@ -7,6 +7,7 @@ import { DriveItemMenu } from "@/components/drive-item-menu";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { PageStatus } from "@/components/page-status";
 import type { Document } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
 /** A document of the workspace or the user's personal one. Title and content are saved on blur / while typing. */
@@ -20,6 +21,7 @@ export function DocumentView({
   const { workspaceId, documentId } = use(params);
   const { space, base, rootTitle } = driveSpace(workspaceId, personal);
   const router = useRouter();
+  const t = useT();
   const url = `/api/drive/${space}/document/${documentId}`;
   const { data, error, notFound, mutate } = useApi<Document>(url);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -27,9 +29,9 @@ export function DocumentView({
   const content = useRef<string | null>(null);
   const autosave = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  if (notFound) return <PageStatus>Document not found.</PageStatus>;
-  if (error) return <PageStatus>Could not load the document.</PageStatus>;
-  if (!data) return <PageStatus>Loading…</PageStatus>;
+  if (notFound) return <PageStatus>{t("Document not found.")}</PageStatus>;
+  if (error) return <PageStatus>{t("Could not load the document.")}</PageStatus>;
+  if (!data) return <PageStatus>{t("Loading…")}</PageStatus>;
   const doc = data;
 
   // PATCH changes only the fields sent.
@@ -41,7 +43,7 @@ export function DocumentView({
       body: JSON.stringify(change),
     }).catch(() => null);
     if (res?.status === 401) return router.replace("/signin");
-    if (!res?.ok) return setSaveError("Could not save document");
+    if (!res?.ok) return setSaveError(t("Could not save document"));
     void mutate();
   }
 
@@ -68,7 +70,7 @@ export function DocumentView({
       <input
         // Remounted after a rename from the menu, so it shows the new title.
         key={doc.title}
-        aria-label="Title"
+        aria-label={t("Title")}
         defaultValue={doc.title}
         onBlur={(e) => {
           const title = e.currentTarget.value.trim();

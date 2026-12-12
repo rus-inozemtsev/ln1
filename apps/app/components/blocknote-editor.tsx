@@ -5,8 +5,10 @@ import { useParams } from "next/navigation";
 import "@blocknote/core/fonts/inter.css";
 import "@blocknote/mantine/style.css";
 import { BlockNoteView } from "@blocknote/mantine";
+import { en, ru } from "@blocknote/core/locales";
 import { useCreateBlockNote } from "@blocknote/react";
 import { ApiError } from "@/lib/api-error";
+import { useLocale } from "@/lib/i18n";
 
 /** BlockNote editor over a Markdown string. Client-only: load it through `MarkdownEditor`. */
 export function BlockNoteEditor({
@@ -22,8 +24,10 @@ export function BlockNoteEditor({
   sideMenu?: boolean;
 }) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
+  const locale = useLocale();
   // Pasted or dropped images go to the workspace's file storage; the Markdown keeps only the link.
   const editor = useCreateBlockNote({
+    dictionary: locale === "ru" ? ru : en,
     uploadFile: async (file) => {
       const body = new FormData();
       body.append("file", file);

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { PageStatus } from "@/components/page-status";
 import { Button } from "@/components/ui/button";
 import type { Member } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
 const inputClass =
@@ -21,6 +22,7 @@ const ADD_ERRORS: Record<number, string> = {
 export function MembershipView({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = use(params);
   const router = useRouter();
+  const t = useT();
   const url = `/api/workspace/${workspaceId}/membership`;
   const { data, error, notFound, mutate } = useApi<Member[]>(url);
   const [formError, setFormError] = useState<string | null>(null);
@@ -44,30 +46,30 @@ export function MembershipView({ params }: { params: Promise<{ workspaceId: stri
         return;
       }
       if (!res.ok) {
-        setFormError(ADD_ERRORS[res.status] ?? "Could not add member");
+        setFormError(t(ADD_ERRORS[res.status] ?? "Could not add member"));
         return;
       }
       form.reset();
       void mutate();
     } catch {
-      setFormError("Could not add member");
+      setFormError(t("Could not add member"));
     } finally {
       setPending(false);
     }
   }
 
   let body;
-  if (notFound) body = <PageStatus>Workspace not found.</PageStatus>;
-  else if (error) body = <PageStatus>Could not load members.</PageStatus>;
-  else if (!data) body = <PageStatus>Loading…</PageStatus>;
+  if (notFound) body = <PageStatus>{t("Workspace not found.")}</PageStatus>;
+  else if (error) body = <PageStatus>{t("Could not load members.")}</PageStatus>;
+  else if (!data) body = <PageStatus>{t("Loading…")}</PageStatus>;
   else
     body = (
       <>
         <form onSubmit={onSubmit} className="flex flex-col gap-2">
           <div className="flex gap-2">
-            <input name="email" type="email" required placeholder="Email" className={inputClass} />
+            <input name="email" type="email" required placeholder={t("Email")} className={inputClass} />
             <Button type="submit" disabled={pending}>
-              {pending ? "Adding…" : "Add member"}
+              {pending ? t("Adding…") : t("Add member")}
             </Button>
           </div>
           {formError && <p className="text-sm text-destructive">{formError}</p>}
@@ -93,9 +95,9 @@ export function MembershipView({ params }: { params: Promise<{ workspaceId: stri
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <Link href={`/${workspaceId}`} className="text-sm text-muted-foreground underline">
-          Back to workspace
+          {t("Back to workspace")}
         </Link>
-        <h1 className="text-2xl font-semibold">Members</h1>
+        <h1 className="text-2xl font-semibold">{t("Members")}</h1>
       </div>
       {body}
     </div>

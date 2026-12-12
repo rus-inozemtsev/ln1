@@ -19,6 +19,7 @@ import {
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { IssueSummary, Status } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** Column key for issues without a status. */
@@ -57,6 +58,7 @@ export function KanbanBoard({
   const [dragColumns, setDragColumns] = useState<Columns | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
   const columns = dragColumns ?? group(statuses, issues);
   const sensors = useSensors(
     // A short move starts a drag, so a plain click still opens the issue.
@@ -114,7 +116,7 @@ export function KanbanBoard({
       body: JSON.stringify({ statusId, ids: list.map((i) => i.id) }),
     });
     if (!res.ok) {
-      setError("Could not save the move.");
+      setError(t("Could not save the move."));
       onRevert();
     }
   }
@@ -122,7 +124,7 @@ export function KanbanBoard({
   const active = activeId ? issues.find((i) => i.id === activeId) : undefined;
   const visible = [
     // Decided from the saved issues, so the column doesn't vanish mid-drag.
-    ...(issues.some((i) => !i.statusId || !statuses.some((s) => s.id === i.statusId)) ? [{ id: NONE, title: "No status" }] : []),
+    ...(issues.some((i) => !i.statusId || !statuses.some((s) => s.id === i.statusId)) ? [{ id: NONE, title: t("No status") }] : []),
     ...statuses,
   ];
 
@@ -199,10 +201,11 @@ function SortableCard({ issue, href }: { issue: IssueSummary; href: string }) {
 }
 
 function Card({ issue, className }: { issue: IssueSummary; className?: string }) {
+  const t = useT();
   return (
     <div className={cn("flex flex-col gap-1 rounded-md border bg-background px-3 py-2 text-sm hover:bg-muted", className)}>
       <span className="font-medium">{issue.title}</span>
-      <span className="text-xs text-muted-foreground">{issue.assigneeName ?? "Unassigned"}</span>
+      <span className="text-xs text-muted-foreground">{issue.assigneeName ?? t("Unassigned")}</span>
     </div>
   );
 }

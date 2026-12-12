@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
+import { cookies, headers } from "next/headers";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { I18nProvider } from "@/lib/i18n";
+import { locales, type Locale } from "@/lib/locales";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -28,8 +32,24 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <TooltipProvider>{children}</TooltipProvider>
+        {/* Reading the cookie makes pages dynamic, so the locale is right in the first HTML. */}
+        <Suspense>
+          <LocaleProvider>
+            <TooltipProvider>{children}</TooltipProvider>
+          </LocaleProvider>
+        </Suspense>
       </body>
     </html>
   );
+}
+
+async function LocaleProvider({ children }: { children: React.ReactNode }) {
+  const saved = (await cookies()).get("locale")?.value;
+  const locale: Locale =
+    saved && saved in locales
+      ? (saved as Locale)
+      : (await headers()).get("accept-language")?.startsWith("ru")
+        ? "ru"
+        : "en";
+  return <I18nProvider locale={locale}>{children}</I18nProvider>;
 }

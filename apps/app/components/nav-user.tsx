@@ -1,6 +1,8 @@
 "use client"
 
+import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { ProfileSettingsDialog } from "@/components/profile-settings-dialog"
 import {
   Avatar,
   AvatarFallback,
@@ -21,8 +23,9 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { useT } from "@/lib/i18n"
 import { useApi } from "@/lib/use-api"
-import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react"
+import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon } from "lucide-react"
 
 type Session = { user: { name: string; email: string; image?: string | null } } | null
 
@@ -39,6 +42,9 @@ export function NavUser() {
   const router = useRouter()
   const { isMobile } = useSidebar()
   const { data } = useApi<Session>("/api/auth/get-session")
+  const t = useT()
+  // The dialog lives outside the menu: the menu unmounts its content when it closes.
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const user = data?.user
 
   async function signOut() {
@@ -89,13 +95,17 @@ export function NavUser() {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
+              <SettingsIcon />
+              {t("Settings")}
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={signOut}>
-              <LogOutIcon
-              />
-              Log out
+              <LogOutIcon />
+              {t("Log out")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <ProfileSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       </SidebarMenuItem>
     </SidebarMenu>
   )

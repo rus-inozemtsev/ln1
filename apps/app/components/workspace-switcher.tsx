@@ -20,6 +20,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import type { Workspace } from "@/lib/api-types"
+import { useT } from "@/lib/i18n"
 import { ChevronsUpDownIcon, GalleryVerticalEndIcon, PlusIcon } from "lucide-react"
 
 /** Switches between the user's workspaces. ⌘/Ctrl+1…9 jumps to the n-th workspace. */
@@ -32,6 +33,7 @@ export function WorkspaceSwitcher({
 }) {
   const router = useRouter()
   const { isMobile } = useSidebar()
+  const t = useT()
   const activeWorkspace = workspaces.find((w) => w.id === activeWorkspaceId)
 
   React.useEffect(() => {
@@ -62,8 +64,8 @@ export function WorkspaceSwitcher({
               <GalleryVerticalEndIcon />
             </div>
             <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">{activeWorkspace?.title ?? "Select a workspace"}</span>
-              <span className="truncate text-xs">Workspace</span>
+              <span className="truncate font-medium">{activeWorkspace?.title ?? t("Select a workspace")}</span>
+              <span className="truncate text-xs">{t("Workspace")}</span>
             </div>
             <ChevronsUpDownIcon className="ml-auto" />
           </DropdownMenuTrigger>
@@ -75,7 +77,7 @@ export function WorkspaceSwitcher({
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="text-xs text-muted-foreground">
-                Workspaces
+                {t("Workspaces")}
               </DropdownMenuLabel>
               {workspaces.map((workspace, index) => (
                 <DropdownMenuItem
@@ -101,7 +103,7 @@ export function WorkspaceSwitcher({
                   <PlusIcon className="size-4" />
                 </div>
                 <div className="font-medium text-muted-foreground">
-                  Create workspace
+                  {t("Create workspace")}
                 </div>
               </DropdownMenuItem>
             </DropdownMenuGroup>

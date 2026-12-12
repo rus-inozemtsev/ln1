@@ -10,6 +10,7 @@ import { NewFolderDialog } from "@/components/new-folder-dialog";
 import { PageStatus } from "@/components/page-status";
 import { Button } from "@/components/ui/button";
 import type { Document, FolderContents } from "@/lib/api-types";
+import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
 /** A folder (or the top level) of the workspace's or the user's personal documents: its folders, then its documents. */
@@ -19,6 +20,8 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
   const folderId = segments?.[0] ?? null;
   const { space, base, rootTitle } = driveSpace(workspaceId, personal);
   const router = useRouter();
+  const t = useT();
+  const locale = useLocale();
   const [createError, setCreateError] = useState<string | null>(null);
   const { data, error, notFound, mutate } = useApi<FolderContents>(
     `/api/drive/${space}/folder${folderId ? `/${folderId}` : ""}`,
@@ -30,17 +33,17 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
     const res = await fetch(`/api/drive/${space}/document`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: "Untitled document", folderId }),
+      body: JSON.stringify({ title: t("Untitled document"), folderId }),
     }).catch(() => null);
     if (res?.status === 401) return router.replace("/signin");
-    if (!res?.ok) return setCreateError("Could not create document");
+    if (!res?.ok) return setCreateError(t("Could not create document"));
     const created: Document = await res.json();
     router.push(`${base}/document/${created.id}`);
   }
 
-  if (notFound) return <PageStatus>Folder not found.</PageStatus>;
-  if (error) return <PageStatus>Could not load the folder.</PageStatus>;
-  if (!data) return <PageStatus>Loading…</PageStatus>;
+  if (notFound) return <PageStatus>{t("Folder not found.")}</PageStatus>;
+  if (error) return <PageStatus>{t("Could not load the folder.")}</PageStatus>;
+  if (!data) return <PageStatus>{t("Loading…")}</PageStatus>;
 
   return (
     <div className="flex flex-col gap-6">
@@ -48,18 +51,18 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
         <DriveBreadcrumbs base={base} rootTitle={rootTitle} path={data.path} />
         <div className="flex gap-2">
           <NewFolderDialog space={space} parentId={folderId} onCreated={() => void mutate()} />
-          <Button onClick={() => void newDocument()}>New document</Button>
+          <Button onClick={() => void newDocument()}>{t("New document")}</Button>
         </div>
       </div>
       {createError && <p className="text-sm text-destructive">{createError}</p>}
       {data.folders.length === 0 && data.documents.length === 0 ? (
-        <PageStatus>This folder is empty.</PageStatus>
+        <PageStatus>{t("This folder is empty.")}</PageStatus>
       ) : (
         <table className="w-full text-sm">
           <thead className="border-b text-left text-muted-foreground">
             <tr>
-              <th className="py-2 pr-4 font-normal">Name</th>
-              <th className="w-48 py-2 font-normal">Last modified</th>
+              <th className="py-2 pr-4 font-normal">{t("Name")}</th>
+              <th className="w-48 py-2 font-normal">{t("Last modified")}</th>
               <th className="w-10" />
             </tr>
           </thead>
@@ -77,7 +80,7 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
                   </Link>
                 </td>
                 <td className="py-2.5 text-muted-foreground">
-                  {row.updatedAt ? new Date(row.updatedAt).toLocaleString() : "—"}
+                  {row.updatedAt ? new Date(row.updatedAt).toLocaleString(locale) : "—"}
                 </td>
                 {/* Above the row-wide link, so the menu gets its own clicks. */}
                 <td className="relative z-10 py-1 text-right">

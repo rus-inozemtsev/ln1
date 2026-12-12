@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { Status } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 
 /** "Delete" button and confirmation modal for a status. On success it closes and calls `onDeleted`. */
 export function DeleteStatusDialog({
@@ -28,6 +29,7 @@ export function DeleteStatusDialog({
   onDeleted: () => void;
 }) {
   const router = useRouter();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -50,7 +52,7 @@ export function DeleteStatusDialog({
         method: "DELETE",
       });
     } catch {
-      setError("Could not delete status");
+      setError(t("Could not delete status"));
       setPending(false);
       return;
     }
@@ -61,7 +63,7 @@ export function DeleteStatusDialog({
     }
     // 404 means it is already gone: treat as done.
     if (!res.ok && res.status !== 404) {
-      setError("Could not delete status");
+      setError(t("Could not delete status"));
       setPending(false);
       return;
     }
@@ -71,19 +73,19 @@ export function DeleteStatusDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button variant="destructive" size="sm" />}>Delete</DialogTrigger>
+      <DialogTrigger render={<Button variant="destructive" size="sm" />}>{t("Delete")}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete status</DialogTitle>
+          <DialogTitle>{t("Delete status")}</DialogTitle>
           <DialogDescription>
-            Delete “{status.title}”? Issues with this status will be left without a status.
+            {t("Delete “{title}”? Issues with this status will be left without a status.", { title: status.title })}
           </DialogDescription>
         </DialogHeader>
         {error && <p className="text-sm text-destructive">{error}</p>}
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
+          <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
           <Button variant="destructive" onClick={onConfirm} disabled={pending}>
-            {pending ? "Deleting…" : "Delete"}
+            {pending ? t("Deleting…") : t("Delete")}
           </Button>
         </DialogFooter>
       </DialogContent>

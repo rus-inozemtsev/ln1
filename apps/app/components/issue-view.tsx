@@ -9,6 +9,7 @@ import { MarkdownEditor } from "@/components/markdown-editor";
 import { PageStatus } from "@/components/page-status";
 import { ProjectSelect } from "@/components/project-select";
 import type { Issue, Status } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
 /** Issue page. Title, status, assignee, project and description are edited in place and saved on blur / change. */
@@ -19,6 +20,7 @@ export function IssueView({
 }) {
   const { workspaceId, teamId, issueId } = use(params);
   const router = useRouter();
+  const t = useT();
   const issueUrl = `/api/workspace/${workspaceId}/team/${teamId}/issue/${issueId}`;
   const { data, error, notFound, mutate } = useApi<Issue>(issueUrl);
   const { data: statuses } = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
@@ -27,9 +29,9 @@ export function IssueView({
   const description = useRef<string | null>(null);
   const autosave = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  if (notFound) return <PageStatus>Issue not found.</PageStatus>;
-  if (error) return <PageStatus>Could not load the issue.</PageStatus>;
-  if (!data) return <PageStatus>Loading…</PageStatus>;
+  if (notFound) return <PageStatus>{t("Issue not found.")}</PageStatus>;
+  if (error) return <PageStatus>{t("Could not load the issue.")}</PageStatus>;
+  if (!data) return <PageStatus>{t("Loading…")}</PageStatus>;
   const issue = data;
 
   // PATCH changes only the fields sent.
@@ -45,7 +47,7 @@ export function IssueView({
       return;
     }
     if (!res?.ok) {
-      setSaveError(res?.status === 422 ? (await res.text()) || "Invalid value" : "Could not save issue");
+      setSaveError(res?.status === 422 ? (await res.text()) || t("Invalid value") : t("Could not save issue"));
       return;
     }
     void mutate();
@@ -61,10 +63,10 @@ export function IssueView({
   return (
     <div className="flex flex-col gap-2">
       <Link href={`/${workspaceId}/${teamId}`} className="text-sm text-muted-foreground underline">
-        Back to team
+        {t("Back to team")}
       </Link>
       <input
-        aria-label="Title"
+        aria-label={t("Title")}
         defaultValue={issue.title}
         onBlur={(e) => {
           const title = e.currentTarget.value.trim();
@@ -93,13 +95,13 @@ export function IssueView({
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
         {statuses && (
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            Status
+            {t("Status")}
             <select
               value={issue.statusId ?? ""}
               onChange={(e) => void save({ statusId: e.target.value || null })}
               className="h-8 rounded-md border border-input bg-transparent px-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <option value="">No status</option>
+              <option value="">{t("No status")}</option>
               {statuses.map((status) => (
                 <option key={status.id} value={status.id}>
                   {status.title}
@@ -109,17 +111,17 @@ export function IssueView({
           </label>
         )}
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          Assignee
+          {t("Assignee")}
           <MemberPicker
-            label="Assignee"
-            placeholder="Unassigned"
+            label={t("Assignee")}
+            placeholder={t("Unassigned")}
             workspaceId={workspaceId}
             value={issue.assigneeId}
             onChange={(assigneeId) => assigneeId !== issue.assigneeId && void save({ assigneeId })}
           />
         </label>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          Project
+          {t("Project")}
           <ProjectSelect
             workspaceId={workspaceId}
             teamId={teamId}

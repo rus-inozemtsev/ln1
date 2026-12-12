@@ -14,6 +14,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar"
 import type { Workspace, WorkspaceWithTeams } from "@/lib/api-types"
+import { useT } from "@/lib/i18n"
 import { useApi } from "@/lib/use-api"
 import { UsersIcon, LayoutGridIcon, UserIcon } from "lucide-react"
 
@@ -21,6 +22,7 @@ type Params = { workspaceId?: string; teamId?: string }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { workspaceId, teamId } = useParams<Params>()
+  const t = useT()
   const { data: workspaces } = useApi<Workspace[]>("/api/workspace")
   const { data: workspace } = useApi<WorkspaceWithTeams>(
     workspaceId ? `/api/workspace/${workspaceId}` : null
@@ -29,16 +31,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const navMain = workspaceId
     ? [
         {
-          title: "Workspace",
+          title: t("Workspace"),
           url: `/${workspaceId}`,
           icon: <LayoutGridIcon />,
           isActive: true,
           items: [
-            { title: "All issues", url: `/${workspaceId}/issue` },
-            { title: "Projects", url: `/${workspaceId}/project` },
-            { title: "Documents", url: `/${workspaceId}/folder` },
-            { title: "Teams", url: `/${workspaceId}` },
-            { title: "Members", url: `/${workspaceId}/settings/membership` },
+            { title: t("All issues"), url: `/${workspaceId}/issue` },
+            { title: t("Projects"), url: `/${workspaceId}/project` },
+            { title: t("Documents"), url: `/${workspaceId}/folder` },
+            { title: t("Teams"), url: `/${workspaceId}` },
+            { title: t("Members"), url: `/${workspaceId}/settings/membership` },
           ],
         },
       ]
@@ -50,9 +52,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     icon: <UsersIcon />,
     isActive: team.id === teamId,
     items: [
-      { title: "Team issues", url: `/${workspaceId}/${team.id}` },
-      { title: "Board", url: `/${workspaceId}/${team.id}/board` },
-      { title: "Statuses", url: `/${workspaceId}/${team.id}/settings/status` },
+      { title: t("Team issues"), url: `/${workspaceId}/${team.id}` },
+      { title: t("Board"), url: `/${workspaceId}/${team.id}/board` },
+      { title: t("Statuses"), url: `/${workspaceId}/${team.id}/settings/status` },
     ],
   }))
 
@@ -60,11 +62,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const personal = workspaceId
     ? [
         {
-          title: "Personal",
+          title: t("Personal"),
           url: `/${workspaceId}/personal`,
           icon: <UserIcon />,
           isActive: true,
-          items: [{ title: "Documents", url: `/${workspaceId}/personal/folder` }],
+          items: [{ title: t("Documents"), url: `/${workspaceId}/personal/folder` }],
         },
       ]
     : []
@@ -75,9 +77,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <WorkspaceSwitcher workspaces={workspaces ?? []} activeWorkspaceId={workspaceId} />
       </SidebarHeader>
       <SidebarContent>
-        {navMain.length > 0 && <NavMain label="Workspace" items={navMain} />}
-        {teams.length > 0 && <NavMain label="Teams" items={teams} />}
-        {personal.length > 0 && <NavMain label="Personal" items={personal} />}
+        {navMain.length > 0 && <NavMain label={t("Workspace")} items={navMain} />}
+        {teams.length > 0 && <NavMain label={t("Teams")} items={teams} />}
+        {personal.length > 0 && <NavMain label={t("Personal")} items={personal} />}
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

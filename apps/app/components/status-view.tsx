@@ -7,6 +7,7 @@ import { PageStatus } from "@/components/page-status";
 import { SortableList } from "@/components/sortable-list";
 import { StatusDialog } from "@/components/status-dialog";
 import type { Status } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
 export function StatusView({
@@ -15,6 +16,7 @@ export function StatusView({
   params: Promise<{ workspaceId: string; teamId: string }>;
 }) {
   const { workspaceId, teamId } = use(params);
+  const t = useT();
   const { data, error, notFound, mutate } = useApi<Status[]>(
     `/api/workspace/${workspaceId}/team/${teamId}/status`,
   );
@@ -30,7 +32,7 @@ export function StatusView({
       body: JSON.stringify({ ids: next.map((s) => s.id) }),
     });
     if (!res.ok) {
-      setOrderError("Could not save the new order.");
+      setOrderError(t("Could not save the new order."));
       void mutate();
     }
   }
@@ -38,20 +40,20 @@ export function StatusView({
   const header = (
     <div className="flex flex-col gap-2">
       <Link href={`/${workspaceId}/${teamId}/settings`} className="text-sm text-muted-foreground underline">
-        Back to settings
+        {t("Back to settings")}
       </Link>
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Status</h1>
+        <h1 className="text-2xl font-semibold">{t("Status")}</h1>
         {data && <StatusDialog workspaceId={workspaceId} teamId={teamId} onSaved={refresh} />}
       </div>
     </div>
   );
 
   let body;
-  if (notFound) body = <PageStatus>Team not found.</PageStatus>;
-  else if (error) body = <PageStatus>Could not load statuses.</PageStatus>;
-  else if (!data) body = <PageStatus>Loading…</PageStatus>;
-  else if (data.length === 0) body = <PageStatus>No statuses yet.</PageStatus>;
+  if (notFound) body = <PageStatus>{t("Team not found.")}</PageStatus>;
+  else if (error) body = <PageStatus>{t("Could not load statuses.")}</PageStatus>;
+  else if (!data) body = <PageStatus>{t("Loading…")}</PageStatus>;
+  else if (data.length === 0) body = <PageStatus>{t("No statuses yet.")}</PageStatus>;
   else
     body = (
       <SortableList items={data} onReorder={reorder} label={(status) => status.title}>

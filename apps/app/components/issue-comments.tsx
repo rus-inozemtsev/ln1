@@ -6,11 +6,14 @@ import { MarkdownEditor } from "@/components/markdown-editor";
 import { PageStatus } from "@/components/page-status";
 import { Button } from "@/components/ui/button";
 import type { Comment } from "@/lib/api-types";
+import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
 /** An issue's comments, oldest first, and a form to add one. */
 export function IssueComments({ url }: { url: string }) {
   const router = useRouter();
+  const t = useT();
+  const locale = useLocale();
   const { data, error, mutate } = useApi<Comment[]>(url);
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -21,7 +24,7 @@ export function IssueComments({ url }: { url: string }) {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!body.trim()) {
-      setFormError("Comment is required");
+      setFormError(t("Comment is required"));
       return;
     }
     setPending(true);
@@ -39,7 +42,7 @@ export function IssueComments({ url }: { url: string }) {
       return;
     }
     if (!res?.ok) {
-      setFormError("Could not add comment");
+      setFormError(t("Could not add comment"));
       return;
     }
     setBody("");
@@ -48,9 +51,9 @@ export function IssueComments({ url }: { url: string }) {
   }
 
   let list;
-  if (error) list = <PageStatus>Could not load comments.</PageStatus>;
-  else if (!data) list = <PageStatus>Loading…</PageStatus>;
-  else if (data.length === 0) list = <PageStatus>No comments yet.</PageStatus>;
+  if (error) list = <PageStatus>{t("Could not load comments.")}</PageStatus>;
+  else if (!data) list = <PageStatus>{t("Loading…")}</PageStatus>;
+  else if (data.length === 0) list = <PageStatus>{t("No comments yet.")}</PageStatus>;
   else
     list = (
       <ul className="flex flex-col gap-3">
@@ -58,7 +61,7 @@ export function IssueComments({ url }: { url: string }) {
           <li key={comment.id} className="rounded-lg border px-4 py-3 text-sm">
             <div className="mb-1 flex items-center gap-2 text-muted-foreground">
               <span className="font-medium text-foreground">{comment.userName}</span>
-              <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleString()}</time>
+              <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleString(locale)}</time>
             </div>
             <MarkdownEditor markdown={comment.body} editable={false} />
           </li>
@@ -68,7 +71,7 @@ export function IssueComments({ url }: { url: string }) {
 
   return (
     <section className="flex flex-col gap-4">
-      <h2 className="text-lg font-semibold">Comments</h2>
+      <h2 className="text-lg font-semibold">{t("Comments")}</h2>
       {list}
       <form onSubmit={onSubmit} className="flex flex-col gap-2">
         <div className="min-h-20 rounded-md border border-input px-3 py-2 text-sm">
@@ -76,7 +79,7 @@ export function IssueComments({ url }: { url: string }) {
         </div>
         {formError && <p className="text-sm text-destructive">{formError}</p>}
         <Button type="submit" disabled={pending} className="self-end">
-          {pending ? "Sending…" : "Comment"}
+          {pending ? t("Sending…") : t("Comment")}
         </Button>
       </form>
     </section>

@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { Project, WorkspaceWithTeams } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
 const inputClass =
@@ -33,6 +34,7 @@ export function ProjectDialog({
   onSaved: (project: Project) => void;
 }) {
   const router = useRouter();
+  const t = useT();
   const { data: workspace } = useApi<WorkspaceWithTeams>(`/api/workspace/${workspaceId}`);
   const { data: session } = useApi<{ user: { id: string } } | null>("/api/auth/get-session");
   const [open, setOpen] = useState(false);
@@ -41,7 +43,7 @@ export function ProjectDialog({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const isEdit = project !== undefined;
-  const failMessage = isEdit ? "Could not save project" : "Could not create project";
+  const failMessage = isEdit ? t("Could not save project") : t("Could not create project");
 
   function onOpenChange(next: boolean) {
     setOpen(next);
@@ -57,8 +59,8 @@ export function ProjectDialog({
     const form = new FormData(e.currentTarget);
     const title = String(form.get("title") ?? "").trim();
     const teamIds = form.getAll("teamId").map(String);
-    if (!title) return setError("Title is required");
-    if (teamIds.length === 0) return setError("Pick at least one team");
+    if (!title) return setError(t("Title is required"));
+    if (teamIds.length === 0) return setError(t("Pick at least one team"));
     setPending(true);
     setError(null);
 
@@ -86,29 +88,29 @@ export function ProjectDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger render={isEdit ? <Button variant="outline" /> : <Button />}>
-        {isEdit ? "Edit" : "Create project"}
+        {isEdit ? t("Edit") : t("Create project")}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>{isEdit ? "Edit project" : "Create project"}</DialogTitle>
+            <DialogTitle>{isEdit ? t("Edit project") : t("Create project")}</DialogTitle>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            Title
+            {t("Title")}
             <input name="title" required autoFocus defaultValue={project?.title} className={inputClass} />
           </label>
           <div className="flex flex-col gap-1.5 text-sm">
-            Lead
+            {t("Lead")}
             <MemberPicker
               workspaceId={workspaceId}
-              label="Lead"
-              placeholder="No lead"
+              label={t("Lead")}
+              placeholder={t("No lead")}
               value={leadId === undefined ? (session?.user.id ?? null) : leadId}
               onChange={setLeadId}
             />
           </div>
           <fieldset className="flex flex-col gap-1.5 text-sm">
-            <legend className="mb-1.5">Teams</legend>
+            <legend className="mb-1.5">{t("Teams")}</legend>
             {workspace?.teams.map((team) => (
               <label key={team.id} className="flex items-center gap-2">
                 <input
@@ -123,9 +125,9 @@ export function ProjectDialog({
           </fieldset>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
             <Button type="submit" disabled={pending}>
-              {isEdit ? (pending ? "Saving…" : "Save") : pending ? "Creating…" : "Create"}
+              {isEdit ? (pending ? t("Saving…") : t("Save")) : pending ? t("Creating…") : t("Create")}
             </Button>
           </DialogFooter>
         </form>

@@ -19,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useT } from "@/lib/i18n";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -38,6 +39,7 @@ export function DriveItemMenu({
   onDeleted: () => void;
 }) {
   const router = useRouter();
+  const t = useT();
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -69,29 +71,29 @@ export function DriveItemMenu({
   async function onRename(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const title = String(new FormData(e.currentTarget).get("title") ?? "").trim();
-    if (!title) return setError("Name is required");
+    if (!title) return setError(t("Name is required"));
     if (title === item.title) return close();
     const ok = await send(
       { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title }) },
-      "Could not rename",
+      t("Could not rename"),
     );
     if (ok) onRenamed();
   }
 
   async function onDelete() {
-    if (await send({ method: "DELETE" }, "Could not delete")) onDeleted();
+    if (await send({ method: "DELETE" }, t("Could not delete"))) onDeleted();
   }
 
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions for ${item.title}`} />}>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t("Actions for {title}", { title: item.title })} />}>
           <MoreHorizontalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setDialog("rename")}>Rename</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setDialog("rename")}>{t("Rename")}</DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onClick={() => setDialog("delete")}>
-            Delete
+            {t("Delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -99,17 +101,17 @@ export function DriveItemMenu({
         <DialogContent>
           <form onSubmit={onRename} className="flex flex-col gap-4">
             <DialogHeader>
-              <DialogTitle>Rename</DialogTitle>
+              <DialogTitle>{t("Rename")}</DialogTitle>
             </DialogHeader>
             <label className="flex flex-col gap-1.5 text-sm">
-              Name
+              {t("Name")}
               <input name="title" required autoFocus defaultValue={item.title} className={inputClass} />
             </label>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
+              <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
               <Button type="submit" disabled={pending}>
-                {pending ? "Saving…" : "Save"}
+                {pending ? t("Saving…") : t("Save")}
               </Button>
             </DialogFooter>
           </form>
@@ -118,16 +120,18 @@ export function DriveItemMenu({
       <Dialog open={dialog === "delete"} onOpenChange={(open) => !open && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete {kind}</DialogTitle>
+            <DialogTitle>{kind === "folder" ? t("Delete folder") : t("Delete document")}</DialogTitle>
             <DialogDescription>
-              Delete “{item.title}”?{kind === "folder" && " Everything inside it is deleted too."} This cannot be undone.
+              {kind === "folder"
+                ? t("Delete “{title}”? Everything inside it is deleted too. This cannot be undone.", { title: item.title })
+                : t("Delete “{title}”? This cannot be undone.", { title: item.title })}
             </DialogDescription>
           </DialogHeader>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
             <Button variant="destructive" onClick={() => void onDelete()} disabled={pending}>
-              {pending ? "Deleting…" : "Delete"}
+              {pending ? t("Deleting…") : t("Delete")}
             </Button>
           </DialogFooter>
         </DialogContent>

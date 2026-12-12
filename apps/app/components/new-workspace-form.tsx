@@ -14,10 +14,12 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import type { Workspace } from "@/lib/api-types"
+import { useT } from "@/lib/i18n"
 
 /** Creates a workspace and opens it. Copy matches docs/pages/new-workspace.md. */
 export function NewWorkspaceForm() {
   const router = useRouter()
+  const t = useT()
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -25,7 +27,7 @@ export function NewWorkspaceForm() {
     e.preventDefault()
     const title = String(new FormData(e.currentTarget).get("title") ?? "").trim()
     if (!title) {
-      setError("Title is required")
+      setError(t("Title is required"))
       return
     }
     setPending(true)
@@ -42,7 +44,7 @@ export function NewWorkspaceForm() {
       return
     }
     if (!res?.ok) {
-      setError("Could not create workspace")
+      setError(t("Could not create workspace"))
       setPending(false)
       return
     }
@@ -53,23 +55,22 @@ export function NewWorkspaceForm() {
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Create a workspace</CardTitle>
+        <CardTitle className="text-xl">{t("Create a workspace")}</CardTitle>
         <CardDescription>
-          A workspace is your company or organization. It holds your teams and
-          their issues. Everyone you add to it sees the same teams and issues.
+          {t("A workspace is your company or organization. It holds your teams and their issues. Everyone you add to it sees the same teams and issues.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="title">Title</FieldLabel>
+              <FieldLabel htmlFor="title">{t("Title")}</FieldLabel>
               <Input id="title" name="title" required autoFocus />
             </Field>
             {error && <FieldError>{error}</FieldError>}
             <Field>
               <Button type="submit" disabled={pending}>
-                {pending ? "Creating…" : "Create workspace"}
+                {pending ? t("Creating…") : t("Create workspace")}
               </Button>
             </Field>
           </FieldGroup>

@@ -11,6 +11,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import type { FolderSummary } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 
 /** The API space, page URL base and top-level title of the workspace's or the user's personal documents. */
 export function driveSpace(workspaceId: string, personal: boolean) {
@@ -31,7 +32,8 @@ export function DriveBreadcrumbs({
   path: FolderSummary[];
   current?: string;
 }) {
-  const items = [{ title: rootTitle, href: `${base}/folder` }, ...path.map((f) => ({ title: f.title, href: `${base}/folder/${f.id}` }))];
+  const t = useT();
+  const items = [{ title: t(rootTitle), href: `${base}/folder` }, ...path.map((f) => ({ title: f.title, href: `${base}/folder/${f.id}` }))];
   if (current !== undefined) items.push({ title: current, href: "" });
   return (
     <Breadcrumb>

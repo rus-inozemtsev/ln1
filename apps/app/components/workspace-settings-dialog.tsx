@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { Workspace } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -29,6 +30,7 @@ export function WorkspaceSettingsDialog({
   onSaved: () => void;
 }) {
   const router = useRouter();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -45,7 +47,7 @@ export function WorkspaceSettingsDialog({
     e.preventDefault();
     const title = String(new FormData(e.currentTarget).get("title") ?? "").trim();
     if (!title) {
-      setError("Title is required");
+      setError(t("Title is required"));
       return;
     }
     setPending(true);
@@ -59,7 +61,7 @@ export function WorkspaceSettingsDialog({
         body: JSON.stringify({ title }),
       });
     } catch {
-      setError("Could not save settings");
+      setError(t("Could not save settings"));
       setPending(false);
       return;
     }
@@ -69,7 +71,7 @@ export function WorkspaceSettingsDialog({
       return;
     }
     if (!res.ok) {
-      setError(res.status === 404 ? "Workspace not found" : "Could not save settings");
+      setError(res.status === 404 ? t("Workspace not found") : t("Could not save settings"));
       setPending(false);
       return;
     }
@@ -79,21 +81,21 @@ export function WorkspaceSettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button variant="link" />}>Settings</DialogTrigger>
+      <DialogTrigger render={<Button variant="link" />}>{t("Settings")}</DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>Workspace settings</DialogTitle>
+            <DialogTitle>{t("Workspace settings")}</DialogTitle>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
-            Title
+            {t("Title")}
             <input name="title" required autoFocus defaultValue={workspace.title} className={inputClass} />
           </label>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
+            <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
             <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : "Save"}
+              {pending ? t("Saving…") : t("Save")}
             </Button>
           </DialogFooter>
         </form>

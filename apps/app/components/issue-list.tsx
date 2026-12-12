@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { SortableList } from "@/components/sortable-list";
 import type { IssueSummary } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 type Row = IssueSummary & { teamTitle?: string };
@@ -27,6 +28,7 @@ export function IssueList<T extends Row>({
   onRevert?: () => void;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const t = useT();
 
   const row = (issue: Row, sortable: boolean) => (
     <Link
@@ -39,8 +41,8 @@ export function IssueList<T extends Row>({
       <span className="truncate">{issue.title}</span>
       <span className="flex shrink-0 gap-3 text-muted-foreground">
         {showTeam && <span>{issue.teamTitle}</span>}
-        <span>{issue.assigneeName ?? "Unassigned"}</span>
-        <span>{issue.statusTitle ?? "No status"}</span>
+        <span>{issue.assigneeName ?? t("Unassigned")}</span>
+        <span>{issue.statusTitle ?? t("No status")}</span>
       </span>
     </Link>
   );
@@ -63,7 +65,7 @@ export function IssueList<T extends Row>({
       body: JSON.stringify({ ids: next.map((i) => i.id) }),
     });
     if (!res.ok) {
-      setError("Could not save the new order.");
+      setError(t("Could not save the new order."));
       onRevert?.();
     }
   }

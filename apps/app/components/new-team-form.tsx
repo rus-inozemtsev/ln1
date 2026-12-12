@@ -14,10 +14,12 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import type { Team } from "@/lib/api-types"
+import { useT } from "@/lib/i18n"
 
 /** Creates a team and opens it. Copy matches docs/pages/new-team.md. */
 export function NewTeamForm() {
   const router = useRouter()
+  const t = useT()
   const { workspaceId } = useParams<{ workspaceId: string }>()
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -26,7 +28,7 @@ export function NewTeamForm() {
     e.preventDefault()
     const title = String(new FormData(e.currentTarget).get("title") ?? "").trim()
     if (!title) {
-      setError("Title is required")
+      setError(t("Title is required"))
       return
     }
     setPending(true)
@@ -43,7 +45,7 @@ export function NewTeamForm() {
       return
     }
     if (!res?.ok) {
-      setError("Could not create team")
+      setError(t("Could not create team"))
       setPending(false)
       return
     }
@@ -54,23 +56,22 @@ export function NewTeamForm() {
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">Create a team</CardTitle>
+        <CardTitle className="text-xl">{t("Create a team")}</CardTitle>
         <CardDescription>
-          A team is a group inside a workspace that works on one area, for
-          example Engineering or Design. It has its own statuses and issues.
+          {t("A team is a group inside a workspace that works on one area, for example Engineering or Design. It has its own statuses and issues.")}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={onSubmit}>
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor="title">Title</FieldLabel>
+              <FieldLabel htmlFor="title">{t("Title")}</FieldLabel>
               <Input id="title" name="title" required autoFocus />
             </Field>
             {error && <FieldError>{error}</FieldError>}
             <Field>
               <Button type="submit" disabled={pending}>
-                {pending ? "Creating…" : "Create team"}
+                {pending ? t("Creating…") : t("Create team")}
               </Button>
             </Field>
           </FieldGroup>

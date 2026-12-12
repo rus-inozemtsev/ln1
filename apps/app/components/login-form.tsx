@@ -21,6 +21,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useT } from "@/lib/i18n"
 import { followOAuthRedirect } from "@/lib/follow-oauth-redirect"
 import { oauthQuery } from "@/lib/oauth-query"
 
@@ -30,6 +31,7 @@ export function LoginForm({
   ...props
 }: React.ComponentProps<"div"> & { mode: "signin" | "signup" }) {
   const router = useRouter()
+  const t = useT()
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const isSignup = mode === "signup"
@@ -52,7 +54,7 @@ export function LoginForm({
 
     const data = await res.json().catch(() => null)
     if (!res.ok) {
-      setError(data?.message ?? "Something went wrong")
+      setError(data?.message ?? t("Something went wrong"))
       setPending(false)
       return
     }
@@ -66,10 +68,10 @@ export function LoginForm({
       <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-xl">
-            {isSignup ? "Create an account" : "Welcome back"}
+            {isSignup ? t("Create an account") : t("Welcome back")}
           </CardTitle>
           <CardDescription>
-            {isSignup ? "Sign up with your email" : "Login with your email"}
+            {isSignup ? t("Sign up with your email") : t("Login with your email")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -77,12 +79,12 @@ export function LoginForm({
             <FieldGroup>
               {isSignup && (
                 <Field>
-                  <FieldLabel htmlFor="name">Name</FieldLabel>
+                  <FieldLabel htmlFor="name">{t("Full name")}</FieldLabel>
                   <Input id="name" name="name" required autoComplete="name" />
                 </Field>
               )}
               <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel htmlFor="email">{t("Email")}</FieldLabel>
                 <Input
                   id="email"
                   name="email"
@@ -93,7 +95,7 @@ export function LoginForm({
                 />
               </Field>
               <Field>
-                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <FieldLabel htmlFor="password">{t("Password")}</FieldLabel>
                 <Input
                   id="password"
                   name="password"
@@ -106,10 +108,10 @@ export function LoginForm({
               {error && <FieldError>{error}</FieldError>}
               <Field>
                 <Button type="submit" disabled={pending}>
-                  {pending ? "Please wait…" : isSignup ? "Sign up" : "Login"}
+                  {pending ? t("Please wait…") : isSignup ? t("Sign up") : t("Login")}
                 </Button>
                 <FieldDescription className="text-center">
-                  {isSignup ? "Already have an account? " : "Don't have an account? "}
+                  {isSignup ? t("Already have an account?") : t("Don't have an account?")}{" "}
                   <Link
                     href={otherPage}
                     // Keep the OAuth request so signing up instead of in still finishes it.
@@ -120,7 +122,7 @@ export function LoginForm({
                       router.push(`${otherPage}?${query}`)
                     }}
                   >
-                    {isSignup ? "Login" : "Sign up"}
+                    {isSignup ? t("Login") : t("Sign up")}
                   </Link>
                 </FieldDescription>
               </Field>
