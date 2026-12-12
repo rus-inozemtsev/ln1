@@ -33,7 +33,7 @@ export const auth = betterAuth({
   plugins: [
     openAPI({ disableDefaultReference: true }),
     jwt({ disableSettingJwtHeader: true }),
-    // OAuth provider for MCP clients. Login and consent pages live in apps/web.
+    // OAuth provider for MCP clients. Login and consent pages live in apps/app.
     mcp({
       loginPage: "/signin",
       consentPage: "/consent",
