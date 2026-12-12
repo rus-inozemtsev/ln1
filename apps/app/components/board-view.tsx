@@ -32,17 +32,9 @@ export function BoardView({
         </Link>
         <div className="flex items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold">{t("{team} board", { team: data.title })}</h1>
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/${data.workspaceId}/${data.id}/settings`}
-              className={buttonVariants({ variant: "outline" })}
-            >
-              {t("Settings")}
-            </Link>
-            <Link href={`/${data.workspaceId}/${data.id}/new`} className={buttonVariants()}>
-              {t("Create issue")}
-            </Link>
-          </div>
+          <Link href={`/${data.workspaceId}/${data.id}/new`} className={buttonVariants()}>
+            {t("Create issue")}
+          </Link>
         </div>
       </div>
       <KanbanBoard

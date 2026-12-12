@@ -34,12 +34,12 @@ export function IssueList<T extends Row>({
     <Link
       href={`/${workspaceId}/${issue.teamId}/${issue.id}`}
       className={cn(
-        "flex items-center justify-between gap-4 py-3 pr-4 text-sm font-medium hover:bg-muted",
+        "flex min-w-0 flex-col gap-1 py-3 pr-4 text-sm font-medium hover:bg-muted",
         sortable ? "pl-2" : "rounded-lg border pl-4",
       )}
     >
       <span className="truncate">{issue.title}</span>
-      <span className="flex shrink-0 gap-3 text-muted-foreground">
+      <span className="flex flex-wrap gap-x-3 text-xs font-normal text-muted-foreground">
         {showTeam && <span>{issue.teamTitle}</span>}
         <span>{issue.assigneeName ?? t("Unassigned")}</span>
         <span>{issue.statusTitle ?? t("No status")}</span>
