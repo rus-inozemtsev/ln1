@@ -1,17 +1,20 @@
 import { Suspense } from "react"
+import { AppSidebar } from "@/components/app-sidebar"
+import { RequireWorkspace } from "@/components/require-workspace"
 import { Separator } from "@/components/ui/separator"
 import {
-  Sidebar,
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 
-export default function AppLayout({ children, sidebar }: LayoutProps<"/">) {
+export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <SidebarProvider>
-      {/* Empty sidebar keeps the layout in place while the real one streams in. */}
-      <Suspense fallback={<Sidebar collapsible="icon" />}>{sidebar}</Suspense>
+      <Suspense>
+        <RequireWorkspace />
+        <AppSidebar />
+      </Suspense>
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
           <div className="flex items-center gap-2 px-4">
