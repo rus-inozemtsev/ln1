@@ -1,7 +1,7 @@
 {
   "version": "7",
   "dialect": "sqlite",
-  "id": "e3ddfce0-77f4-498d-97d7-25acdb2bf338",
+  "id": "7a78dd79-9a01-4518-9369-36165f402317",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
@@ -64,10 +64,6 @@
     },
     {
       "name": "verification",
-      "entityType": "tables"
-    },
-    {
-      "name": "workspace_membership",
       "entityType": "tables"
     },
     {
@@ -1675,66 +1671,6 @@
       "entityType": "columns"
     },
     {
-      "table": "workspace_membership",
-      "name": "id",
-      "type": "text",
-      "notNull": false,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "workspace_membership",
-      "name": "workspace_id",
-      "type": "text",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "workspace_membership",
-      "name": "user_id",
-      "type": "text",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "workspace_membership",
-      "name": "role",
-      "type": "text",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "workspace_membership",
-      "name": "created_at",
-      "type": "integer",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
-      "table": "workspace_membership",
-      "name": "updated_at",
-      "type": "integer",
-      "notNull": true,
-      "autoincrement": false,
-      "default": null,
-      "generated": null,
-      "entityType": "columns"
-    },
-    {
       "table": "workspace",
       "name": "id",
       "type": "text",
@@ -2111,38 +2047,6 @@
       "entityType": "indexes"
     },
     {
-      "table": "workspace_membership",
-      "name": "workspace_membership_workspaceId_userId_idx",
-      "columns": [
-        {
-          "value": "workspace_id",
-          "isExpression": false
-        },
-        {
-          "value": "user_id",
-          "isExpression": false
-        }
-      ],
-      "isUnique": true,
-      "where": null,
-      "origin": "manual",
-      "entityType": "indexes"
-    },
-    {
-      "table": "workspace_membership",
-      "name": "workspace_membership_userId_idx",
-      "columns": [
-        {
-          "value": "user_id",
-          "isExpression": false
-        }
-      ],
-      "isUnique": false,
-      "where": null,
-      "origin": "manual",
-      "entityType": "indexes"
-    },
-    {
       "table": "workspace",
       "name": "workspace_userId_idx",
       "columns": [
@@ -2457,36 +2361,6 @@
       "entityType": "fks"
     },
     {
-      "table": "workspace_membership",
-      "name": "fk_workspace_membership_workspace_id_workspace_id_fk",
-      "columns": [
-        "workspace_id"
-      ],
-      "tableTo": "workspace",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "nameExplicit": false,
-      "entityType": "fks"
-    },
-    {
-      "table": "workspace_membership",
-      "name": "fk_workspace_membership_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
-      "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
-      "onUpdate": "NO ACTION",
-      "onDelete": "CASCADE",
-      "nameExplicit": false,
-      "entityType": "fks"
-    },
-    {
       "table": "workspace",
       "name": "fk_workspace_user_id_user_id_fk",
       "columns": [
@@ -2630,15 +2504,6 @@
     {
       "table": "verification",
       "name": "verification_pk",
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "entityType": "pks"
-    },
-    {
-      "table": "workspace_membership",
-      "name": "workspace_membership_pk",
       "columns": [
         "id"
       ],
