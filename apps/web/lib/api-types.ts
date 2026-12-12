@@ -77,3 +77,23 @@ export type Project = {
 export type ProjectWithIssues = Project & {
   issues: WorkspaceIssue[];
 };
+
+export type FolderSummary = {
+  id: string;
+  title: string;
+};
+
+/** A folder's contents; `path` runs from the top folder down to it, empty at the top level. */
+export type FolderContents = {
+  path: FolderSummary[];
+  folders: FolderSummary[];
+  documents: { id: string; title: string; updatedAt: string }[];
+};
+
+export type Document = {
+  id: string;
+  title: string;
+  content: string | null;
+  folderId: string | null;
+  path: FolderSummary[];
+};

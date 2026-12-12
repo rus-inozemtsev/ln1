@@ -1,8 +1,8 @@
 import { s3 } from "bun";
 import { Elysia, t } from "elysia";
-import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { comment, issue, project, projectTeam, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
+import { comment, document, folder, issue, project, projectTeam, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
 import { auth } from "@/lib/auth";
 import { internalUser } from "@/lib/internal-user";
 
@@ -91,6 +91,50 @@ async function listProjects(workspaceId: string, projectId?: string) {
     ...p,
     teams: links.filter((l) => l.projectId === p.id).map(({ id, title }) => ({ id, title })),
   }));
+}
+
+/**
+ * Where folders and documents live: `space` is "personal" (the user's own, shown in every workspace)
+ * or a workspace id (its members'). Null when the user may not open it.
+ */
+async function findSpace(space: string, userId: string) {
+  if (space === "personal") return { workspaceId: null, userId };
+  const found = await findMemberWorkspace(space, userId);
+  return found ? { workspaceId: found.id, userId: null } : null;
+}
+type Space = NonNullable<Awaited<ReturnType<typeof findSpace>>>;
+
+function inSpace(table: typeof folder | typeof document, space: Space) {
+  return space.workspaceId ? eq(table.workspaceId, space.workspaceId) : eq(table.userId, space.userId!);
+}
+
+/** Folders from the top down to `folderId` (for breadcrumbs); null when it is not a folder of the space. */
+async function folderPath(space: Space, folderId: string | null) {
+  const path: { id: string; title: string }[] = [];
+  // No route moves a folder, so parents never form a cycle.
+  for (let id = folderId; id; ) {
+    if (!isUuid(id)) return null;
+    const [row] = await db
+      .select({ id: folder.id, title: folder.title, parentId: folder.parentId })
+      .from(folder)
+      .where(and(eq(folder.id, id), inSpace(folder, space)))
+      .limit(1);
+    if (!row) return null;
+    path.unshift({ id: row.id, title: row.title });
+    id = row.parentId;
+  }
+  return path;
+}
+
+async function findDocument(space: Space, documentId: string) {
+  if (!isUuid(documentId)) return null;
+  const [row] = await db
+    .select({ id: document.id, title: document.title, content: document.content, folderId: document.folderId })
+    .from(document)
+    .where(and(eq(document.id, documentId), inSpace(document, space)))
+    .limit(1);
+  if (!row) return null;
+  return { ...row, path: (await folderPath(space, row.folderId))! };
 }
 
 async function findMemberTeam(
@@ -820,5 +864,95 @@ export const workspaceRoutes = new Elysia()
         teamIds: t.Optional(t.Array(t.String(), { minItems: 1 })),
         leadId: t.Optional(t.Nullable(t.String())),
       }),
+    },
+  )
+  .get(
+    "/drive/:space/folder/:folderId?",
+    async ({ user, params, status }) => {
+      const space = await findSpace(params.space, user.id);
+      if (!space) return status(404, "Not Found");
+      const folderId = params.folderId ?? null;
+      const path = await folderPath(space, folderId);
+      if (!path) return status(404, "Not Found");
+      const folders = await db
+        .select({ id: folder.id, title: folder.title })
+        .from(folder)
+        .where(and(inSpace(folder, space), folderId ? eq(folder.parentId, folderId) : isNull(folder.parentId)))
+        .orderBy(asc(folder.title), asc(folder.id));
+      const documents = await db
+        .select({ id: document.id, title: document.title, updatedAt: document.updatedAt })
+        .from(document)
+        .where(and(inSpace(document, space), folderId ? eq(document.folderId, folderId) : isNull(document.folderId)))
+        .orderBy(asc(document.title), asc(document.id));
+      return { path, folders, documents };
+    },
+    { auth: true },
+  )
+  .post(
+    "/drive/:space/folder",
+    async ({ user, params, body, status }) => {
+      const space = await findSpace(params.space, user.id);
+      if (!space) return status(404, "Not Found");
+      const title = body.title.trim();
+      if (!title) return status(422, "Title is required");
+      const parentId = body.parentId ?? null;
+      if (!(await folderPath(space, parentId))) return status(422, "Unknown folder");
+      const [created] = await db
+        .insert(folder)
+        .values({ title, parentId, ...space })
+        .returning({ id: folder.id, title: folder.title });
+      return created!;
+    },
+    {
+      auth: true,
+      body: t.Object({ title: t.String({ minLength: 1 }), parentId: t.Optional(t.Nullable(t.String())) }),
+    },
+  )
+  .post(
+    "/drive/:space/document",
+    async ({ user, params, body, status }) => {
+      const space = await findSpace(params.space, user.id);
+      if (!space) return status(404, "Not Found");
+      const title = body.title.trim();
+      if (!title) return status(422, "Title is required");
+      const folderId = body.folderId ?? null;
+      if (!(await folderPath(space, folderId))) return status(422, "Unknown folder");
+      const [created] = await db
+        .insert(document)
+        .values({ title, folderId, ...space })
+        .returning({ id: document.id });
+      return (await findDocument(space, created!.id))!;
+    },
+    {
+      auth: true,
+      body: t.Object({ title: t.String({ minLength: 1 }), folderId: t.Optional(t.Nullable(t.String())) }),
+    },
+  )
+  .get(
+    "/drive/:space/document/:documentId",
+    async ({ user, params, status }) => {
+      const space = await findSpace(params.space, user.id);
+      const found = space && (await findDocument(space, params.documentId));
+      if (!found) return status(404, "Not Found");
+      return found;
+    },
+    { auth: true },
+  )
+  .patch(
+    "/drive/:space/document/:documentId",
+    async ({ user, params, body, status }) => {
+      const space = await findSpace(params.space, user.id);
+      const found = space && (await findDocument(space, params.documentId));
+      if (!space || !found) return status(404, "Not Found");
+      // Only the fields in the body change (undefined = keep).
+      const title = body.title?.trim();
+      if (title === "") return status(422, "Title is required");
+      const content = body.content === undefined ? undefined : body.content.trim() ? body.content : null;
+      await db.update(document).set({ title, content, updatedAt: new Date() }).where(eq(document.id, found.id));
+      return (await findDocument(space, found.id))!;
+    },
+    {
+      auth: true,
+      body: t.Object({ title: t.Optional(t.String({ minLength: 1 })), content: t.Optional(t.String()) }),
     },
   );

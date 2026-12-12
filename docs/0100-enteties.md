@@ -31,6 +31,14 @@ An issue is a task in a team. It has a title, a Markdown description, an optiona
 
 A comment is a Markdown message on an issue by a user, listed oldest first.
 
+## Folder
+
+A folder holds documents and other folders, nested to any depth. It belongs either to a workspace, for its members, or personally to one user, who sees it in every workspace. A subfolder belongs to the same owner as its parent.
+
+## Document
+
+A document is a Markdown page with a title, in a folder or at the top level. Like a folder, it belongs either to a workspace or personally to one user, the same as its folder.
+
 ## Diagram
 
 ```mermaid
@@ -49,6 +57,12 @@ erDiagram
   User |o--o{ Issue : "assigned to"
   Issue ||--o{ Comment : has
   User ||--o{ Comment : writes
+  Workspace |o--o{ Folder : has
+  User |o--o{ Folder : "owns personally"
+  Folder |o--o{ Folder : contains
+  Folder |o--o{ Document : contains
+  Workspace |o--o{ Document : has
+  User |o--o{ Document : "owns personally"
 ```
 
 ## Missing compared to Linear
@@ -69,7 +83,7 @@ erDiagram
 - [ ] Issue relation: blocks, related, duplicate
 - [ ] Issue history
 - [ ] Initiative
-- [ ] Document
+- [x] Document: in nested folders, workspace or personal
 - [ ] Notification
 - [ ] Favorite
 - [ ] Custom view

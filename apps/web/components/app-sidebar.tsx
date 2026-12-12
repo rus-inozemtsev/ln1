@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/sidebar"
 import type { Workspace, WorkspaceWithTeams } from "@/lib/api-types"
 import { useApi } from "@/lib/use-api"
-import { UsersIcon, LayoutGridIcon } from "lucide-react"
+import { UsersIcon, LayoutGridIcon, UserIcon } from "lucide-react"
 
 type Params = { workspaceId?: string; teamId?: string }
 
@@ -36,6 +36,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           items: [
             { title: "All issues", url: `/${workspaceId}/issue` },
             { title: "Projects", url: `/${workspaceId}/project` },
+            { title: "Documents", url: `/${workspaceId}/folder` },
             { title: "Teams", url: `/${workspaceId}` },
             { title: "Members", url: `/${workspaceId}/settings/membership` },
           ],
@@ -55,6 +56,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     ],
   }))
 
+  // The user's own things; the same in every workspace, so only the URL prefix changes.
+  const personal = workspaceId
+    ? [
+        {
+          title: "Personal",
+          url: `/${workspaceId}/personal`,
+          icon: <UserIcon />,
+          isActive: true,
+          items: [{ title: "Documents", url: `/${workspaceId}/personal/folder` }],
+        },
+      ]
+    : []
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
@@ -63,6 +77,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         {navMain.length > 0 && <NavMain label="Workspace" items={navMain} />}
         {teams.length > 0 && <NavMain label="Teams" items={teams} />}
+        {personal.length > 0 && <NavMain label="Personal" items={personal} />}
       </SidebarContent>
       <SidebarFooter>
         <NavUser />
