@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { MarkdownEditor } from "@/components/markdown-editor";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,9 +17,6 @@ import type { Issue, Status } from "@/lib/api-types";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
-const textareaClass =
-  "w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** "Edit" button and "Edit issue" modal (title, description, status). On success it closes and calls `onSaved`. */
 export function EditIssueDialog({
@@ -38,10 +36,12 @@ export function EditIssueDialog({
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [description, setDescription] = useState(issue.description ?? "");
 
   function onOpenChange(next: boolean) {
     setOpen(next);
-    if (!next) {
+    if (next) setDescription(issue.description ?? "");
+    else {
       setError(null);
       setPending(false);
     }
@@ -51,7 +51,6 @@ export function EditIssueDialog({
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const title = String(formData.get("title") ?? "").trim();
-    const description = String(formData.get("description") ?? "");
     const statusId = String(formData.get("statusId") ?? "") || null;
     if (!title) {
       setError("Title is required");
@@ -111,15 +110,12 @@ export function EditIssueDialog({
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1.5 text-sm">
+          <div className="flex flex-col gap-1.5 text-sm">
             Description (optional)
-            <textarea
-              name="description"
-              rows={5}
-              defaultValue={issue.description ?? ""}
-              className={textareaClass}
-            />
-          </label>
+            <div className="min-h-32 rounded-md border border-input py-2">
+              <MarkdownEditor markdown={issue.description ?? ""} onChange={setDescription} />
+            </div>
+          </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" type="button" />}>Cancel</DialogClose>
