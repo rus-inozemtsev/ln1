@@ -9,3 +9,8 @@
 - [New workspace](pages/new-workspace.md)
 - [New team](pages/new-team.md)
 - [All issues](pages/all-issues.md)
+- [Team issues](pages/team-issues.md)
+- [Board](pages/board.md)
+- [New issue](pages/new-issue.md)
+- [Issue](pages/issue.md)
+- [Statuses](pages/statuses.md)

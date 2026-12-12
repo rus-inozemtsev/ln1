@@ -45,6 +45,11 @@ function createServer(userId: string) {
     (a) => api("GET", `/workspace/${a.workspaceId}`),
   );
   server.registerTool(
+    "list_members",
+    { description: "List a workspace's members (userId, name, email, role)", inputSchema: z.object({ workspaceId }) },
+    (a) => api("GET", `/workspace/${a.workspaceId}/membership`),
+  );
+  server.registerTool(
     "list_issues",
     { description: "Get a team with its issues", inputSchema: z.object({ workspaceId, teamId }) },
     (a) => api("GET", `/workspace/${a.workspaceId}/team/${a.teamId}`),
@@ -63,6 +68,11 @@ function createServer(userId: string) {
         teamId,
         title: z.string().min(1),
         description: z.string().optional(),
+        assigneeId: z
+          .string()
+          .nullable()
+          .optional()
+          .describe("Member userId from list_members; defaults to you, null = unassigned"),
       }),
     },
     ({ workspaceId, teamId, ...body }) =>
@@ -72,7 +82,7 @@ function createServer(userId: string) {
     "update_issue",
     {
       description:
-        "Replace an issue's title, description and status. Omitted description or statusId are cleared.",
+        "Replace an issue's title, description, status and assignee. Omitted description, statusId or assigneeId are cleared.",
       inputSchema: z.object({
         workspaceId,
         teamId,
@@ -80,6 +90,7 @@ function createServer(userId: string) {
         title: z.string().min(1),
         description: z.string().optional(),
         statusId: z.string().nullable().optional().describe("Status id from list_statuses"),
+        assigneeId: z.string().nullable().optional().describe("Member userId from list_members"),
       }),
     },
     ({ workspaceId, teamId, issueId, ...body }) =>

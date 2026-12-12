@@ -10,6 +10,22 @@ A workspace is a company or organization. It has members and teams.
 
 A team is a group inside a workspace that works on one area, for example Engineering or Design. It has its own statuses and issues.
 
+## Status
+
+A status is a column of the team's board, for example Todo or Done. The team orders its statuses; the board shows its columns in that order.
+
+## Issue
+
+An issue is a task in a team. It has a title, a Markdown description, an optional status and an optional assignee.
+
+- The assignee is a member of the workspace. A new issue is assigned to its creator unless another member or nobody is picked.
+- Issues have an order within their team, shared by the team's list and board. A new issue goes last.
+- Files pasted or dropped into a description or a comment are stored in RustFS (S3-compatible storage); the Markdown keeps only a link. Only workspace members can open the file. A file whose link is removed from a description is deleted.
+
+## Comment
+
+A comment is a Markdown message on an issue by a user, listed oldest first.
+
 ## Diagram
 
 ```mermaid
@@ -29,14 +45,14 @@ erDiagram
 ## Missing compared to Linear
 
 - [ ] Comment threaded replies and reactions
-- [ ] File uploads in descriptions and comments
+- [x] File uploads in descriptions and comments
 - [ ] Attachment: external link on an issue (PR, URL)
 - [ ] Project: workspace-level, many teams, lead, status, dates; one project per issue
 - [ ] Project milestone and project update
 - [ ] Label: workspace or team, many per issue
 - [ ] Team membership
 - [ ] Team key and issue number (ENG-123)
-- [ ] Status type (triage, backlog, unstarted, started, completed, canceled), position, color; issue always has a status
+- [ ] Status type (triage, backlog, unstarted, started, completed, canceled), color; issue always has a status
 - [ ] Issue priority, estimate, due date
 - [ ] Sub-issues
 - [ ] Cycle

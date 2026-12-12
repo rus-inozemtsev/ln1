@@ -3,9 +3,11 @@
 import { use, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AssigneePicker } from "@/components/assignee-picker";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Issue } from "@/lib/api-types";
+import { useApi } from "@/lib/use-api";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -19,6 +21,9 @@ export function CreateIssueForm({
   const { workspaceId, teamId } = use(params);
   const router = useRouter();
   const [description, setDescription] = useState("");
+  // undefined until picked: the API then assigns the creator, so show the signed-in user.
+  const [assigneeId, setAssigneeId] = useState<string | null | undefined>(undefined);
+  const { data: session } = useApi<{ user: { id: string } } | null>("/api/auth/get-session");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const teamUrl = `/${workspaceId}/${teamId}`;
@@ -38,7 +43,7 @@ export function CreateIssueForm({
       res = await fetch(`/api/workspace/${workspaceId}/team/${teamId}/issue`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description }),
+        body: JSON.stringify({ title, description, assigneeId }),
       });
     } catch {
       setError("Could not create issue");
@@ -71,6 +76,14 @@ export function CreateIssueForm({
         Title
         <input name="title" required autoFocus className={inputClass} />
       </label>
+      <div className="flex flex-col gap-1.5 text-sm">
+        Assignee
+        <AssigneePicker
+          workspaceId={workspaceId}
+          value={assigneeId === undefined ? (session?.user.id ?? null) : assigneeId}
+          onChange={setAssigneeId}
+        />
+      </div>
       <div className="flex flex-col gap-1.5 text-sm">
         Description (optional)
         <div className="min-h-40 rounded-md border border-input px-3 py-2">

@@ -41,6 +41,16 @@ async function findMemberWorkspace(workspaceId: string, userId: string) {
   return row ?? null;
 }
 
+/** Whether `userId` belongs to the workspace; an issue's assignee must. */
+async function isWorkspaceMember(workspaceId: string, userId: string) {
+  const [row] = await db
+    .select({ userId: workspaceMembership.userId })
+    .from(workspaceMembership)
+    .where(and(eq(workspaceMembership.workspaceId, workspaceId), eq(workspaceMembership.userId, userId)))
+    .limit(1);
+  return Boolean(row);
+}
+
 async function findMemberTeam(
   workspaceId: string,
   teamId: string,
@@ -277,6 +287,11 @@ export const workspaceRoutes = new Elysia()
       const title = body.title.trim();
       if (!title) return status(422, "Title is required");
       const description = body.description?.trim() ? body.description : null;
+      // Assigned to the creator unless the body says otherwise (null = unassigned).
+      const assigneeId = body.assigneeId === undefined ? user.id : body.assigneeId;
+      if (assigneeId !== null && !(await isWorkspaceMember(params.workspaceId, assigneeId))) {
+        return status(422, "Assignee is not a workspace member");
+      }
       const [created] = await db
         .insert(issue)
         .values({
@@ -284,6 +299,7 @@ export const workspaceRoutes = new Elysia()
           description,
           teamId: found.id,
           creatorId: user.id,
+          assigneeId,
           // New issues go last.
           position: sql`(SELECT coalesce(max(${issue.position}), -1) + 1 FROM ${issue})`,
         })
@@ -292,6 +308,7 @@ export const workspaceRoutes = new Elysia()
           title: issue.title,
           description: issue.description,
           statusId: issue.statusId,
+          assigneeId: issue.assigneeId,
           teamId: issue.teamId,
         });
       return created;
@@ -301,6 +318,7 @@ export const workspaceRoutes = new Elysia()
       body: t.Object({
         title: t.String({ minLength: 1 }),
         description: t.Optional(t.String()),
+        assigneeId: t.Optional(t.Nullable(t.String())),
       }),
     },
   )
@@ -358,6 +376,7 @@ export const workspaceRoutes = new Elysia()
           title: issue.title,
           description: issue.description,
           statusId: issue.statusId,
+          assigneeId: issue.assigneeId,
           teamId: issue.teamId,
         })
         .from(issue)
@@ -422,6 +441,10 @@ export const workspaceRoutes = new Elysia()
       if (!title) return status(422, "Title is required");
       const description = body.description?.trim() ? body.description : null;
       const statusId = body.statusId ?? null;
+      const assigneeId = body.assigneeId ?? null;
+      if (assigneeId !== null && !(await isWorkspaceMember(params.workspaceId, assigneeId))) {
+        return status(422, "Assignee is not a workspace member");
+      }
       if (statusId !== null) {
         if (!isUuid(statusId)) return status(422, "Unknown status");
         const [owned] = await db
@@ -441,13 +464,14 @@ export const workspaceRoutes = new Elysia()
       if (!before) return status(404, "Not Found");
       const [updated] = await db
         .update(issue)
-        .set({ title, description, statusId })
+        .set({ title, description, statusId, assigneeId })
         .where(and(eq(issue.id, params.issueId), eq(issue.teamId, found.id)))
         .returning({
           id: issue.id,
           title: issue.title,
           description: issue.description,
           statusId: issue.statusId,
+          assigneeId: issue.assigneeId,
           teamId: issue.teamId,
         });
       if (!updated) return status(404, "Not Found");
@@ -463,6 +487,7 @@ export const workspaceRoutes = new Elysia()
         title: t.String({ minLength: 1 }),
         description: t.Optional(t.String()),
         statusId: t.Optional(t.Nullable(t.String())),
+        assigneeId: t.Optional(t.Nullable(t.String())),
       }),
     },
   )

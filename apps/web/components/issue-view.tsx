@@ -3,13 +3,14 @@
 import { use, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AssigneePicker } from "@/components/assignee-picker";
 import { IssueComments } from "@/components/issue-comments";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { PageStatus } from "@/components/page-status";
 import type { Issue, Status } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
 
-/** Issue page. Title, status and description are edited in place and saved on blur / change. */
+/** Issue page. Title, status, assignee and description are edited in place and saved on blur / change. */
 export function IssueView({
   params,
 }: {
@@ -30,12 +31,12 @@ export function IssueView({
   if (!data) return <PageStatus>Loading…</PageStatus>;
   const issue = data;
 
-  // PATCH replaces title, description and status together, so send the freshest issue with the change
+  // PATCH replaces title, description, status and assignee together, so send the freshest issue with the change
   // (refetched: a debounced save runs with this render's possibly stale `issue`).
-  async function save(change: Partial<Pick<Issue, "title" | "description" | "statusId">>) {
+  async function save(change: Partial<Pick<Issue, "title" | "description" | "statusId" | "assigneeId">>) {
     setSaveError(null);
     const current = (await mutate().catch(() => undefined)) ?? issue;
-    const next = { title: current.title, description: current.description ?? "", statusId: current.statusId, ...change };
+    const next = { title: current.title, description: current.description ?? "", statusId: current.statusId, assigneeId: current.assigneeId, ...change };
     const res = await fetch(issueUrl, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -46,7 +47,7 @@ export function IssueView({
       return;
     }
     if (!res?.ok) {
-      setSaveError(res?.status === 422 ? "Unknown status" : "Could not save issue");
+      setSaveError(res?.status === 422 ? (await res.text()) || "Invalid value" : "Could not save issue");
       return;
     }
     void mutate();
@@ -92,6 +93,14 @@ export function IssueView({
           </select>
         </label>
       )}
+      <label className="flex items-center gap-2 text-sm text-muted-foreground">
+        Assignee
+        <AssigneePicker
+          workspaceId={workspaceId}
+          value={issue.assigneeId}
+          onChange={(assigneeId) => assigneeId !== issue.assigneeId && void save({ assigneeId })}
+        />
+      </label>
       {/* shortcut: closing the tab within the debounce loses the last edit, add a beforeunload flush if that bites */}
       <div
         className="min-h-24 rounded-md py-2 text-sm"

@@ -39,6 +39,7 @@ export type Issue = {
   title: string;
   description: string | null;
   statusId: string | null;
+  assigneeId: string | null;
   teamId: string;
 };
 
