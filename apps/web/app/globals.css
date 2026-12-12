@@ -128,3 +128,9 @@
     @apply font-sans;
   }
 }
+/* Editor +/drag handles: no margin for them on phones, and they need hover anyway. */
+@media (max-width: 767px), (hover: none) {
+  .bn-side-menu {
+    display: none !important;
+  }
+}
