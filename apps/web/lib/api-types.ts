@@ -41,3 +41,10 @@ export type Status = {
   id: string;
   title: string;
 };
+
+export type Member = {
+  userId: string;
+  name: string;
+  email: string;
+  role: "owner" | "admin" | "member";
+};

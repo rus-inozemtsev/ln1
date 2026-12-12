@@ -1,7 +1,7 @@
 import { Elysia, t } from "elysia";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { issue, status as statusTable, team, workspace, workspaceMembership } from "@/db/tables";
+import { issue, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
 import { auth } from "@/lib/auth";
 import { internalUser } from "@/lib/internal-user";
 
@@ -108,6 +108,47 @@ export const workspaceRoutes = new Elysia()
       return updated;
     },
     { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
+  )
+  .get(
+    "/workspaces/:workspaceId/members",
+    async ({ user, params, status }) => {
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
+      if (!found) return status(404, "Not Found");
+      return db
+        .select({
+          userId: userTable.id,
+          name: userTable.name,
+          email: userTable.email,
+          role: workspaceMembership.role,
+        })
+        .from(workspaceMembership)
+        .innerJoin(userTable, eq(workspaceMembership.userId, userTable.id))
+        .where(eq(workspaceMembership.workspaceId, found.id))
+        .orderBy(asc(workspaceMembership.createdAt));
+    },
+    { auth: true },
+  )
+  .post(
+    "/workspaces/:workspaceId/members",
+    async ({ user, params, body, status }) => {
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
+      if (!found) return status(404, "Not Found");
+      const email = body.email.trim().toLowerCase();
+      const [invitee] = await db
+        .select({ id: userTable.id, name: userTable.name, email: userTable.email })
+        .from(userTable)
+        .where(eq(userTable.email, email))
+        .limit(1);
+      if (!invitee) return status(422, "User not found");
+      const [created] = await db
+        .insert(workspaceMembership)
+        .values({ workspaceId: found.id, userId: invitee.id, role: "admin" })
+        .onConflictDoNothing()
+        .returning({ role: workspaceMembership.role });
+      if (!created) return status(409, "Already a member");
+      return { userId: invitee.id, name: invitee.name, email: invitee.email, role: created.role };
+    },
+    { auth: true, body: t.Object({ email: t.String({ minLength: 1 }) }) },
   )
   .post(
     "/workspaces/:workspaceId/teams",

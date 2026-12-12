@@ -3,7 +3,9 @@
 import { use } from "react";
 import Link from "next/link";
 import { CreateTeamDialog } from "@/components/create-team-dialog";
-import { PageStatus } from "@/components/page-status";import type { WorkspaceWithTeams } from "@/lib/api-types";
+import { PageStatus } from "@/components/page-status";
+import type { WorkspaceWithTeams } from "@/lib/api-types";
+import { buttonVariants } from "@/components/ui/button";
 import { useApi } from "@/lib/use-api";
 import { WorkspaceSettingsDialog } from "@/components/workspace-settings-dialog";
 
@@ -21,6 +23,9 @@ export function WorkspaceView({ params }: { params: Promise<{ workspaceId: strin
         <h1 className="text-2xl font-semibold">{data.title}</h1>
         <div className="flex items-center gap-2">
           <WorkspaceSettingsDialog workspace={data} onSaved={() => void mutate()} />
+          <Link href={`/${data.id}/settings/members`} className={buttonVariants({ variant: "link" })}>
+            Members
+          </Link>
           <CreateTeamDialog workspaceId={data.id} />
         </div>
       </div>
