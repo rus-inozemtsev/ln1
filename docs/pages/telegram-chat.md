@@ -20,6 +20,15 @@ The page checks every few seconds and shows the linked chat without a reload.
 - If the group is already linked elsewhere, the bot says "This chat is already linked to <title>. Unlink it there first." and does not move it.
 - If the workspace or team got another chat linked while the code was waiting, the newer link wins and the bot leaves the old chat.
 
+## New issues
+
+When an issue is created in a team whose chat is linked, the bot posts to that chat:
+
+> New issue: <issue title>
+> https://app.ln1.one/<workspaceId>/<teamId>/<issueId>
+
+The link has no preview. The workspace chat gets no issue messages. Creating the issue never waits for Telegram: if the message fails, the issue is still created.
+
 ## Linked
 
 When a chat is linked, the page shows its title and an "Unlink" button. Unlinking asks for confirmation, removes the link and makes the bot leave the group.

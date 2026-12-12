@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { comment, document, folder, issue, project, projectTeam, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
 import { auth } from "@/lib/auth";
 import { internalUser } from "@/lib/internal-user";
-import { createLinkUrl, getLinkedChat, unlinkTarget, type ChatTarget } from "@/lib/telegram";
+import { createLinkUrl, getLinkedChat, notifyIssueCreated, unlinkTarget, type ChatTarget } from "@/lib/telegram";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -428,6 +428,10 @@ export const workspaceRoutes = new Elysia()
           projectId: issue.projectId,
           teamId: issue.teamId,
         });
+      // Not awaited: Telegram being slow or down must not delay or fail the creation.
+      void notifyIssueCreated(params.workspaceId, created!).catch((err) =>
+        console.error("Telegram notify failed:", err instanceof Error ? err.message : err),
+      );
       return created;
     },
     {

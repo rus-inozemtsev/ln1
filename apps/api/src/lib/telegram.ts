@@ -126,6 +126,22 @@ export async function migrateChat(chatId: string, newChatId: string) {
   await db.update(telegramChat).set({ chatId: newChatId }).where(eq(telegramChat.chatId, chatId));
 }
 
+/** Posts a new issue's title and link to its team's chat, if the team has one. */
+export async function notifyIssueCreated(workspaceId: string, created: { id: string; title: string; teamId: string }) {
+  const [chat] = await db
+    .select({ chatId: telegramChat.chatId })
+    .from(telegramChat)
+    .where(eq(telegramChat.teamId, created.teamId))
+    .limit(1);
+  if (!chat) return;
+  await callTelegram("sendMessage", {
+    chat_id: chat.chatId,
+    text: `New issue: ${created.title}\n${env.appUrl}/${workspaceId}/${created.teamId}/${created.id}`,
+    // The page needs a sign-in, so a preview would only show the login screen.
+    link_preview_options: { is_disabled: true },
+  });
+}
+
 /** Whether a request carries the secret shared with the bot. */
 export function isBotSecret(value: string | null) {
   const a = Buffer.from(value ?? "");

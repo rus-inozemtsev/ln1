@@ -41,7 +41,7 @@ A document is a Markdown page with a title, in a folder or at the top level. Lik
 
 ## Telegram chat
 
-A Telegram chat is a group in Telegram where the ln1 bot works for a workspace or for one of its teams. A workspace has at most one chat, and so does each team. A chat belongs to one workspace or one team, never to two. Only workspace owners and admins link and unlink chats.
+A Telegram chat is a group in Telegram where the ln1 bot works for a workspace or for one of its teams. A workspace has at most one chat, and so does each team. A chat belongs to one workspace or one team, never to two. Only workspace owners and admins link and unlink chats. When an issue is created in a team, a link to it is posted to the team's chat.
 
 ## Diagram
 
