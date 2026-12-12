@@ -39,13 +39,15 @@ export function AssigneePicker({
       }}
     >
       <ComboboxInput aria-label="Assignee" placeholder="Unassigned" showClear className="w-56" />
-      <ComboboxContent>
+      <ComboboxContent className="w-72">
         <ComboboxEmpty>No members found.</ComboboxEmpty>
         <ComboboxList>
           {(member: Member) => (
             <ComboboxItem key={member.userId} value={member}>
-              <span className="truncate">{member.name}</span>
-              <span className="truncate text-muted-foreground">{member.email}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate">{member.name}</span>
+                <span className="truncate text-xs text-muted-foreground">{member.email}</span>
+              </span>
             </ComboboxItem>
           )}
         </ComboboxList>

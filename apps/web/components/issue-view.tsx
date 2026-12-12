@@ -76,31 +76,6 @@ export function IssueView({
         onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
         className="-mx-1 rounded-md bg-transparent px-1 text-2xl font-semibold outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
       />
-      {statuses && (
-        <label className="flex items-center gap-2 text-sm text-muted-foreground">
-          Status
-          <select
-            value={issue.statusId ?? ""}
-            onChange={(e) => void save({ statusId: e.target.value || null })}
-            className="h-8 rounded-md border border-input bg-transparent px-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <option value="">No status</option>
-            {statuses.map((status) => (
-              <option key={status.id} value={status.id}>
-                {status.title}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <label className="flex items-center gap-2 text-sm text-muted-foreground">
-        Assignee
-        <AssigneePicker
-          workspaceId={workspaceId}
-          value={issue.assigneeId}
-          onChange={(assigneeId) => assigneeId !== issue.assigneeId && void save({ assigneeId })}
-        />
-      </label>
       {/* shortcut: closing the tab within the debounce loses the last edit, add a beforeunload flush if that bites */}
       <div
         className="min-h-24 rounded-md py-2 text-sm"
@@ -116,6 +91,33 @@ export function IssueView({
             autosave.current = setTimeout(saveDescription, 1000);
           }}
         />
+      </div>
+      <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
+        {statuses && (
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            Status
+            <select
+              value={issue.statusId ?? ""}
+              onChange={(e) => void save({ statusId: e.target.value || null })}
+              className="h-8 rounded-md border border-input bg-transparent px-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="">No status</option>
+              {statuses.map((status) => (
+                <option key={status.id} value={status.id}>
+                  {status.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          Assignee
+          <AssigneePicker
+            workspaceId={workspaceId}
+            value={issue.assigneeId}
+            onChange={(assigneeId) => assigneeId !== issue.assigneeId && void save({ assigneeId })}
+          />
+        </label>
       </div>
       {saveError && <p className="text-sm text-destructive">{saveError}</p>}
       <div className="mt-6">
