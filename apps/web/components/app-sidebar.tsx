@@ -36,7 +36,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             url: `/${workspaceId}/${teamId}`,
             icon: <SquareCheckIcon />,
             isActive: true,
-            items: [{ title: "All issues", url: `/${workspaceId}/${teamId}` }],
+            items: [{ title: "Issues", url: `/${workspaceId}/${teamId}` }],
           },
           {
             title: "Settings",
@@ -55,6 +55,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             icon: <LayoutGridIcon />,
             isActive: true,
             items: [
+              { title: "All issues", url: `/${workspaceId}/issue` },
               { title: "Teams", url: `/${workspaceId}` },
               { title: "Members", url: `/${workspaceId}/settings/membership` },
             ],

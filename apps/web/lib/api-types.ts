@@ -25,6 +25,11 @@ export type IssueSummary = {
   statusTitle: string | null;
 };
 
+export type WorkspaceIssue = IssueSummary & {
+  teamId: string;
+  teamTitle: string;
+};
+
 export type TeamWithIssues = Team & {
   issues: IssueSummary[];
 };

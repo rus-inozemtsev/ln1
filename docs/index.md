@@ -8,3 +8,4 @@
 
 - [New workspace](pages/new-workspace.md)
 - [New team](pages/new-team.md)
+- [All issues](pages/all-issues.md)

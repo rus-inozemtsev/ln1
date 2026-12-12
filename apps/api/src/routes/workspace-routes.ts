@@ -171,6 +171,28 @@ export const workspaceRoutes = new Elysia()
     },
     { auth: true, body: t.Object({ email: t.String({ minLength: 1 }) }) },
   )
+  .get(
+    "/workspace/:workspaceId/issue",
+    async ({ user, params, status }) => {
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
+      if (!found) return status(404, "Not Found");
+      return db
+        .select({
+          id: issue.id,
+          title: issue.title,
+          statusId: issue.statusId,
+          statusTitle: statusTable.title,
+          teamId: team.id,
+          teamTitle: team.title,
+        })
+        .from(issue)
+        .innerJoin(team, eq(issue.teamId, team.id))
+        .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
+        .where(eq(team.workspaceId, found.id))
+        .orderBy(asc(issue.createdAt));
+    },
+    { auth: true },
+  )
   .post(
     "/workspace/:workspaceId/team",
     async ({ user, params, body, status }) => {
