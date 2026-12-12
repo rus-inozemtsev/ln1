@@ -40,6 +40,8 @@ export function BlockNoteEditor({
     <BlockNoteView
       editor={editor}
       editable={editable}
+      // Text aligns with the surrounding content; the side menu hangs into the left margin. `!` beats BlockNote's unlayered CSS.
+      className="[&_.bn-editor]:px-0!"
       onChange={() => onChange?.(editor.blocksToMarkdownLossy(editor.document))}
     />
   );

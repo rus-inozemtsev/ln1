@@ -73,7 +73,7 @@ export function CreateIssueForm({
       </label>
       <div className="flex flex-col gap-1.5 text-sm">
         Description (optional)
-        <div className="min-h-40 rounded-md border border-input py-2">
+        <div className="min-h-40 rounded-md border border-input px-3 py-2">
           <MarkdownEditor onChange={setDescription} />
         </div>
       </div>

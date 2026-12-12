@@ -94,7 +94,7 @@ export function IssueView({
       )}
       {/* shortcut: closing the tab within the debounce loses the last edit, add a beforeunload flush if that bites */}
       <div
-        className="-mx-1 min-h-24 rounded-md py-2 text-sm"
+        className="min-h-24 rounded-md py-2 text-sm"
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) saveDescription();
         }}
