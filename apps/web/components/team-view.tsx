@@ -2,10 +2,10 @@
 
 import { use } from "react";
 import Link from "next/link";
-import { IssueList } from "@/components/issue-list";
+import { KanbanBoard } from "@/components/kanban-board";
 import { PageStatus } from "@/components/page-status";
 import { buttonVariants } from "@/components/ui/button";
-import type { TeamWithIssues } from "@/lib/api-types";
+import type { Status, TeamWithIssues } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
 
 export function TeamView({
@@ -15,10 +15,11 @@ export function TeamView({
 }) {
   const { workspaceId, teamId } = use(params);
   const { data, error, notFound, mutate } = useApi<TeamWithIssues>(`/api/workspace/${workspaceId}/team/${teamId}`);
+  const statuses = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
 
   if (notFound) return <PageStatus>Team not found.</PageStatus>;
-  if (error) return <PageStatus>Could not load the team.</PageStatus>;
-  if (!data) return <PageStatus>Loading…</PageStatus>;
+  if (error || statuses.error) return <PageStatus>Could not load the team.</PageStatus>;
+  if (!data || !statuses.data) return <PageStatus>Loading…</PageStatus>;
 
   return (
     <div className="flex flex-col gap-6">
@@ -41,16 +42,14 @@ export function TeamView({
           </div>
         </div>
       </div>
-      {data.issues.length === 0 ? (
-        <PageStatus>No issues yet.</PageStatus>
-      ) : (
-        <IssueList
-          workspaceId={data.workspaceId}
-          issues={data.issues}
-          onChange={(issues) => void mutate({ ...data, issues }, { revalidate: false })}
-          onRevert={() => void mutate()}
-        />
-      )}
+      <KanbanBoard
+        workspaceId={data.workspaceId}
+        teamId={data.id}
+        statuses={statuses.data}
+        issues={data.issues}
+        onChange={(issues) => void mutate({ ...data, issues }, { revalidate: false })}
+        onRevert={() => void mutate()}
+      />
     </div>
   );
 }

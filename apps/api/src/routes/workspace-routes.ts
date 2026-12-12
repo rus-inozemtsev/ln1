@@ -212,34 +212,9 @@ export const workspaceRoutes = new Elysia()
         .innerJoin(team, eq(issue.teamId, team.id))
         .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
         .where(eq(team.workspaceId, found.id))
-        .orderBy(asc(issue.position), asc(issue.createdAt), asc(issue.id));
+        .orderBy(asc(issue.createdAt), asc(issue.id));
     },
     { auth: true },
-  )
-  .put(
-    "/workspace/:workspaceId/issue/order",
-    async ({ user, params, body, status }) => {
-      const found = await findMemberWorkspace(params.workspaceId, user.id);
-      if (!found) return status(404, "Not Found");
-      if (new Set(body.ids).size !== body.ids.length) return status(422, "Duplicate ids");
-      const rows = body.ids.length
-        ? await db
-            .select({ id: issue.id, position: issue.position })
-            .from(issue)
-            .innerJoin(team, eq(issue.teamId, team.id))
-            .where(and(eq(team.workspaceId, found.id), inArray(issue.id, body.ids)))
-        : [];
-      if (rows.length !== body.ids.length) return status(422, "Unknown issue");
-      // The listed issues swap the positions they already hold, so issues not in the list keep their place.
-      const positions = rows.map((r) => r.position).sort((a, b) => a - b);
-      await db.transaction(async (tx) => {
-        for (const [i, id] of body.ids.entries()) {
-          await tx.update(issue).set({ position: positions[i]! }).where(eq(issue.id, id));
-        }
-      });
-      return status(204);
-    },
-    { auth: true, body: t.Object({ ids: t.Array(t.String()) }) },
   )
   .post(
     "/workspace/:workspaceId/team",
@@ -327,6 +302,45 @@ export const workspaceRoutes = new Elysia()
         title: t.String({ minLength: 1 }),
         description: t.Optional(t.String()),
       }),
+    },
+  )
+  .put(
+    "/workspace/:workspaceId/team/:teamId/issue/order",
+    async ({ user, params, body, status }) => {
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
+      if (!found) return status(404, "Not Found");
+      if (new Set(body.ids).size !== body.ids.length) return status(422, "Duplicate ids");
+      const statusId = body.statusId;
+      if (statusId !== null) {
+        const [owned] = isUuid(statusId)
+          ? await db
+              .select({ id: statusTable.id })
+              .from(statusTable)
+              .where(and(eq(statusTable.id, statusId), eq(statusTable.teamId, found.id)))
+              .limit(1)
+          : [];
+        if (!owned) return status(422, "Unknown status");
+      }
+      const rows = body.ids.length
+        ? await db
+            .select({ position: issue.position })
+            .from(issue)
+            .where(and(eq(issue.teamId, found.id), inArray(issue.id, body.ids)))
+        : [];
+      if (rows.length !== body.ids.length) return status(422, "Unknown issue");
+      // The listed issues swap the positions they already hold, so the team's other issues keep their place.
+      const positions = rows.map((r) => r.position).sort((a, b) => a - b);
+      await db.transaction(async (tx) => {
+        for (const [i, id] of body.ids.entries()) {
+          await tx.update(issue).set({ position: positions[i]!, statusId }).where(eq(issue.id, id));
+        }
+      });
+      return status(204);
+    },
+    {
+      auth: true,
+      // One board column: `ids` in their new order, all moved to `statusId` (null = no status).
+      body: t.Object({ statusId: t.Nullable(t.String()), ids: t.Array(t.String()) }),
     },
   )
   .get(

@@ -23,7 +23,7 @@ export const issue = sqliteTable(
     assigneeId: text("assignee_id").references(() => user.id, {
       onDelete: "set null",
     }),
-    /** List order, unique across all issues; lists sort by it. */
+    /** Order within the team's board columns; unique across all issues. */
     position: integer("position").notNull().default(0),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" })
