@@ -1,8 +1,8 @@
 import { s3 } from "bun";
 import { Elysia, t } from "elysia";
-import { and, asc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { comment, document, folder, issue, project, projectTeam, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
+import { comment, document, folder, issue, notification, project, projectTeam, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
 import { auth } from "@/lib/auth";
 import { internalUser } from "@/lib/internal-user";
 import { createLinkUrl, getLinkedChat, notifyIssueCreated, unlinkTarget, type ChatTarget } from "@/lib/telegram";
@@ -167,12 +167,37 @@ async function findMemberIssue(
   const found = await findMemberTeam(workspaceId, teamId, userId);
   if (!found || !isUuid(issueId)) return null;
   const [row] = await db
-    .select({ id: issue.id })
+    .select({ id: issue.id, title: issue.title })
     .from(issue)
     .where(and(eq(issue.id, issueId), eq(issue.teamId, found.id)))
     .limit(1);
   return row ?? null;
 }
+
+/** Notifies the members of the workspace about something in one of its teams. */
+async function notifyMembers(
+  workspaceId: string,
+  teamId: string,
+  values: Pick<typeof notification.$inferInsert, "type" | "title" | "url">,
+) {
+  // shortcut: every member, the author included, so a one-person workspace can see it work; narrow to subscribers later.
+  const members = await db
+    .select({ userId: workspaceMembership.userId })
+    .from(workspaceMembership)
+    .where(eq(workspaceMembership.workspaceId, workspaceId));
+  await db.insert(notification).values(members.map(({ userId }) => ({ userId, workspaceId, teamId, ...values })));
+}
+
+/** The user's notifications: of one team, of one workspace (its teams' included), or all of them. */
+function notificationScope(userId: string, scope: { workspaceId?: string; teamId?: string }) {
+  return and(
+    eq(notification.userId, userId),
+    scope.teamId ? eq(notification.teamId, scope.teamId) : undefined,
+    scope.workspaceId ? eq(notification.workspaceId, scope.workspaceId) : undefined,
+  );
+}
+
+const notificationScopeQuery = t.Object({ workspaceId: t.Optional(t.String()), teamId: t.Optional(t.String()) });
 
 /**
  * The workspace or team whose Telegram chat the member works with, and whether they may change it
@@ -432,6 +457,11 @@ export const workspaceRoutes = new Elysia()
       void notifyIssueCreated(params.workspaceId, created!).catch((err) =>
         console.error("Telegram notify failed:", err instanceof Error ? err.message : err),
       );
+      await notifyMembers(params.workspaceId, found.id, {
+        type: "issue_created",
+        title: created!.title,
+        url: `/${params.workspaceId}/${found.id}/${created!.id}`,
+      });
       return created;
     },
     {
@@ -541,6 +571,11 @@ export const workspaceRoutes = new Elysia()
         .insert(comment)
         .values({ body: text, issueId: found.id, userId: user.id })
         .returning({ id: comment.id, body: comment.body, createdAt: comment.createdAt });
+      await notifyMembers(params.workspaceId, params.teamId, {
+        type: "comment_created",
+        title: found.title,
+        url: `/${params.workspaceId}/${params.teamId}/${found.id}#comment-${created!.id}`,
+      });
       // MCP's in-process user carries only an id, so read the name.
       const [author] = await db
         .select({ name: userTable.name })
@@ -1019,6 +1054,54 @@ export const workspaceRoutes = new Elysia()
       return status(204);
     },
     { auth: true },
+  )
+  .get(
+    "/notification",
+    ({ user, query }) =>
+      db
+        .select({
+          id: notification.id,
+          type: notification.type,
+          title: notification.title,
+          url: notification.url,
+          readAt: notification.readAt,
+          createdAt: notification.createdAt,
+          workspaceId: notification.workspaceId,
+          workspaceTitle: workspace.title,
+          teamId: notification.teamId,
+          teamTitle: team.title,
+        })
+        .from(notification)
+        .leftJoin(workspace, eq(notification.workspaceId, workspace.id))
+        .leftJoin(team, eq(notification.teamId, team.id))
+        .where(notificationScope(user.id, query))
+        .orderBy(desc(notification.createdAt), desc(notification.id))
+        // shortcut: newest 100 only; add paging when someone needs older ones.
+        .limit(100),
+    { auth: true, query: notificationScopeQuery },
+  )
+  .get(
+    "/notification/unread",
+    // Unread counts per workspace and team; the app sums them for each list.
+    ({ user }) =>
+      db
+        .select({ workspaceId: notification.workspaceId, teamId: notification.teamId, count: count() })
+        .from(notification)
+        .where(and(eq(notification.userId, user.id), isNull(notification.readAt)))
+        .groupBy(notification.workspaceId, notification.teamId),
+    { auth: true },
+  )
+  .post(
+    "/notification/read",
+    async ({ user, body, status }) => {
+      await db
+        .update(notification)
+        .set({ readAt: new Date() })
+        .where(and(notificationScope(user.id, body), isNull(notification.readAt)));
+      return status(204);
+    },
+    // Marks the same notifications GET /notification lists for this scope as read.
+    { auth: true, body: notificationScopeQuery },
   )
   .get(
     "/workspace/:workspaceId/telegram",

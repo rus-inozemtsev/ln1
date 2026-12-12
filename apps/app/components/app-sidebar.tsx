@@ -13,7 +13,7 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar"
-import type { Workspace, WorkspaceWithTeams } from "@/lib/api-types"
+import type { UnreadCount, Workspace, WorkspaceWithTeams } from "@/lib/api-types"
 import { useT } from "@/lib/i18n"
 import { useApi } from "@/lib/use-api"
 import { UsersIcon, LayoutGridIcon, UserIcon } from "lucide-react"
@@ -27,6 +27,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: workspace } = useApi<WorkspaceWithTeams>(
     workspaceId ? `/api/workspace/${workspaceId}` : null
   )
+  const { data: unread = [] } = useApi<UnreadCount[]>("/api/notification/unread", { refreshInterval: 30000 })
+  const unreadWhere = (match: (u: UnreadCount) => boolean) =>
+    unread.filter(match).reduce((sum, u) => sum + u.count, 0)
 
   const navMain = workspaceId
     ? [
@@ -36,6 +39,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           icon: <LayoutGridIcon />,
           isActive: true,
           items: [
+            {
+              title: t("Notifications"),
+              url: `/${workspaceId}/notification`,
+              badge: unreadWhere((u) => u.workspaceId === workspaceId),
+            },
             { title: t("All issues"), url: `/${workspaceId}/issue` },
             { title: t("Projects"), url: `/${workspaceId}/project` },
             { title: t("Documents"), url: `/${workspaceId}/folder` },
@@ -53,6 +61,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     icon: <UsersIcon />,
     isActive: team.id === teamId,
     items: [
+      {
+        title: t("Notifications"),
+        url: `/${workspaceId}/${team.id}/notification`,
+        badge: unreadWhere((u) => u.teamId === team.id),
+      },
       { title: t("Team issues"), url: `/${workspaceId}/${team.id}` },
       { title: t("Board"), url: `/${workspaceId}/${team.id}/board` },
       { title: t("Statuses"), url: `/${workspaceId}/${team.id}/settings/status` },
@@ -68,7 +81,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           url: `/${workspaceId}/personal`,
           icon: <UserIcon />,
           isActive: true,
-          items: [{ title: t("Documents"), url: `/${workspaceId}/personal/folder` }],
+          items: [
+            {
+              title: t("Notifications"),
+              url: `/${workspaceId}/personal/notification`,
+              badge: unreadWhere(() => true),
+            },
+            { title: t("Documents"), url: `/${workspaceId}/personal/folder` },
+          ],
         },
       ]
     : []

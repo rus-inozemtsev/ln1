@@ -31,6 +31,7 @@ export function NavMain({
     items?: {
       title: string
       url: string
+      badge?: number
     }[]
   }[]
 }) {
@@ -58,6 +59,9 @@ export function NavMain({
                   <SidebarMenuSubItem key={subItem.title}>
                     <SidebarMenuSubButton render={<Link href={subItem.url} />}>
                       <span>{subItem.title}</span>
+                      {subItem.badge ? (
+                        <span className="ml-auto text-xs tabular-nums text-muted-foreground">{subItem.badge}</span>
+                      ) : null}
                     </SidebarMenuSubButton>
                   </SidebarMenuSubItem>
                 ))}

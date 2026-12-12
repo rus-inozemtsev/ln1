@@ -12,7 +12,11 @@ export default async function Layout({ children }: LayoutProps<"/docs">) {
       search={{ options: { api: "/docs/search" } }}
       theme={{ enabled: false }}
     >
-      <DocsLayout tree={source.getPageTree(locale)} nav={{ title: "LN1", url: "/" }}>
+      <DocsLayout
+        tree={source.getPageTree(locale)}
+        nav={{ title: "LN1", url: "/" }}
+        githubUrl="https://github.com/rus-inozemtsev/ln1"
+      >
         {children}
       </DocsLayout>
     </RootProvider>

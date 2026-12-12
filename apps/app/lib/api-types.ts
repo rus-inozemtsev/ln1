@@ -103,3 +103,24 @@ export type TelegramSettings = {
   chat: { title: string } | null;
   canManage: boolean;
 };
+
+/** A notice for the signed-in user; `url` is an app path, unread while `readAt` is null. */
+export type Notification = {
+  id: string;
+  type: "issue_created" | "comment_created";
+  title: string;
+  url: string | null;
+  readAt: string | null;
+  createdAt: string;
+  workspaceId: string | null;
+  workspaceTitle: string | null;
+  teamId: string | null;
+  teamTitle: string | null;
+};
+
+/** Unread notifications of one workspace and team (null = none). */
+export type UnreadCount = {
+  workspaceId: string | null;
+  teamId: string | null;
+  count: number;
+};

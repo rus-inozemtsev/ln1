@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { PageStatus } from "@/components/page-status";
@@ -50,6 +50,12 @@ export function IssueComments({ url }: { url: string }) {
     void mutate();
   }
 
+  // Comments load after the page, so the browser cannot scroll to a `#comment-<id>` link by itself.
+  const loaded = data !== undefined;
+  useEffect(() => {
+    if (loaded && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, [loaded]);
+
   let list;
   if (error) list = <PageStatus>{t("Could not load comments.")}</PageStatus>;
   else if (!data) list = <PageStatus>{t("Loading…")}</PageStatus>;
@@ -58,7 +64,11 @@ export function IssueComments({ url }: { url: string }) {
     list = (
       <ul className="flex flex-col gap-3">
         {data.map((comment) => (
-          <li key={comment.id} className="rounded-lg border px-4 py-3 text-sm">
+          <li
+            key={comment.id}
+            id={`comment-${comment.id}`}
+            className="scroll-mt-4 rounded-lg border px-4 py-3 text-sm target:border-blue-500"
+          >
             <div className="mb-1 flex items-center gap-2 text-muted-foreground">
               <span className="font-medium text-foreground">{comment.userName}</span>
               <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleString(locale)}</time>
