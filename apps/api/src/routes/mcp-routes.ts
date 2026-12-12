@@ -90,6 +90,20 @@ function createServer(userId: string) {
     { description: "List a team's issue statuses", inputSchema: z.object({ workspaceId, teamId }) },
     (a) => api("GET", `/workspace/${a.workspaceId}/team/${a.teamId}/status`),
   );
+  server.registerTool(
+    "list_comments",
+    { description: "List an issue's comments, oldest first", inputSchema: z.object({ workspaceId, teamId, issueId }) },
+    (a) => api("GET", `/workspace/${a.workspaceId}/team/${a.teamId}/issue/${a.issueId}/comment`),
+  );
+  server.registerTool(
+    "create_comment",
+    {
+      description: "Add a comment to an issue",
+      inputSchema: z.object({ workspaceId, teamId, issueId, body: z.string().min(1) }),
+    },
+    ({ workspaceId, teamId, issueId, ...body }) =>
+      api("POST", `/workspace/${workspaceId}/team/${teamId}/issue/${issueId}/comment`, body),
+  );
   return server;
 }
 

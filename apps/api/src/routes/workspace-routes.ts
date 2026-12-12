@@ -1,7 +1,7 @@
 import { Elysia, t } from "elysia";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { issue, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
+import { comment, issue, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
 import { auth } from "@/lib/auth";
 import { internalUser } from "@/lib/internal-user";
 
@@ -50,6 +50,22 @@ async function findMemberTeam(
     .innerJoin(workspace, eq(team.workspaceId, workspace.id))
     .innerJoin(workspaceMembership, isMember(userId))
     .where(and(eq(team.id, teamId), eq(team.workspaceId, workspaceId)))
+    .limit(1);
+  return row ?? null;
+}
+
+async function findMemberIssue(
+  workspaceId: string,
+  teamId: string,
+  issueId: string,
+  userId: string,
+) {
+  const found = await findMemberTeam(workspaceId, teamId, userId);
+  if (!found || !isUuid(issueId)) return null;
+  const [row] = await db
+    .select({ id: issue.id })
+    .from(issue)
+    .where(and(eq(issue.id, issueId), eq(issue.teamId, found.id)))
     .limit(1);
   return row ?? null;
 }
@@ -297,6 +313,47 @@ export const workspaceRoutes = new Elysia()
       return row;
     },
     { auth: true },
+  )
+  .get(
+    "/workspace/:workspaceId/team/:teamId/issue/:issueId/comment",
+    async ({ user, params, status }) => {
+      const found = await findMemberIssue(params.workspaceId, params.teamId, params.issueId, user.id);
+      if (!found) return status(404, "Not Found");
+      return db
+        .select({
+          id: comment.id,
+          body: comment.body,
+          createdAt: comment.createdAt,
+          userId: userTable.id,
+          userName: userTable.name,
+        })
+        .from(comment)
+        .innerJoin(userTable, eq(comment.userId, userTable.id))
+        .where(eq(comment.issueId, found.id))
+        .orderBy(asc(comment.createdAt), asc(comment.id));
+    },
+    { auth: true },
+  )
+  .post(
+    "/workspace/:workspaceId/team/:teamId/issue/:issueId/comment",
+    async ({ user, params, body, status }) => {
+      const found = await findMemberIssue(params.workspaceId, params.teamId, params.issueId, user.id);
+      if (!found) return status(404, "Not Found");
+      const text = body.body.trim();
+      if (!text) return status(422, "Comment is required");
+      const [created] = await db
+        .insert(comment)
+        .values({ body: text, issueId: found.id, userId: user.id })
+        .returning({ id: comment.id, body: comment.body, createdAt: comment.createdAt });
+      // MCP's in-process user carries only an id, so read the name.
+      const [author] = await db
+        .select({ name: userTable.name })
+        .from(userTable)
+        .where(eq(userTable.id, user.id))
+        .limit(1);
+      return { ...created!, userId: user.id, userName: author?.name ?? "" };
+    },
+    { auth: true, body: t.Object({ body: t.String({ minLength: 1 }) }) },
   )
   .patch(
     "/workspace/:workspaceId/team/:teamId/issue/:issueId",

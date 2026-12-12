@@ -44,7 +44,7 @@ Then tell me how to start the sign-in. A browser window opens on app.ln1.one, wh
 
 ### Available MCP tools
 
-Once connected, the agent gets these tools: `list_workspaces`, `get_workspace`, `list_issues`, `get_issue`, `create_issue`, `update_issue`, `list_statuses`.
+Once connected, the agent gets these tools: `list_workspaces`, `get_workspace`, `list_issues`, `get_issue`, `create_issue`, `update_issue`, `list_statuses`, `list_comments`, `create_comment`.
 
 ## Development
 

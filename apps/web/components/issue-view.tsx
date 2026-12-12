@@ -3,6 +3,7 @@
 import { use } from "react";
 import Link from "next/link";
 import { EditIssueDialog } from "@/components/edit-issue-dialog";
+import { IssueComments } from "@/components/issue-comments";
 import { PageStatus } from "@/components/page-status";
 import type { Issue, Status } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
@@ -13,9 +14,8 @@ export function IssueView({
   params: Promise<{ workspaceId: string; teamId: string; issueId: string }>;
 }) {
   const { workspaceId, teamId, issueId } = use(params);
-  const { data, error, notFound, mutate } = useApi<Issue>(
-    `/api/workspace/${workspaceId}/team/${teamId}/issue/${issueId}`,
-  );
+  const issueUrl = `/api/workspace/${workspaceId}/team/${teamId}/issue/${issueId}`;
+  const { data, error, notFound, mutate } = useApi<Issue>(issueUrl);
   const { data: statuses } = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
 
   if (notFound) return <PageStatus>Issue not found.</PageStatus>;
@@ -47,6 +47,9 @@ export function IssueView({
       ) : (
         <PageStatus>No description.</PageStatus>
       )}
+      <div className="mt-6">
+        <IssueComments url={`${issueUrl}/comment`} />
+      </div>
     </div>
   );
 }

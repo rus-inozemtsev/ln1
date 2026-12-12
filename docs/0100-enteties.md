@@ -22,11 +22,13 @@ erDiagram
   Status |o--o{ Issue : has
   User ||--o{ Issue : creates
   User |o--o{ Issue : "assigned to"
+  Issue ||--o{ Comment : has
+  User ||--o{ Comment : writes
 ```
 
 ## Missing compared to Linear
 
-- [ ] Comment: on an issue, threaded replies, reactions
+- [ ] Comment threaded replies and reactions
 - [ ] File uploads in descriptions and comments
 - [ ] Attachment: external link on an issue (PR, URL)
 - [ ] Project: workspace-level, many teams, lead, status, dates; one project per issue

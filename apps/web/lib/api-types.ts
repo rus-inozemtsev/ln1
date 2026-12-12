@@ -53,3 +53,11 @@ export type Member = {
   email: string;
   role: "owner" | "admin" | "member";
 };
+
+export type Comment = {
+  id: string;
+  body: string;
+  createdAt: string;
+  userId: string;
+  userName: string;
+};
