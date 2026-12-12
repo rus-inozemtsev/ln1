@@ -13,6 +13,7 @@ export const gitConfig = {
 
 const getImageUrl = createGetUrl(docsImageRoute);
 
+// shortcut: the image URL has no locale, so translated pages get the default-language title; add the locale to the og route if it matters.
 export function getPageImageUrl(page: { slugs: string[]; locale?: string }) {
   const segments = [...page.slugs, 'image.png'];
 

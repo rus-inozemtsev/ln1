@@ -39,6 +39,10 @@ A folder holds documents and other folders, nested to any depth. It belongs eith
 
 A document is a Markdown page with a title, in a folder or at the top level. Like a folder, it belongs either to a workspace or personally to one user, the same as its folder.
 
+## Telegram chat
+
+A Telegram chat is a group in Telegram where the ln1 bot works for a workspace or for one of its teams. A workspace has at most one chat, and so does each team. A chat belongs to one workspace or one team, never to two. Only workspace owners and admins link and unlink chats.
+
 ## Diagram
 
 ```mermaid
@@ -63,6 +67,8 @@ erDiagram
   Folder |o--o{ Document : contains
   Workspace |o--o{ Document : has
   User |o--o{ Document : "owns personally"
+  Workspace |o--o| TelegramChat : has
+  Team |o--o| TelegramChat : has
 ```
 
 ## Missing compared to Linear
@@ -85,6 +91,7 @@ erDiagram
 - [ ] Initiative
 - [x] Document: in nested folders, workspace or personal
 - [ ] Notification
+- [x] Telegram chat: one per workspace and per team
 - [ ] Favorite
 - [ ] Custom view
 - [ ] Template

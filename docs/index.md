@@ -18,3 +18,6 @@
 - [New issue](pages/new-issue.md)
 - [Issue](pages/issue.md)
 - [Statuses](pages/statuses.md)
+- [Workspace settings](pages/workspace-settings.md)
+- [Team settings](pages/team-settings.md)
+- [Telegram chat](pages/telegram-chat.md)
