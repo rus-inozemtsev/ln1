@@ -39,6 +39,7 @@ export function IssueList<T extends Row>({
       <span className="truncate">{issue.title}</span>
       <span className="flex shrink-0 gap-3 text-muted-foreground">
         {showTeam && <span>{issue.teamTitle}</span>}
+        <span>{issue.assigneeName ?? "Unassigned"}</span>
         <span>{issue.statusTitle ?? "No status"}</span>
       </span>
     </Link>

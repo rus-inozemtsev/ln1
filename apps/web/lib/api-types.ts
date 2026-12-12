@@ -24,6 +24,8 @@ export type IssueSummary = {
   statusId: string | null;
   statusTitle: string | null;
   teamId: string;
+  assigneeId: string | null;
+  assigneeName: string | null;
 };
 
 export type WorkspaceIssue = IssueSummary & {

@@ -200,8 +200,9 @@ function SortableCard({ issue, href }: { issue: IssueSummary; href: string }) {
 
 function Card({ issue, className }: { issue: IssueSummary; className?: string }) {
   return (
-    <div className={cn("rounded-md border bg-background px-3 py-2 text-sm font-medium hover:bg-muted", className)}>
-      {issue.title}
+    <div className={cn("flex flex-col gap-1 rounded-md border bg-background px-3 py-2 text-sm hover:bg-muted", className)}>
+      <span className="font-medium">{issue.title}</span>
+      <span className="text-xs text-muted-foreground">{issue.assigneeName ?? "Unassigned"}</span>
     </div>
   );
 }

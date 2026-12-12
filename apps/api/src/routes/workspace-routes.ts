@@ -217,10 +217,13 @@ export const workspaceRoutes = new Elysia()
           statusTitle: statusTable.title,
           teamId: team.id,
           teamTitle: team.title,
+          assigneeId: issue.assigneeId,
+          assigneeName: userTable.name,
         })
         .from(issue)
         .innerJoin(team, eq(issue.teamId, team.id))
         .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
+        .leftJoin(userTable, eq(issue.assigneeId, userTable.id))
         .where(eq(team.workspaceId, found.id))
         .orderBy(asc(issue.createdAt), asc(issue.id));
     },
@@ -266,9 +269,12 @@ export const workspaceRoutes = new Elysia()
           statusId: issue.statusId,
           statusTitle: statusTable.title,
           teamId: issue.teamId,
+          assigneeId: issue.assigneeId,
+          assigneeName: userTable.name,
         })
         .from(issue)
         .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
+        .leftJoin(userTable, eq(issue.assigneeId, userTable.id))
         .where(eq(issue.teamId, found.id))
         .orderBy(asc(issue.position), asc(issue.createdAt), asc(issue.id));
       return { ...found, issues };
