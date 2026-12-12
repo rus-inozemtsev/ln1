@@ -21,18 +21,21 @@ export function IssueView({
   const { data, error, notFound, mutate } = useApi<Issue>(issueUrl);
   const { data: statuses } = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
   const [saveError, setSaveError] = useState<string | null>(null);
-  // Latest editor Markdown; null until the description is touched, so an untouched one is never rewritten.
+  // Unsaved editor Markdown; null when nothing is pending, so an untouched description is never rewritten.
   const description = useRef<string | null>(null);
+  const autosave = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   if (notFound) return <PageStatus>Issue not found.</PageStatus>;
   if (error) return <PageStatus>Could not load the issue.</PageStatus>;
   if (!data) return <PageStatus>Loading…</PageStatus>;
   const issue = data;
 
-  // PATCH replaces title, description and status together, so send the current issue with the change.
+  // PATCH replaces title, description and status together, so send the freshest issue with the change
+  // (refetched: a debounced save runs with this render's possibly stale `issue`).
   async function save(change: Partial<Pick<Issue, "title" | "description" | "statusId">>) {
     setSaveError(null);
-    const next = { title: issue.title, description: issue.description ?? "", statusId: issue.statusId, ...change };
+    const current = (await mutate().catch(() => undefined)) ?? issue;
+    const next = { title: current.title, description: current.description ?? "", statusId: current.statusId, ...change };
     const res = await fetch(issueUrl, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -47,6 +50,13 @@ export function IssueView({
       return;
     }
     void mutate();
+  }
+
+  function saveDescription() {
+    clearTimeout(autosave.current);
+    const markdown = description.current;
+    description.current = null;
+    if (markdown !== null) void save({ description: markdown });
   }
 
   return (
@@ -82,19 +92,19 @@ export function IssueView({
           </select>
         </label>
       )}
-      {/* shortcut: saves on blur only, so closing the tab mid-edit loses the change; add debounced autosave if that bites */}
+      {/* shortcut: closing the tab within the debounce loses the last edit, add a beforeunload flush if that bites */}
       <div
         className="-mx-1 min-h-24 rounded-md py-2 text-sm"
         onBlur={(e) => {
-          if (e.currentTarget.contains(e.relatedTarget)) return;
-          const markdown = description.current;
-          if (markdown !== null && markdown !== (issue.description ?? "")) void save({ description: markdown });
+          if (!e.currentTarget.contains(e.relatedTarget)) saveDescription();
         }}
       >
         <MarkdownEditor
           markdown={issue.description ?? ""}
           onChange={(markdown) => {
             description.current = markdown;
+            clearTimeout(autosave.current);
+            autosave.current = setTimeout(saveDescription, 1000);
           }}
         />
       </div>
