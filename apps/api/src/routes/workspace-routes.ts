@@ -311,7 +311,7 @@ export const workspaceRoutes = new Elysia()
       if (!found) return status(404, "Not Found");
       if (new Set(body.ids).size !== body.ids.length) return status(422, "Duplicate ids");
       const statusId = body.statusId;
-      if (statusId !== null) {
+      if (statusId != null) {
         const [owned] = isUuid(statusId)
           ? await db
               .select({ id: statusTable.id })
@@ -339,8 +339,8 @@ export const workspaceRoutes = new Elysia()
     },
     {
       auth: true,
-      // One board column: `ids` in their new order, all moved to `statusId` (null = no status).
-      body: t.Object({ statusId: t.Nullable(t.String()), ids: t.Array(t.String()) }),
+      // `ids` in their new order. With `statusId` (a board column; null = no status) they all move to it.
+      body: t.Object({ statusId: t.Optional(t.Nullable(t.String())), ids: t.Array(t.String()) }),
     },
   )
   .get(
