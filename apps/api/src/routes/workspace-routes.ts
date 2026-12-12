@@ -8,6 +8,9 @@ import { internalUser } from "@/lib/internal-user";
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Kanban columns every new team starts with, in board order. */
+const DEFAULT_STATUSES = ["Backlog", "Todo", "In Progress", "Done", "Canceled"];
+
 function isUuid(value: string) {
   return UUID_RE.test(value);
 }
@@ -175,15 +178,20 @@ export const workspaceRoutes = new Elysia()
       if (!found) return status(404, "Not Found");
       const title = body.title.trim();
       if (!title) return status(422, "Title is required");
-      const [created] = await db
-        .insert(team)
-        .values({ title, workspaceId: found.id })
-        .returning({
-          id: team.id,
-          title: team.title,
-          workspaceId: team.workspaceId,
-        });
-      return created;
+      return db.transaction(async (tx) => {
+        const [created] = await tx
+          .insert(team)
+          .values({ title, workspaceId: found.id })
+          .returning({
+            id: team.id,
+            title: team.title,
+            workspaceId: team.workspaceId,
+          });
+        await tx
+          .insert(statusTable)
+          .values(DEFAULT_STATUSES.map((title) => ({ title, teamId: created!.id })));
+        return created!;
+      });
     },
     { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
   )
@@ -328,7 +336,7 @@ export const workspaceRoutes = new Elysia()
         .select({ id: statusTable.id, title: statusTable.title })
         .from(statusTable)
         .where(eq(statusTable.teamId, found.id))
-        .orderBy(asc(statusTable.createdAt));
+        .orderBy(asc(statusTable.createdAt), asc(statusTable.id));
     },
     { auth: true },
   )

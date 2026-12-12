@@ -1,8 +1,16 @@
 # Entities
 
-A user joins workspaces through `WorkspaceMembership`. A workspace has teams, a team has statuses and issues. An issue has a creator, an optional assignee and an optional status.
-
 Schema: [apps/api/src/db/schema/](../apps/api/src/db/schema/).
+
+## Workspace
+
+A workspace is a company or organization. It has members and teams.
+
+## Team
+
+A team is a group inside a workspace that works on one area, for example Engineering or Design. It has its own statuses and issues.
+
+## Diagram
 
 ```mermaid
 erDiagram

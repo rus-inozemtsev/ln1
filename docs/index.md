@@ -7,3 +7,4 @@
 ## Pages
 
 - [New workspace](pages/new-workspace.md)
+- [New team](pages/new-team.md)

@@ -11,8 +11,8 @@ import {
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <SidebarProvider>
-      <RequireWorkspace />
       <Suspense>
+        <RequireWorkspace />
         <AppSidebar />
       </Suspense>
       <SidebarInset>
