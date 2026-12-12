@@ -1,6 +1,6 @@
 import { s3 } from "bun";
 import { Elysia, t } from "elysia";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { comment, issue, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
 import { auth } from "@/lib/auth";
@@ -234,7 +234,7 @@ export const workspaceRoutes = new Elysia()
           });
         await tx
           .insert(statusTable)
-          .values(DEFAULT_STATUSES.map((title) => ({ title, teamId: created!.id })));
+          .values(DEFAULT_STATUSES.map((title, position) => ({ title, teamId: created!.id, position })));
         return created!;
       });
     },
@@ -482,7 +482,7 @@ export const workspaceRoutes = new Elysia()
         .select({ id: statusTable.id, title: statusTable.title })
         .from(statusTable)
         .where(eq(statusTable.teamId, found.id))
-        .orderBy(asc(statusTable.createdAt), asc(statusTable.id));
+        .orderBy(asc(statusTable.position), asc(statusTable.createdAt), asc(statusTable.id));
     },
     { auth: true },
   )
@@ -499,11 +499,38 @@ export const workspaceRoutes = new Elysia()
       if (!title) return status(422, "Title is required");
       const [created] = await db
         .insert(statusTable)
-        .values({ title, teamId: found.id })
+        .values({
+          title,
+          teamId: found.id,
+          // New statuses go last.
+          position: sql`(SELECT coalesce(max(${statusTable.position}), -1) + 1 FROM ${statusTable} WHERE ${statusTable.teamId} = ${found.id})`,
+        })
         .returning({ id: statusTable.id, title: statusTable.title });
       return created;
     },
     { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
+  )
+  .put(
+    "/workspace/:workspaceId/team/:teamId/status/order",
+    async ({ user, params, body, status }) => {
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
+      if (!found) return status(404, "Not Found");
+      const current = await db
+        .select({ id: statusTable.id })
+        .from(statusTable)
+        .where(eq(statusTable.teamId, found.id));
+      const ids = new Set(body.ids);
+      if (ids.size !== body.ids.length || ids.size !== current.length || current.some((s) => !ids.has(s.id))) {
+        return status(422, "ids must list every status of the team once");
+      }
+      await db.transaction(async (tx) => {
+        for (const [position, id] of body.ids.entries()) {
+          await tx.update(statusTable).set({ position }).where(eq(statusTable.id, id));
+        }
+      });
+      return status(204);
+    },
+    { auth: true, body: t.Object({ ids: t.Array(t.String()) }) },
   )
   .patch(
     "/workspace/:workspaceId/team/:teamId/status/:statusId",
