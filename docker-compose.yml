@@ -67,6 +67,15 @@ services:
     volumes:
       - api-data:/app/apps/api/data
 
+  # Telegram bot (long polling, no domain needed).
+  bot:
+    build:
+      context: .
+      dockerfile: apps/bot/Dockerfile
+    restart: unless-stopped
+    environment:
+      BOT_TOKEN: ${BOT_TOKEN:?set BOT_TOKEN}
+
   # S3-compatible object storage. S3 API on 9000, web console on 9001 (add domains in Dokploy if needed).
   rustfs:
     image: rustfs/rustfs:latest

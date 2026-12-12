@@ -1,0 +1,13 @@
+{
+  "name": "bot",
+  "private": true,
+  "scripts": {
+    "dev": "bun run --watch src/index.ts"
+  },
+  "dependencies": {
+    "gramio": "^0.15.3"
+  },
+  "devDependencies": {
+    "bun-types": "latest"
+  }
+}
