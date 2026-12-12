@@ -63,6 +63,23 @@ export function LoginForm({
     router.refresh()
   }
 
+  async function socialSignIn(provider: "github" | "google") {
+    setPending(true)
+    setError(null)
+    const res = await fetch("/api/auth/sign-in/social", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider, callbackURL: "/", oauth_query: oauthQuery() ?? undefined }),
+    })
+    const data = await res.json().catch(() => null)
+    if (!res.ok || !data?.url) {
+      setError(data?.message ?? t("Something went wrong"))
+      setPending(false)
+      return
+    }
+    window.location.href = data.url
+  }
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
@@ -77,6 +94,14 @@ export function LoginForm({
         <CardContent>
           <form onSubmit={onSubmit}>
             <FieldGroup>
+              <Field className="grid grid-cols-2 gap-2">
+                <Button type="button" variant="outline" disabled={pending} onClick={() => socialSignIn("github")}>
+                  GitHub
+                </Button>
+                <Button type="button" variant="outline" disabled={pending} onClick={() => socialSignIn("google")}>
+                  Google
+                </Button>
+              </Field>
               {isSignup && (
                 <Field>
                   <FieldLabel htmlFor="name">{t("Full name")}</FieldLabel>

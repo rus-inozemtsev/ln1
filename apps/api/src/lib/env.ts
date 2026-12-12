@@ -14,6 +14,10 @@ export const env = {
   emailFrom: required("EMAIL_FROM"),
   // Origin of the web app, for links to its pages.
   appUrl: new URL(required("BETTER_AUTH_URL")).origin,
+  githubClientId: required("GITHUB_CLIENT_ID"),
+  githubClientSecret: required("GITHUB_CLIENT_SECRET"),
+  googleClientId: required("GOOGLE_CLIENT_ID"),
+  googleClientSecret: required("GOOGLE_CLIENT_SECRET"),
   botToken: required("BOT_TOKEN"),
   botApiSecret: required("BOT_API_SECRET"),
   trustedOrigins: required("BETTER_AUTH_TRUSTED_ORIGINS")

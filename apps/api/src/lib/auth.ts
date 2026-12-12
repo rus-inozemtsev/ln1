@@ -17,6 +17,10 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     autoSignIn: true,
   },
+  socialProviders: {
+    github: { clientId: env.githubClientId, clientSecret: env.githubClientSecret },
+    google: { clientId: env.googleClientId, clientSecret: env.googleClientSecret },
+  },
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
