@@ -2,6 +2,7 @@
 
 import { use } from "react";
 import Link from "next/link";
+import { IssueList } from "@/components/issue-list";
 import { PageStatus } from "@/components/page-status";
 import { buttonVariants } from "@/components/ui/button";
 import type { TeamWithIssues } from "@/lib/api-types";
@@ -13,7 +14,7 @@ export function TeamView({
   params: Promise<{ workspaceId: string; teamId: string }>;
 }) {
   const { workspaceId, teamId } = use(params);
-  const { data, error, notFound } = useApi<TeamWithIssues>(`/api/workspace/${workspaceId}/team/${teamId}`);
+  const { data, error, notFound, mutate } = useApi<TeamWithIssues>(`/api/workspace/${workspaceId}/team/${teamId}`);
 
   if (notFound) return <PageStatus>Team not found.</PageStatus>;
   if (error) return <PageStatus>Could not load the team.</PageStatus>;
@@ -43,19 +44,12 @@ export function TeamView({
       {data.issues.length === 0 ? (
         <PageStatus>No issues yet.</PageStatus>
       ) : (
-        <ul className="flex flex-col gap-2">
-          {data.issues.map((issue) => (
-            <li key={issue.id}>
-              <Link
-                href={`/${data.workspaceId}/${data.id}/${issue.id}`}
-                className="flex items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm font-medium hover:bg-muted"
-              >
-                <span className="truncate">{issue.title}</span>
-                <span className="shrink-0 text-muted-foreground">{issue.statusTitle ?? "No status"}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <IssueList
+          workspaceId={data.workspaceId}
+          issues={data.issues}
+          onChange={(issues) => void mutate({ ...data, issues }, { revalidate: false })}
+          onRevert={() => void mutate()}
+        />
       )}
     </div>
   );

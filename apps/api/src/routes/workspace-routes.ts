@@ -1,6 +1,6 @@
 import { s3 } from "bun";
 import { Elysia, t } from "elysia";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { comment, issue, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
 import { auth } from "@/lib/auth";
@@ -212,9 +212,34 @@ export const workspaceRoutes = new Elysia()
         .innerJoin(team, eq(issue.teamId, team.id))
         .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
         .where(eq(team.workspaceId, found.id))
-        .orderBy(asc(issue.createdAt));
+        .orderBy(asc(issue.position), asc(issue.createdAt), asc(issue.id));
     },
     { auth: true },
+  )
+  .put(
+    "/workspace/:workspaceId/issue/order",
+    async ({ user, params, body, status }) => {
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
+      if (!found) return status(404, "Not Found");
+      if (new Set(body.ids).size !== body.ids.length) return status(422, "Duplicate ids");
+      const rows = body.ids.length
+        ? await db
+            .select({ id: issue.id, position: issue.position })
+            .from(issue)
+            .innerJoin(team, eq(issue.teamId, team.id))
+            .where(and(eq(team.workspaceId, found.id), inArray(issue.id, body.ids)))
+        : [];
+      if (rows.length !== body.ids.length) return status(422, "Unknown issue");
+      // The listed issues swap the positions they already hold, so issues not in the list keep their place.
+      const positions = rows.map((r) => r.position).sort((a, b) => a - b);
+      await db.transaction(async (tx) => {
+        for (const [i, id] of body.ids.entries()) {
+          await tx.update(issue).set({ position: positions[i]! }).where(eq(issue.id, id));
+        }
+      });
+      return status(204);
+    },
+    { auth: true, body: t.Object({ ids: t.Array(t.String()) }) },
   )
   .post(
     "/workspace/:workspaceId/team",
@@ -255,11 +280,12 @@ export const workspaceRoutes = new Elysia()
           title: issue.title,
           statusId: issue.statusId,
           statusTitle: statusTable.title,
+          teamId: issue.teamId,
         })
         .from(issue)
         .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
         .where(eq(issue.teamId, found.id))
-        .orderBy(asc(issue.createdAt));
+        .orderBy(asc(issue.position), asc(issue.createdAt), asc(issue.id));
       return { ...found, issues };
     },
     { auth: true },
@@ -278,7 +304,14 @@ export const workspaceRoutes = new Elysia()
       const description = body.description?.trim() ? body.description : null;
       const [created] = await db
         .insert(issue)
-        .values({ title, description, teamId: found.id, creatorId: user.id })
+        .values({
+          title,
+          description,
+          teamId: found.id,
+          creatorId: user.id,
+          // New issues go last.
+          position: sql`(SELECT coalesce(max(${issue.position}), -1) + 1 FROM ${issue})`,
+        })
         .returning({
           id: issue.id,
           title: issue.title,

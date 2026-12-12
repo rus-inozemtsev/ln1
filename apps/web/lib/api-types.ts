@@ -23,10 +23,10 @@ export type IssueSummary = {
   title: string;
   statusId: string | null;
   statusTitle: string | null;
+  teamId: string;
 };
 
 export type WorkspaceIssue = IssueSummary & {
-  teamId: string;
   teamTitle: string;
 };
 
