@@ -2,7 +2,6 @@
 
 import { use } from "react";
 import Link from "next/link";
-import { CreateIssueDialog } from "@/components/create-issue-dialog";
 import { PageStatus } from "@/components/page-status";
 import { buttonVariants } from "@/components/ui/button";
 import type { TeamWithIssues } from "@/lib/api-types";
@@ -35,7 +34,9 @@ export function TeamView({
             >
               Settings
             </Link>
-            <CreateIssueDialog workspaceId={data.workspaceId} teamId={data.id} />
+            <Link href={`/${data.workspaceId}/${data.id}/new`} className={buttonVariants()}>
+              Create issue
+            </Link>
           </div>
         </div>
       </div>

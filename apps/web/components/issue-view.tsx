@@ -4,6 +4,7 @@ import { use } from "react";
 import Link from "next/link";
 import { EditIssueDialog } from "@/components/edit-issue-dialog";
 import { IssueComments } from "@/components/issue-comments";
+import { MarkdownEditor } from "@/components/markdown-editor";
 import { PageStatus } from "@/components/page-status";
 import type { Issue, Status } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
@@ -43,7 +44,7 @@ export function IssueView({
       </div>
       {statuses && <p className="text-sm text-muted-foreground">Status: {statusTitle ?? "No status"}</p>}
       {data.description ? (
-        <p className="whitespace-pre-wrap text-sm">{data.description}</p>
+        <MarkdownEditor key={data.description} markdown={data.description} editable={false} />
       ) : (
         <PageStatus>No description.</PageStatus>
       )}

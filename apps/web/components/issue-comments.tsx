@@ -2,13 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { MarkdownEditor } from "@/components/markdown-editor";
 import { PageStatus } from "@/components/page-status";
 import { Button } from "@/components/ui/button";
 import type { Comment } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
-
-const textareaClass =
-  "w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** An issue's comments, oldest first, and a form to add one. */
 export function IssueComments({ url }: { url: string }) {
@@ -16,12 +14,13 @@ export function IssueComments({ url }: { url: string }) {
   const { data, error, mutate } = useApi<Comment[]>(url);
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [body, setBody] = useState("");
+  // Bumped after a send to remount the editor empty.
+  const [editorKey, setEditorKey] = useState(0);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const body = String(new FormData(form).get("body") ?? "").trim();
-    if (!body) {
+    if (!body.trim()) {
       setFormError("Comment is required");
       return;
     }
@@ -43,7 +42,8 @@ export function IssueComments({ url }: { url: string }) {
       setFormError("Could not add comment");
       return;
     }
-    form.reset();
+    setBody("");
+    setEditorKey((k) => k + 1);
     void mutate();
   }
 
@@ -60,7 +60,7 @@ export function IssueComments({ url }: { url: string }) {
               <span className="font-medium text-foreground">{comment.userName}</span>
               <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleString()}</time>
             </div>
-            <p className="whitespace-pre-wrap">{comment.body}</p>
+            <MarkdownEditor markdown={comment.body} editable={false} />
           </li>
         ))}
       </ul>
@@ -71,17 +71,9 @@ export function IssueComments({ url }: { url: string }) {
       <h2 className="text-lg font-semibold">Comments</h2>
       {list}
       <form onSubmit={onSubmit} className="flex flex-col gap-2">
-        <label htmlFor="comment-body" className="sr-only">
-          Comment
-        </label>
-        <textarea
-          id="comment-body"
-          name="body"
-          rows={3}
-          required
-          placeholder="Leave a comment…"
-          className={textareaClass}
-        />
+        <div className="min-h-20 rounded-md border border-input py-2 text-sm">
+          <MarkdownEditor key={editorKey} onChange={setBody} />
+        </div>
         {formError && <p className="text-sm text-destructive">{formError}</p>}
         <Button type="submit" disabled={pending} className="self-end">
           {pending ? "Sending…" : "Comment"}
