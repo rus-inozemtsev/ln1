@@ -95,7 +95,7 @@ export function MembershipView({ params }: { params: Promise<{ workspaceId: stri
         <Link href={`/${workspaceId}`} className="text-sm text-muted-foreground underline">
           Back to workspace
         </Link>
-        <h1 className="text-2xl font-semibold">Membership</h1>
+        <h1 className="text-2xl font-semibold">Members</h1>
       </div>
       {body}
     </div>
