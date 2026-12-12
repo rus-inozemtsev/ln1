@@ -72,7 +72,7 @@ export function IssueComments({ url }: { url: string }) {
       {list}
       <form onSubmit={onSubmit} className="flex flex-col gap-2">
         <div className="min-h-20 rounded-md border border-input px-3 py-2 text-sm">
-          <MarkdownEditor key={editorKey} onChange={setBody} />
+          <MarkdownEditor key={editorKey} onChange={setBody} sideMenu={false} />
         </div>
         {formError && <p className="text-sm text-destructive">{formError}</p>}
         <Button type="submit" disabled={pending} className="self-end">

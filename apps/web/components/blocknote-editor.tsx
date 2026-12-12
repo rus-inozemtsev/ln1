@@ -13,10 +13,13 @@ export function BlockNoteEditor({
   markdown = "",
   onChange,
   editable = true,
+  sideMenu = true,
 }: {
   markdown?: string;
   onChange?: (markdown: string) => void;
   editable?: boolean;
+  /** The +/drag handles left of each block; off where they would stick out of a boxed field. */
+  sideMenu?: boolean;
 }) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   // Pasted or dropped images go to the workspace's file storage; the Markdown keeps only the link.
@@ -40,6 +43,7 @@ export function BlockNoteEditor({
     <BlockNoteView
       editor={editor}
       editable={editable}
+      sideMenu={sideMenu}
       // Text aligns with the surrounding content; the side menu hangs into the left margin. `!` beats BlockNote's unlayered CSS.
       className="[&_.bn-editor]:px-0!"
       onChange={() => onChange?.(editor.blocksToMarkdownLossy(editor.document))}
