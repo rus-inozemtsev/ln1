@@ -8,6 +8,8 @@ COPY apps/website/package.json apps/website/package.json
 RUN bun install --frozen-lockfile --filter docs
 COPY apps/docs ./apps/docs
 ENV NEXT_TELEMETRY_DISABLED=1
+# fumadocs-mdx/macro fails to resolve content under the Bun runtime, so `next build` must run on Node.
+COPY --from=node:24-slim /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app/apps/docs
 RUN bun run build
 
