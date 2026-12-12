@@ -426,10 +426,17 @@ export const workspaceRoutes = new Elysia()
       if (!found) return status(404, "Not Found");
       // Stored in RustFS (Bun's `s3` reads the `S3_*` env) as `<workspaceId>/<fileId>`.
       const fileId = Bun.randomUUIDv7();
-      await s3.write(`${found.id}/${fileId}`, body.file, { type: body.file.type });
+      const { file } = body;
+      await s3.write(`${found.id}/${fileId}`, file, {
+        type: file.type || "application/octet-stream",
+        // Images render inline; anything else downloads under its original name.
+        contentDisposition: file.type.startsWith("image/")
+          ? "inline"
+          : `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`,
+      });
       return { url: `/api/workspace/${found.id}/file/${fileId}` };
     },
-    { auth: true, body: t.Object({ file: t.File({ type: "image/*", maxSize: "10m" }) }) },
+    { auth: true, body: t.Object({ file: t.File({ maxSize: "10m" }) }) },
   )
   .get(
     "/workspace/:workspaceId/file/:fileId",
@@ -441,6 +448,7 @@ export const workspaceRoutes = new Elysia()
       return new Response(res.body, {
         headers: {
           "content-type": res.headers.get("content-type") ?? "application/octet-stream",
+          "content-disposition": res.headers.get("content-disposition") ?? "attachment",
           // File ids are never reused, so the bytes never change.
           "cache-control": "private, max-age=31536000, immutable",
           // Uploads are user content on the app origin: never let one (e.g. an SVG) run script.
