@@ -3,6 +3,7 @@
 import { use, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DriveBreadcrumbs, driveSpace } from "@/components/drive";
+import { DriveItemMenu } from "@/components/drive-item-menu";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { PageStatus } from "@/components/page-status";
 import type { Document } from "@/lib/api-types";
@@ -53,8 +54,20 @@ export function DocumentView({
 
   return (
     <div className="flex flex-col gap-4">
-      <DriveBreadcrumbs base={base} rootTitle={rootTitle} path={doc.path} current={doc.title} />
+      <div className="flex items-center justify-between gap-4">
+        <DriveBreadcrumbs base={base} rootTitle={rootTitle} path={doc.path} current={doc.title} />
+        <DriveItemMenu
+          space={space}
+          kind="document"
+          item={doc}
+          onRenamed={() => void mutate()}
+          // Back to the folder it was in.
+          onDeleted={() => router.push(`${base}/folder${doc.folderId ? `/${doc.folderId}` : ""}`)}
+        />
+      </div>
       <input
+        // Remounted after a rename from the menu, so it shows the new title.
+        key={doc.title}
         aria-label="Title"
         defaultValue={doc.title}
         onBlur={(e) => {

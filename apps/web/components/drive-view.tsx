@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { FileTextIcon, FolderIcon } from "lucide-react";
 import { DriveBreadcrumbs, driveSpace } from "@/components/drive";
+import { DriveItemMenu } from "@/components/drive-item-menu";
 import { NewFolderDialog } from "@/components/new-folder-dialog";
 import { PageStatus } from "@/components/page-status";
 import { Button } from "@/components/ui/button";
@@ -59,12 +60,13 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
             <tr>
               <th className="py-2 pr-4 font-normal">Name</th>
               <th className="w-48 py-2 font-normal">Last modified</th>
+              <th className="w-10" />
             </tr>
           </thead>
           <tbody>
             {[
-              ...data.folders.map((f) => ({ ...f, href: `${base}/folder/${f.id}`, icon: FolderIcon, updatedAt: null })),
-              ...data.documents.map((d) => ({ ...d, href: `${base}/document/${d.id}`, icon: FileTextIcon })),
+              ...data.folders.map((f) => ({ ...f, kind: "folder" as const, href: `${base}/folder/${f.id}`, icon: FolderIcon, updatedAt: null })),
+              ...data.documents.map((d) => ({ ...d, kind: "document" as const, href: `${base}/document/${d.id}`, icon: FileTextIcon })),
             ].map((row) => (
               // The name link stretches over the whole row, so the row is the click target.
               <tr key={row.id} className="relative border-b hover:bg-muted">
@@ -76,6 +78,16 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
                 </td>
                 <td className="py-2.5 text-muted-foreground">
                   {row.updatedAt ? new Date(row.updatedAt).toLocaleString() : "—"}
+                </td>
+                {/* Above the row-wide link, so the menu gets its own clicks. */}
+                <td className="relative z-10 py-1 text-right">
+                  <DriveItemMenu
+                    space={space}
+                    kind={row.kind}
+                    item={row}
+                    onRenamed={() => void mutate()}
+                    onDeleted={() => void mutate()}
+                  />
                 </td>
               </tr>
             ))}

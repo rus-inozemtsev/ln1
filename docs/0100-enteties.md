@@ -33,7 +33,7 @@ A comment is a Markdown message on an issue by a user, listed oldest first.
 
 ## Folder
 
-A folder holds documents and other folders, nested to any depth. It belongs either to a workspace, for its members, or personally to one user, who sees it in every workspace. A subfolder belongs to the same owner as its parent.
+A folder holds documents and other folders, nested to any depth. It belongs either to a workspace, for its members, or personally to one user, who sees it in every workspace. A subfolder belongs to the same owner as its parent. Deleting a folder deletes its subfolders and documents.
 
 ## Document
 

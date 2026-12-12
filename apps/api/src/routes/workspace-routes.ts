@@ -908,6 +908,36 @@ export const workspaceRoutes = new Elysia()
       body: t.Object({ title: t.String({ minLength: 1 }), parentId: t.Optional(t.Nullable(t.String())) }),
     },
   )
+  .patch(
+    "/drive/:space/folder/:folderId",
+    async ({ user, params, body, status }) => {
+      const space = await findSpace(params.space, user.id);
+      const path = space && (await folderPath(space, params.folderId));
+      if (!path) return status(404, "Not Found");
+      const title = body.title.trim();
+      if (!title) return status(422, "Title is required");
+      const [updated] = await db
+        .update(folder)
+        .set({ title })
+        .where(eq(folder.id, params.folderId))
+        .returning({ id: folder.id, title: folder.title });
+      return updated!;
+    },
+    { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
+  )
+  .delete(
+    "/drive/:space/folder/:folderId",
+    async ({ user, params, status }) => {
+      const space = await findSpace(params.space, user.id);
+      const path = space && (await folderPath(space, params.folderId));
+      if (!path) return status(404, "Not Found");
+      // Subfolders and documents go with it (ON DELETE CASCADE).
+      // shortcut: files uploaded into deleted documents stay in storage; delete their links' files if storage grows.
+      await db.delete(folder).where(eq(folder.id, params.folderId));
+      return status(204);
+    },
+    { auth: true },
+  )
   .post(
     "/drive/:space/document",
     async ({ user, params, body, status }) => {
@@ -955,4 +985,15 @@ export const workspaceRoutes = new Elysia()
       auth: true,
       body: t.Object({ title: t.Optional(t.String({ minLength: 1 })), content: t.Optional(t.String()) }),
     },
+  )
+  .delete(
+    "/drive/:space/document/:documentId",
+    async ({ user, params, status }) => {
+      const space = await findSpace(params.space, user.id);
+      const found = space && (await findDocument(space, params.documentId));
+      if (!found) return status(404, "Not Found");
+      await db.delete(document).where(eq(document.id, found.id));
+      return status(204);
+    },
+    { auth: true },
   );
