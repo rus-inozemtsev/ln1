@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { use, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageStatus } from "@/components/page-status";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,8 @@ const inputClass =
 type Session = { user: { name: string } } | null;
 
 /** The user's own settings: name, saved with a button, and interface language, applied on change. */
-export function ProfileView() {
+export function ProfileView({ params }: { params: Promise<{ workspaceId: string }> }) {
+  const { workspaceId } = use(params);
   const router = useRouter();
   const t = useT();
   const locale = useLocale();
@@ -105,11 +107,10 @@ export function ProfileView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col items-start gap-2">
-        {/* The page belongs to no workspace, so go back to wherever the user came from. */}
-        <button type="button" onClick={() => router.back()} className="text-sm text-muted-foreground underline">
-          {t("Back")}
-        </button>
+      <div className="flex flex-col gap-2">
+        <Link href={`/${workspaceId}`} className="text-sm text-muted-foreground underline">
+          {t("Back to workspace")}
+        </Link>
         <h1 className="text-2xl font-semibold">{t("Profile settings")}</h1>
       </div>
       {body}

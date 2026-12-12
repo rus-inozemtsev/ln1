@@ -151,6 +151,5 @@ export const ru: Record<string, string> = {
   "Full name": "Имя",
   "Full name is required": "Укажите имя",
   "Saved": "Сохранено",
-  "Back": "Назад",
   "Could not load the profile.": "Не удалось загрузить профиль.",
 }

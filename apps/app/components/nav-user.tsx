@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import {
   Avatar,
   AvatarFallback,
@@ -42,6 +42,7 @@ export function NavUser() {
   const { isMobile } = useSidebar()
   const { data } = useApi<Session>("/api/auth/get-session")
   const t = useT()
+  const { workspaceId } = useParams<{ workspaceId?: string }>()
   const user = data?.user
 
   async function signOut() {
@@ -92,10 +93,12 @@ export function NavUser() {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem render={<Link href="/settings" />}>
-              <SettingsIcon />
-              {t("Settings")}
-            </DropdownMenuItem>
+            {workspaceId && (
+              <DropdownMenuItem render={<Link href={`/${workspaceId}/settings/profile`} />}>
+                <SettingsIcon />
+                {t("Settings")}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={signOut}>
               <LogOutIcon />
               {t("Log out")}
