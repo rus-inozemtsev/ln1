@@ -25,7 +25,7 @@ The page checks every few seconds and shows the linked chat without a reload.
 When an issue is created in a team whose chat is linked, the bot posts to that chat:
 
 > New issue: <issue title>
-> https://app.ln1.one/<workspaceId>/<teamId>/<issueId>
+> https://ln1.one/<workspaceId>/<teamId>/<issueId>
 
 The link has no preview. The workspace chat gets no issue messages. Creating the issue never waits for Telegram: if the message fails, the issue is still created.
 

@@ -2,7 +2,7 @@
 
 An open source alternative to [Linear](https://linear.app): an issue tracker built for the AI era.
 
-Live at [app.ln1.one](https://app.ln1.one). API docs: [api.ln1.one/openapi](https://api.ln1.one/openapi).
+Live at [ln1.one](https://ln1.one). API docs: [api.ln1.one/openapi](https://api.ln1.one/openapi).
 
 ## Secure by design
 
@@ -29,7 +29,7 @@ Add the LN1 MCP server to my MCP client configuration.
 For Claude Code, run: claude mcp add --transport http ln1 https://api.ln1.one/mcp
 For other clients, add the server to their MCP config file.
 
-Then tell me how to start the sign-in. A browser window opens on app.ln1.one, where I sign in and click Allow.
+Then tell me how to start the sign-in. A browser window opens on ln1.one, where I sign in and click Allow.
 ```
 
 ### ChatGPT
@@ -39,7 +39,7 @@ Then tell me how to start the sign-in. A browser window opens on app.ln1.one, wh
 3. Set **Name** to `LN1` and under **Connection** enter `https://api.ln1.one/mcp` as the **Server URL**.
 4. Under **Authentication**, choose **OAuth**.
 5. Review the risk warning, check **I understand and want to continue**, and click **Create as a plugin**.
-6. Install and connect the plugin — sign in on `app.ln1.one` and click **Allow**.
+6. Install and connect the plugin — sign in on `ln1.one` and click **Allow**.
 7. In a chat, type `@` and select **LN1** to use its tools.
 
 ### Available MCP tools
@@ -48,7 +48,7 @@ Once connected, the agent gets these tools: `list_workspaces`, `get_workspace`, 
 
 ## Development
 
-Bun + Turborepo monorepo: `apps/api` (Elysia), `apps/app` (Next.js), `apps/website` (Next.js, ln1.one) and `apps/docs` (Fumadocs, docs.ln1.one).
+Bun + Turborepo monorepo: `apps/api` (Elysia), `apps/app` (Next.js, with Fumadocs user docs at `/docs`) and `apps/bot` (Telegram bot).
 
 ```sh
 bun install

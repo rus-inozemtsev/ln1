@@ -1,3 +1,4 @@
+import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
 
 const apiUrl = process.env.API_URL;
@@ -15,6 +16,17 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  async redirects() {
+    return [
+      {
+        // The app moved from app.ln1.one to ln1.one; old links keep working.
+        source: "/:path*",
+        has: [{ type: "host", value: "app.ln1.one" }],
+        destination: "https://ln1.one/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {
@@ -42,4 +54,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default createMDX()(nextConfig);

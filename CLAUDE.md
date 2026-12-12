@@ -1,9 +1,9 @@
-# ln1
+# LN1
 
-Bun + Turborepo monorepo: `apps/api` (Elysia), `apps/app` (Next.js), `apps/website` (Next.js, ln1.one), `apps/docs` (Fumadocs, docs.ln1.one).
+Bun + Turborepo monorepo: `apps/api` (Elysia), `apps/app` (Next.js), `apps/bot` (gramio). User docs: Fumadocs at `/docs` in `apps/app` (`apps/app/content/docs`).
 
-- Deployed to Dokploy via `docker-compose.yml` on every push to `main`. Web: https://app.ln1.one, API: https://api.ln1.one, OpenAPI JSON: https://api.ln1.one/openapi/json.
-- MCP server: https://api.ln1.one/mcp (`apps/api/src/routes/mcp-routes.ts`, official `@modelcontextprotocol/server` SDK). OAuth via Better Auth `mcp()` plugin, issuer https://app.ln1.one/api/auth, login `/signin`, consent `/consent` in `apps/app`. Tools call the REST routes in-process. Connect: `claude mcp add --transport http ln1 https://api.ln1.one/mcp`.
-- Use Bun instead of Node. Exception: `apps/app` app code runs on Node, so no `Bun.*` APIs there.
+- Deployed to Dokploy via `docker-compose.yml` on every push to `main`. Web: https://ln1.one, API: https://api.ln1.one, OpenAPI JSON: https://api.ln1.one/openapi/json.
+- MCP server: https://api.ln1.one/mcp (`apps/api/src/routes/mcp-routes.ts`, official `@modelcontextprotocol/server` SDK). OAuth via Better Auth `mcp()` plugin, issuer https://ln1.one/api/auth, login `/signin`, consent `/consent` in `apps/app`. Tools call the REST routes in-process. Connect: `claude mcp add --transport http ln1 https://api.ln1.one/mcp`.
+- Use Bun instead of Node.
 - No relative imports, use `@/`. No `export *`, re-export by name.
 - A file with one export is named after it in kebab-case; otherwise after its domain.

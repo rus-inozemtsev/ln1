@@ -26,8 +26,15 @@ async function hasSession(request: NextRequest) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname === "/landing" || pathname === "/docs" || pathname.startsWith("/docs/")) {
+    return NextResponse.next();
+  }
   const isAuthPage = AUTH_PAGES.includes(pathname);
   const signedIn = await hasSession(request);
+
+  if (!signedIn && pathname === "/") {
+    return NextResponse.rewrite(new URL("/landing", request.url));
+  }
 
   if (!signedIn && !isAuthPage) {
     return NextResponse.redirect(new URL("/signin", request.url));
