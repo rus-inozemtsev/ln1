@@ -55,8 +55,8 @@ export function NewWorkspaceForm() {
       <CardHeader className="text-center">
         <CardTitle className="text-xl">Create a workspace</CardTitle>
         <CardDescription>
-          A workspace holds your teams and their issues. Everyone you add to it
-          sees the same teams and issues.
+          A workspace is your company or organization. It holds your teams and
+          their issues. Everyone you add to it sees the same teams and issues.
         </CardDescription>
       </CardHeader>
       <CardContent>

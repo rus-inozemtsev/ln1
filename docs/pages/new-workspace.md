@@ -6,6 +6,6 @@ The page shows this text and a form with one field, the workspace title:
 
 > **Create a workspace**
 >
-> A workspace holds your teams and their issues. Everyone you add to it sees the same teams and issues.
+> A workspace is your company or organization. It holds your teams and their issues. Everyone you add to it sees the same teams and issues.
 
 Submitting creates the workspace and an `owner` membership for the user (see [Membership](../0200-membership.md)), then opens the new workspace.

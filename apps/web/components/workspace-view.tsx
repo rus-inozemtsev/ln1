@@ -24,7 +24,7 @@ export function WorkspaceView({ params }: { params: Promise<{ workspaceId: strin
         <div className="flex items-center gap-2">
           <WorkspaceSettingsDialog workspace={data} onSaved={() => void mutate()} />
           <Link href={`/${data.id}/settings/membership`} className={buttonVariants({ variant: "link" })}>
-            Members
+            Membership
           </Link>
           <CreateTeamDialog workspaceId={data.id} />
         </div>

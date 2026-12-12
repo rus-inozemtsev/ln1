@@ -44,7 +44,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             icon: <Settings2Icon />,
             items: [
               { title: "Team", url: `/${workspaceId}/${teamId}/settings` },
-              { title: "Statuses", url: `/${workspaceId}/${teamId}/settings/status` },
+              { title: "Status", url: `/${workspaceId}/${teamId}/settings/status` },
             ],
           },
         ]
@@ -56,7 +56,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             isActive: true,
             items: [
               { title: "Teams", url: `/${workspaceId}` },
-              { title: "Members", url: `/${workspaceId}/settings/membership` },
+              { title: "Membership", url: `/${workspaceId}/settings/membership` },
             ],
           },
         ]

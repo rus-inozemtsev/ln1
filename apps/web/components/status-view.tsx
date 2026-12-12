@@ -25,7 +25,7 @@ export function StatusView({
         Back to settings
       </Link>
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Statuses</h1>
+        <h1 className="text-2xl font-semibold">Status</h1>
         {data && <StatusDialog workspaceId={workspaceId} teamId={teamId} onSaved={refresh} />}
       </div>
     </div>
