@@ -14,6 +14,7 @@ export default function LandingPage() {
         <Link href="/signup" className={buttonVariants()}><T>Sign up</T></Link>
         <Link href="/signin" className={buttonVariants({ variant: "outline" })}><T>Sign in</T></Link>
         <Link href="/docs" className={buttonVariants({ variant: "ghost" })}><T>Docs</T></Link>
+        <a href="https://github.com/rus-inozemtsev/ln1" className={buttonVariants({ variant: "ghost" })}>GitHub</a>
       </div>
     </main>
   );

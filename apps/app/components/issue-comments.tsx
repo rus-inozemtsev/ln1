@@ -67,7 +67,7 @@ export function IssueComments({ url }: { url: string }) {
           <li
             key={comment.id}
             id={`comment-${comment.id}`}
-            className="scroll-mt-4 rounded-lg border px-4 py-3 text-sm target:border-blue-500"
+            className="scroll-mt-4 rounded-lg border px-4 py-3 text-sm"
           >
             <div className="mb-1 flex items-center gap-2 text-muted-foreground">
               <span className="font-medium text-foreground">{comment.userName}</span>

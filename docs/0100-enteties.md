@@ -43,6 +43,10 @@ A document is a Markdown page with a title, in a folder or at the top level. Lik
 
 A Telegram chat is a group in Telegram where the ln1 bot works for a workspace or for one of its teams. A workspace has at most one chat, and so does each team. A chat belongs to one workspace or one team, never to two. Only workspace owners and admins link and unlink chats. When an issue is created in a team, a link to it is posted to the team's chat.
 
+## Notification
+
+A notification tells one user that something happened. It may belong to a workspace or to one of its teams, and links to what happened. It is unread until the user opens a list that shows it. When an issue is created or commented on, every member of the workspace, the author included, gets a notification. Schema: [notification.ts](../apps/api/src/db/schema/notification.ts).
+
 ## Diagram
 
 ```mermaid
@@ -69,6 +73,9 @@ erDiagram
   User |o--o{ Document : "owns personally"
   Workspace |o--o| TelegramChat : has
   Team |o--o| TelegramChat : has
+  User ||--o{ Notification : gets
+  Workspace |o--o{ Notification : has
+  Team |o--o{ Notification : has
 ```
 
 ## Missing compared to Linear
@@ -90,7 +97,7 @@ erDiagram
 - [ ] Issue history
 - [ ] Initiative
 - [x] Document: in nested folders, workspace or personal
-- [ ] Notification
+- [x] Notification: issue created, comment added; sent to the whole workspace
 - [x] Telegram chat: one per workspace and per team
 - [ ] Favorite
 - [ ] Custom view

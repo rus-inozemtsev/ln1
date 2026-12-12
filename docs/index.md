@@ -21,3 +21,4 @@
 - [Workspace settings](pages/workspace-settings.md)
 - [Team settings](pages/team-settings.md)
 - [Telegram chat](pages/telegram-chat.md)
+- [Notifications](pages/notifications.md)
