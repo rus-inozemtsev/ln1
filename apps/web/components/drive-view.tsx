@@ -1,8 +1,8 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { FileTextIcon, FolderIcon } from "lucide-react";
 import { DriveBreadcrumbs, driveSpace } from "@/components/drive";
 import { NewFolderDialog } from "@/components/new-folder-dialog";
@@ -11,17 +11,10 @@ import { Button } from "@/components/ui/button";
 import type { Document, FolderContents } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
 
-const tileClass = "flex items-center gap-3 rounded-lg border px-4 py-3 text-sm font-medium hover:bg-muted";
-
 /** A folder (or the top level) of the workspace's or the user's personal documents: its folders, then its documents. */
-export function DriveView({
-  params,
-  personal = false,
-}: {
-  params: Promise<{ workspaceId: string; folderId?: string[] }>;
-  personal?: boolean;
-}) {
-  const { workspaceId, folderId: segments } = use(params);
+export function DriveView({ personal = false }: { personal?: boolean }) {
+  // From the router, not the page's `params`: moving between folders keeps this optional catch-all page mounted and it did not re-render.
+  const { workspaceId, folderId: segments } = useParams<{ workspaceId: string; folderId?: string[] }>();
   const folderId = segments?.[0] ?? null;
   const { space, base, rootTitle } = driveSpace(workspaceId, personal);
   const router = useRouter();
@@ -61,24 +54,33 @@ export function DriveView({
       {data.folders.length === 0 && data.documents.length === 0 ? (
         <PageStatus>This folder is empty.</PageStatus>
       ) : (
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {data.folders.map((folder) => (
-            <li key={folder.id}>
-              <Link href={`${base}/folder/${folder.id}`} className={tileClass}>
-                <FolderIcon className="size-4 shrink-0 text-muted-foreground" />
-                <span className="truncate">{folder.title}</span>
-              </Link>
-            </li>
-          ))}
-          {data.documents.map((doc) => (
-            <li key={doc.id}>
-              <Link href={`${base}/document/${doc.id}`} className={tileClass}>
-                <FileTextIcon className="size-4 shrink-0 text-muted-foreground" />
-                <span className="truncate">{doc.title}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <table className="w-full text-sm">
+          <thead className="border-b text-left text-muted-foreground">
+            <tr>
+              <th className="py-2 pr-4 font-normal">Name</th>
+              <th className="w-48 py-2 font-normal">Last modified</th>
+            </tr>
+          </thead>
+          <tbody>
+            {[
+              ...data.folders.map((f) => ({ ...f, href: `${base}/folder/${f.id}`, icon: FolderIcon, updatedAt: null })),
+              ...data.documents.map((d) => ({ ...d, href: `${base}/document/${d.id}`, icon: FileTextIcon })),
+            ].map((row) => (
+              // The name link stretches over the whole row, so the row is the click target.
+              <tr key={row.id} className="relative border-b hover:bg-muted">
+                <td className="py-2.5 pr-4">
+                  <Link href={row.href} className="flex items-center gap-3 font-medium after:absolute after:inset-0">
+                    <row.icon className="size-4 shrink-0 text-muted-foreground" />
+                    <span className="truncate">{row.title}</span>
+                  </Link>
+                </td>
+                <td className="py-2.5 text-muted-foreground">
+                  {row.updatedAt ? new Date(row.updatedAt).toLocaleString() : "—"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </div>
   );
