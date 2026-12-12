@@ -80,12 +80,13 @@ function createServer(userId: string) {
     "update_project",
     {
       description:
-        "Replace a project's title, lead and teams. An omitted leadId is cleared; issues of removed teams leave the project.",
+        "Update a project. Only the fields given change; leadId null clears the lead. Issues of teams taken off the project leave it.",
       inputSchema: z.object({
         workspaceId,
         projectId,
-        ...projectBody,
-        leadId: z.string().nullable().optional().describe("Member userId from list_members"),
+        title: projectBody.title.optional(),
+        teamIds: projectBody.teamIds.optional(),
+        leadId: z.string().nullable().optional().describe("Member userId from list_members; null = no lead"),
       }),
     },
     ({ workspaceId, projectId, ...body }) => api("PATCH", `/workspace/${workspaceId}/project/${projectId}`, body),
@@ -124,12 +125,12 @@ function createServer(userId: string) {
     "update_issue",
     {
       description:
-        "Replace an issue's title, description, status, assignee and project. Omitted description, statusId, assigneeId or projectId are cleared.",
+        "Update an issue. Only the fields given change; null (or an empty description) clears a field.",
       inputSchema: z.object({
         workspaceId,
         teamId,
         issueId,
-        title: z.string().min(1),
+        title: z.string().min(1).optional(),
         description: z.string().optional(),
         statusId: z.string().nullable().optional().describe("Status id from list_statuses"),
         assigneeId: z.string().nullable().optional().describe("Member userId from list_members"),

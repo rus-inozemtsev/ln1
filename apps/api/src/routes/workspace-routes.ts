@@ -493,19 +493,18 @@ export const workspaceRoutes = new Elysia()
         user.id,
       );
       if (!found || !isUuid(params.issueId)) return status(404, "Not Found");
-      const title = body.title.trim();
-      if (!title) return status(422, "Title is required");
-      const description = body.description?.trim() ? body.description : null;
-      const statusId = body.statusId ?? null;
-      const assigneeId = body.assigneeId ?? null;
-      if (assigneeId !== null && !(await isWorkspaceMember(params.workspaceId, assigneeId))) {
+      // Only the fields in the body change (undefined = keep); null clears.
+      const title = body.title?.trim();
+      if (title === "") return status(422, "Title is required");
+      const description = body.description === undefined ? undefined : body.description.trim() ? body.description : null;
+      const { statusId, assigneeId, projectId } = body;
+      if (assigneeId != null && !(await isWorkspaceMember(params.workspaceId, assigneeId))) {
         return status(422, "Assignee is not a workspace member");
       }
-      const projectId = body.projectId ?? null;
-      if (projectId !== null && !(await isProjectTeam(projectId, found.id))) {
+      if (projectId != null && !(await isProjectTeam(projectId, found.id))) {
         return status(422, "Project does not include this team");
       }
-      if (statusId !== null) {
+      if (statusId != null) {
         if (!isUuid(statusId)) return status(422, "Unknown status");
         const [owned] = await db
           .select({ id: statusTable.id })
@@ -524,7 +523,8 @@ export const workspaceRoutes = new Elysia()
       if (!before) return status(404, "Not Found");
       const [updated] = await db
         .update(issue)
-        .set({ title, description, statusId, assigneeId, projectId })
+        // updatedAt keeps the set non-empty when the body changes nothing.
+        .set({ title, description, statusId, assigneeId, projectId, updatedAt: new Date() })
         .where(and(eq(issue.id, params.issueId), eq(issue.teamId, found.id)))
         .returning({
           id: issue.id,
@@ -536,6 +536,7 @@ export const workspaceRoutes = new Elysia()
           teamId: issue.teamId,
         });
       if (!updated) return status(404, "Not Found");
+      if (description === undefined) return updated;
       // shortcut: a file also linked from another issue or a comment is deleted too; track references in the DB if that matters.
       const kept = linkedFileIds(params.workspaceId, description);
       const removed = [...linkedFileIds(params.workspaceId, before.description)].filter((id) => !kept.has(id));
@@ -545,7 +546,7 @@ export const workspaceRoutes = new Elysia()
     {
       auth: true,
       body: t.Object({
-        title: t.String({ minLength: 1 }),
+        title: t.Optional(t.String({ minLength: 1 })),
         description: t.Optional(t.String()),
         statusId: t.Optional(t.Nullable(t.String())),
         assigneeId: t.Optional(t.Nullable(t.String())),
@@ -791,31 +792,32 @@ export const workspaceRoutes = new Elysia()
       if (!found) return status(404, "Not Found");
       const [row] = await listProjects(found.id, params.projectId);
       if (!row) return status(404, "Not Found");
-      const title = body.title.trim();
-      if (!title) return status(422, "Title is required");
-      if (!(await areWorkspaceTeams(found.id, body.teamIds))) return status(422, "Unknown team");
-      const leadId = body.leadId ?? null;
-      if (leadId !== null && !(await isWorkspaceMember(found.id, leadId))) {
+      // Only the fields in the body change (undefined = keep); a null leadId clears the lead.
+      const title = body.title?.trim();
+      if (title === "") return status(422, "Title is required");
+      const { teamIds, leadId } = body;
+      if (teamIds && !(await areWorkspaceTeams(found.id, teamIds))) return status(422, "Unknown team");
+      if (leadId != null && !(await isWorkspaceMember(found.id, leadId))) {
         return status(422, "Lead is not a workspace member");
       }
       await db.transaction(async (tx) => {
-        await tx.update(project).set({ title, leadId }).where(eq(project.id, row.id));
+        await tx.update(project).set({ title, leadId, updatedAt: new Date() }).where(eq(project.id, row.id));
+        if (!teamIds) return;
         await tx.delete(projectTeam).where(eq(projectTeam.projectId, row.id));
-        await tx.insert(projectTeam).values(body.teamIds.map((teamId) => ({ projectId: row.id, teamId })));
+        await tx.insert(projectTeam).values(teamIds.map((teamId) => ({ projectId: row.id, teamId })));
         // Issues of teams no longer in the project leave it.
         await tx
           .update(issue)
           .set({ projectId: null })
-          .where(and(eq(issue.projectId, row.id), notInArray(issue.teamId, body.teamIds)));
+          .where(and(eq(issue.projectId, row.id), notInArray(issue.teamId, teamIds)));
       });
       return (await listProjects(found.id, row.id))[0];
     },
     {
       auth: true,
-      // Replaces title, lead and teams; an omitted leadId clears the lead.
       body: t.Object({
-        title: t.String({ minLength: 1 }),
-        teamIds: t.Array(t.String(), { minItems: 1 }),
+        title: t.Optional(t.String({ minLength: 1 })),
+        teamIds: t.Optional(t.Array(t.String(), { minItems: 1 })),
         leadId: t.Optional(t.Nullable(t.String())),
       }),
     },

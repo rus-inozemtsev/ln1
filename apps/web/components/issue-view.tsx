@@ -32,16 +32,13 @@ export function IssueView({
   if (!data) return <PageStatus>Loading…</PageStatus>;
   const issue = data;
 
-  // PATCH replaces title, description, status, assignee and project together, so send the freshest issue with the change
-  // (refetched: a debounced save runs with this render's possibly stale `issue`).
+  // PATCH changes only the fields sent.
   async function save(change: Partial<Pick<Issue, "title" | "description" | "statusId" | "assigneeId" | "projectId">>) {
     setSaveError(null);
-    const current = (await mutate().catch(() => undefined)) ?? issue;
-    const next = { title: current.title, description: current.description ?? "", statusId: current.statusId, assigneeId: current.assigneeId, projectId: current.projectId, ...change };
     const res = await fetch(issueUrl, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(next),
+      body: JSON.stringify(change),
     }).catch(() => null);
     if (res?.status === 401) {
       router.replace("/signin");
