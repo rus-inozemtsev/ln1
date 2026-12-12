@@ -7,9 +7,7 @@ Bun + Turborepo monorepo: `apps/api` (Elysia), `apps/web` (Next.js).
 - Use Bun instead of Node. Exception: `apps/web` app code runs on Node, so no `Bun.*` APIs there.
 - No relative imports, use `@/`. No `export *`, re-export by name.
 - A file with one export is named after it in kebab-case; otherwise after its domain.
-- Installing packages or plugins: `install` skill.
 - Behavior-preserving refactors: `refactor` skill.
 - Typos and translation in `.md`: `proofread` skill.
 - Implementing from `docs/`: `implement` skill.
 - Mermaid diagrams: `diagram` skill.
-- Git write operations: `git` skill.
