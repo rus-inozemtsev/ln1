@@ -2,6 +2,7 @@ import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 import { team } from "@/db/schema/team";
 import { user } from "@/db/schema/user";
 import { status } from "@/db/schema/status";
+import { project } from "@/db/schema/project";
 
 export const issue = sqliteTable(
   "issue",
@@ -14,6 +15,8 @@ export const issue = sqliteTable(
     statusId: text("status_id").references(() => status.id, {
       onDelete: "set null",
     }),
+    /** Optional; the project must include the issue's team. */
+    projectId: text("project_id").references(() => project.id, { onDelete: "set null" }),
     teamId: text("team_id")
       .notNull()
       .references(() => team.id, { onDelete: "cascade" }),
@@ -35,5 +38,6 @@ export const issue = sqliteTable(
     index("issue_teamId_idx").on(table.teamId),
     index("issue_assigneeId_idx").on(table.assigneeId),
     index("issue_statusId_idx").on(table.statusId),
+    index("issue_projectId_idx").on(table.projectId),
   ],
 );

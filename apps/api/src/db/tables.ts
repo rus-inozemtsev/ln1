@@ -8,6 +8,8 @@ export { team } from "@/db/schema/team";
 export { issue } from "@/db/schema/issue";
 export { status } from "@/db/schema/status";
 export { comment } from "@/db/schema/comment";
+export { project } from "@/db/schema/project";
+export { projectTeam } from "@/db/schema/project-team";
 export { jwks } from "@/db/schema/jwks";
 export { oauthClient } from "@/db/schema/oauth-client";
 export { oauthResource } from "@/db/schema/oauth-resource";

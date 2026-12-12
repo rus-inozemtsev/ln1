@@ -35,6 +35,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           isActive: true,
           items: [
             { title: "All issues", url: `/${workspaceId}/issue` },
+            { title: "Projects", url: `/${workspaceId}/project` },
             { title: "Teams", url: `/${workspaceId}` },
             { title: "Members", url: `/${workspaceId}/settings/membership` },
           ],

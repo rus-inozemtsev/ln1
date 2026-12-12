@@ -10,15 +10,20 @@ A workspace is a company or organization. It has members and teams.
 
 A team is a group inside a workspace that works on one area, for example Engineering or Design. It has its own statuses and issues.
 
+## Project
+
+A project is a larger piece of work in a workspace, for example a launch. It has a title, an optional lead and one or more teams working on it. The lead is a workspace member; a new project is led by its creator unless another member or nobody is picked.
+
 ## Status
 
 A status is a column of the team's board, for example Todo or Done. The team orders its statuses; the board shows its columns in that order.
 
 ## Issue
 
-An issue is a task in a team. It has a title, a Markdown description, an optional status and an optional assignee.
+An issue is a task in a team. It has a title, a Markdown description, an optional status, an optional assignee and an optional project.
 
 - The assignee is a member of the workspace. A new issue is assigned to its creator unless another member or nobody is picked.
+- The project must include the issue's team. Removing a team from a project takes that team's issues out of it.
 - Issues have an order within their team, shared by the team's list and board. A new issue goes last.
 - Files pasted or dropped into a description or a comment are stored in RustFS (S3-compatible storage); the Markdown keeps only a link. Only workspace members can open the file. A file whose link is removed from a description is deleted.
 
@@ -33,6 +38,10 @@ erDiagram
   User ||--o{ WorkspaceMembership : has
   Workspace ||--o{ WorkspaceMembership : has
   Workspace ||--o{ Team : has
+  Workspace ||--o{ Project : has
+  Project }o--o{ Team : "worked on by"
+  User |o--o{ Project : leads
+  Project |o--o{ Issue : has
   Team ||--o{ Status : has
   Team ||--o{ Issue : has
   Status |o--o{ Issue : has
@@ -47,7 +56,8 @@ erDiagram
 - [ ] Comment threaded replies and reactions
 - [x] File uploads in descriptions and comments
 - [ ] Attachment: external link on an issue (PR, URL)
-- [ ] Project: workspace-level, many teams, lead, status, dates; one project per issue
+- [x] Project: workspace-level, many teams, lead; one project per issue
+- [ ] Project status, dates, deletion
 - [ ] Project milestone and project update
 - [ ] Label: workspace or team, many per issue
 - [ ] Team membership

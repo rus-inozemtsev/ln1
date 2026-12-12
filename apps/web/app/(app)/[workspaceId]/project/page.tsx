@@ -1,0 +1,13 @@
+import { Suspense } from "react";
+import { PageStatus } from "@/components/page-status";
+import { ProjectsView } from "@/components/projects-view";
+
+export default function ProjectsPage({ params }: PageProps<"/[workspaceId]/project">) {
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col p-6">
+      <Suspense fallback={<PageStatus>Loading…</PageStatus>}>
+        <ProjectsView params={params} />
+      </Suspense>
+    </main>
+  );
+}

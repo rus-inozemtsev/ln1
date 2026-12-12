@@ -11,14 +11,20 @@ import {
 import type { Member } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
 
-/** Picks an issue's assignee from the workspace members, filtered by name or email as you type. */
-export function AssigneePicker({
+/** Picks a workspace member (an assignee, a lead), filtered by name or email as you type. */
+export function MemberPicker({
   workspaceId,
   value,
   onChange,
+  label,
+  placeholder,
 }: {
   workspaceId: string;
-  /** Assignee user id; null = unassigned. */
+  /** Accessible name, e.g. "Assignee". */
+  label: string;
+  /** Shown when nobody is picked, e.g. "Unassigned". */
+  placeholder: string;
+  /** User id; null = nobody. */
   value: string | null;
   onChange: (userId: string | null) => void;
 }) {
@@ -38,7 +44,7 @@ export function AssigneePicker({
         return member.name.toLowerCase().includes(q) || member.email.toLowerCase().includes(q);
       }}
     >
-      <ComboboxInput aria-label="Assignee" placeholder="Unassigned" showClear className="w-56" />
+      <ComboboxInput aria-label={label} placeholder={placeholder} showClear className="w-56" />
       <ComboboxContent className="w-72">
         <ComboboxEmpty>No members found.</ComboboxEmpty>
         <ComboboxList>

@@ -1,8 +1,8 @@
 import { s3 } from "bun";
 import { Elysia, t } from "elysia";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { comment, issue, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
+import { comment, issue, project, projectTeam, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
 import { auth } from "@/lib/auth";
 import { internalUser } from "@/lib/internal-user";
 
@@ -49,6 +49,48 @@ async function isWorkspaceMember(workspaceId: string, userId: string) {
     .where(and(eq(workspaceMembership.workspaceId, workspaceId), eq(workspaceMembership.userId, userId)))
     .limit(1);
   return Boolean(row);
+}
+
+/** Whether every id in `teamIds` (no repeats) is a team of the workspace. */
+async function areWorkspaceTeams(workspaceId: string, teamIds: string[]) {
+  if (new Set(teamIds).size !== teamIds.length) return false;
+  const rows = await db
+    .select({ id: team.id })
+    .from(team)
+    .where(and(eq(team.workspaceId, workspaceId), inArray(team.id, teamIds)));
+  return rows.length === teamIds.length;
+}
+
+/** Whether the project includes the team, so the team's issues may belong to it. */
+async function isProjectTeam(projectId: string, teamId: string) {
+  const [row] = await db
+    .select({ projectId: projectTeam.projectId })
+    .from(projectTeam)
+    .where(and(eq(projectTeam.projectId, projectId), eq(projectTeam.teamId, teamId)))
+    .limit(1);
+  return Boolean(row);
+}
+
+/** Projects of the workspace (all, or the one `projectId`) with their lead and teams. */
+async function listProjects(workspaceId: string, projectId?: string) {
+  const projects = await db
+    .select({ id: project.id, title: project.title, leadId: project.leadId, leadName: userTable.name })
+    .from(project)
+    .leftJoin(userTable, eq(project.leadId, userTable.id))
+    .where(and(eq(project.workspaceId, workspaceId), projectId ? eq(project.id, projectId) : undefined))
+    .orderBy(asc(project.createdAt), asc(project.id));
+  const links = projects.length
+    ? await db
+        .select({ projectId: projectTeam.projectId, id: team.id, title: team.title })
+        .from(projectTeam)
+        .innerJoin(team, eq(projectTeam.teamId, team.id))
+        .where(inArray(projectTeam.projectId, projects.map((p) => p.id)))
+        .orderBy(asc(team.createdAt))
+    : [];
+  return projects.map((p) => ({
+    ...p,
+    teams: links.filter((l) => l.projectId === p.id).map(({ id, title }) => ({ id, title })),
+  }));
 }
 
 async function findMemberTeam(
@@ -298,6 +340,10 @@ export const workspaceRoutes = new Elysia()
       if (assigneeId !== null && !(await isWorkspaceMember(params.workspaceId, assigneeId))) {
         return status(422, "Assignee is not a workspace member");
       }
+      const projectId = body.projectId ?? null;
+      if (projectId !== null && !(await isProjectTeam(projectId, found.id))) {
+        return status(422, "Project does not include this team");
+      }
       const [created] = await db
         .insert(issue)
         .values({
@@ -306,6 +352,7 @@ export const workspaceRoutes = new Elysia()
           teamId: found.id,
           creatorId: user.id,
           assigneeId,
+          projectId,
           // New issues go last.
           position: sql`(SELECT coalesce(max(${issue.position}), -1) + 1 FROM ${issue})`,
         })
@@ -315,6 +362,7 @@ export const workspaceRoutes = new Elysia()
           description: issue.description,
           statusId: issue.statusId,
           assigneeId: issue.assigneeId,
+          projectId: issue.projectId,
           teamId: issue.teamId,
         });
       return created;
@@ -325,6 +373,7 @@ export const workspaceRoutes = new Elysia()
         title: t.String({ minLength: 1 }),
         description: t.Optional(t.String()),
         assigneeId: t.Optional(t.Nullable(t.String())),
+        projectId: t.Optional(t.Nullable(t.String())),
       }),
     },
   )
@@ -383,6 +432,7 @@ export const workspaceRoutes = new Elysia()
           description: issue.description,
           statusId: issue.statusId,
           assigneeId: issue.assigneeId,
+          projectId: issue.projectId,
           teamId: issue.teamId,
         })
         .from(issue)
@@ -451,6 +501,10 @@ export const workspaceRoutes = new Elysia()
       if (assigneeId !== null && !(await isWorkspaceMember(params.workspaceId, assigneeId))) {
         return status(422, "Assignee is not a workspace member");
       }
+      const projectId = body.projectId ?? null;
+      if (projectId !== null && !(await isProjectTeam(projectId, found.id))) {
+        return status(422, "Project does not include this team");
+      }
       if (statusId !== null) {
         if (!isUuid(statusId)) return status(422, "Unknown status");
         const [owned] = await db
@@ -470,7 +524,7 @@ export const workspaceRoutes = new Elysia()
       if (!before) return status(404, "Not Found");
       const [updated] = await db
         .update(issue)
-        .set({ title, description, statusId, assigneeId })
+        .set({ title, description, statusId, assigneeId, projectId })
         .where(and(eq(issue.id, params.issueId), eq(issue.teamId, found.id)))
         .returning({
           id: issue.id,
@@ -478,6 +532,7 @@ export const workspaceRoutes = new Elysia()
           description: issue.description,
           statusId: issue.statusId,
           assigneeId: issue.assigneeId,
+          projectId: issue.projectId,
           teamId: issue.teamId,
         });
       if (!updated) return status(404, "Not Found");
@@ -494,6 +549,7 @@ export const workspaceRoutes = new Elysia()
         description: t.Optional(t.String()),
         statusId: t.Optional(t.Nullable(t.String())),
         assigneeId: t.Optional(t.Nullable(t.String())),
+        projectId: t.Optional(t.Nullable(t.String())),
       }),
     },
   )
@@ -658,4 +714,109 @@ export const workspaceRoutes = new Elysia()
       return deleted;
     },
     { auth: true },
+  )
+  .get(
+    "/workspace/:workspaceId/project",
+    async ({ user, params, status }) => {
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
+      if (!found) return status(404, "Not Found");
+      return listProjects(found.id);
+    },
+    { auth: true },
+  )
+  .post(
+    "/workspace/:workspaceId/project",
+    async ({ user, params, body, status }) => {
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
+      if (!found) return status(404, "Not Found");
+      const title = body.title.trim();
+      if (!title) return status(422, "Title is required");
+      if (!(await areWorkspaceTeams(found.id, body.teamIds))) return status(422, "Unknown team");
+      // Led by the creator unless the body says otherwise (null = no lead).
+      const leadId = body.leadId === undefined ? user.id : body.leadId;
+      if (leadId !== null && !(await isWorkspaceMember(found.id, leadId))) {
+        return status(422, "Lead is not a workspace member");
+      }
+      const id = await db.transaction(async (tx) => {
+        const [created] = await tx
+          .insert(project)
+          .values({ title, leadId, workspaceId: found.id })
+          .returning({ id: project.id });
+        await tx.insert(projectTeam).values(body.teamIds.map((teamId) => ({ projectId: created!.id, teamId })));
+        return created!.id;
+      });
+      return (await listProjects(found.id, id))[0];
+    },
+    {
+      auth: true,
+      body: t.Object({
+        title: t.String({ minLength: 1 }),
+        teamIds: t.Array(t.String(), { minItems: 1 }),
+        leadId: t.Optional(t.Nullable(t.String())),
+      }),
+    },
+  )
+  .get(
+    "/workspace/:workspaceId/project/:projectId",
+    async ({ user, params, status }) => {
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
+      if (!found) return status(404, "Not Found");
+      const [row] = await listProjects(found.id, params.projectId);
+      if (!row) return status(404, "Not Found");
+      const issues = await db
+        .select({
+          id: issue.id,
+          title: issue.title,
+          statusId: issue.statusId,
+          statusTitle: statusTable.title,
+          teamId: team.id,
+          teamTitle: team.title,
+          assigneeId: issue.assigneeId,
+          assigneeName: userTable.name,
+        })
+        .from(issue)
+        .innerJoin(team, eq(issue.teamId, team.id))
+        .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
+        .leftJoin(userTable, eq(issue.assigneeId, userTable.id))
+        .where(eq(issue.projectId, row.id))
+        .orderBy(asc(issue.createdAt), asc(issue.id));
+      return { ...row, issues };
+    },
+    { auth: true },
+  )
+  .patch(
+    "/workspace/:workspaceId/project/:projectId",
+    async ({ user, params, body, status }) => {
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
+      if (!found) return status(404, "Not Found");
+      const [row] = await listProjects(found.id, params.projectId);
+      if (!row) return status(404, "Not Found");
+      const title = body.title.trim();
+      if (!title) return status(422, "Title is required");
+      if (!(await areWorkspaceTeams(found.id, body.teamIds))) return status(422, "Unknown team");
+      const leadId = body.leadId ?? null;
+      if (leadId !== null && !(await isWorkspaceMember(found.id, leadId))) {
+        return status(422, "Lead is not a workspace member");
+      }
+      await db.transaction(async (tx) => {
+        await tx.update(project).set({ title, leadId }).where(eq(project.id, row.id));
+        await tx.delete(projectTeam).where(eq(projectTeam.projectId, row.id));
+        await tx.insert(projectTeam).values(body.teamIds.map((teamId) => ({ projectId: row.id, teamId })));
+        // Issues of teams no longer in the project leave it.
+        await tx
+          .update(issue)
+          .set({ projectId: null })
+          .where(and(eq(issue.projectId, row.id), notInArray(issue.teamId, body.teamIds)));
+      });
+      return (await listProjects(found.id, row.id))[0];
+    },
+    {
+      auth: true,
+      // Replaces title, lead and teams; an omitted leadId clears the lead.
+      body: t.Object({
+        title: t.String({ minLength: 1 }),
+        teamIds: t.Array(t.String(), { minItems: 1 }),
+        leadId: t.Optional(t.Nullable(t.String())),
+      }),
+    },
   );

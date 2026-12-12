@@ -28,6 +28,11 @@ async function callApi(userId: string, method: Method, path: string, body?: unkn
 const workspaceId = z.string().describe("Workspace id");
 const teamId = z.string().describe("Team id");
 const issueId = z.string().describe("Issue id");
+const projectId = z.string().describe("Project id");
+const projectBody = {
+  title: z.string().min(1),
+  teamIds: z.array(z.string()).min(1).describe("Ids of the workspace teams working on the project"),
+};
 
 function createServer(userId: string) {
   const server = new McpServer({ name: "ln1", version: "1.0.0" });
@@ -48,6 +53,42 @@ function createServer(userId: string) {
     "list_members",
     { description: "List a workspace's members (userId, name, email, role)", inputSchema: z.object({ workspaceId }) },
     (a) => api("GET", `/workspace/${a.workspaceId}/membership`),
+  );
+  server.registerTool(
+    "list_projects",
+    { description: "List a workspace's projects with their lead and teams", inputSchema: z.object({ workspaceId }) },
+    (a) => api("GET", `/workspace/${a.workspaceId}/project`),
+  );
+  server.registerTool(
+    "get_project",
+    { description: "Get a project with its lead, teams and issues", inputSchema: z.object({ workspaceId, projectId }) },
+    (a) => api("GET", `/workspace/${a.workspaceId}/project/${a.projectId}`),
+  );
+  server.registerTool(
+    "create_project",
+    {
+      description: "Create a project in a workspace",
+      inputSchema: z.object({
+        workspaceId,
+        ...projectBody,
+        leadId: z.string().nullable().optional().describe("Member userId from list_members; defaults to you, null = no lead"),
+      }),
+    },
+    ({ workspaceId, ...body }) => api("POST", `/workspace/${workspaceId}/project`, body),
+  );
+  server.registerTool(
+    "update_project",
+    {
+      description:
+        "Replace a project's title, lead and teams. An omitted leadId is cleared; issues of removed teams leave the project.",
+      inputSchema: z.object({
+        workspaceId,
+        projectId,
+        ...projectBody,
+        leadId: z.string().nullable().optional().describe("Member userId from list_members"),
+      }),
+    },
+    ({ workspaceId, projectId, ...body }) => api("PATCH", `/workspace/${workspaceId}/project/${projectId}`, body),
   );
   server.registerTool(
     "list_issues",
@@ -73,6 +114,7 @@ function createServer(userId: string) {
           .nullable()
           .optional()
           .describe("Member userId from list_members; defaults to you, null = unassigned"),
+        projectId: z.string().nullable().optional().describe("Project id from list_projects; it must include the team"),
       }),
     },
     ({ workspaceId, teamId, ...body }) =>
@@ -82,7 +124,7 @@ function createServer(userId: string) {
     "update_issue",
     {
       description:
-        "Replace an issue's title, description, status and assignee. Omitted description, statusId or assigneeId are cleared.",
+        "Replace an issue's title, description, status, assignee and project. Omitted description, statusId, assigneeId or projectId are cleared.",
       inputSchema: z.object({
         workspaceId,
         teamId,
@@ -91,6 +133,7 @@ function createServer(userId: string) {
         description: z.string().optional(),
         statusId: z.string().nullable().optional().describe("Status id from list_statuses"),
         assigneeId: z.string().nullable().optional().describe("Member userId from list_members"),
+        projectId: z.string().nullable().optional().describe("Project id from list_projects; it must include the team"),
       }),
     },
     ({ workspaceId, teamId, issueId, ...body }) =>

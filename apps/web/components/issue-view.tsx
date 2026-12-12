@@ -3,14 +3,15 @@
 import { use, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AssigneePicker } from "@/components/assignee-picker";
+import { MemberPicker } from "@/components/member-picker";
 import { IssueComments } from "@/components/issue-comments";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { PageStatus } from "@/components/page-status";
+import { ProjectSelect } from "@/components/project-select";
 import type { Issue, Status } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
 
-/** Issue page. Title, status, assignee and description are edited in place and saved on blur / change. */
+/** Issue page. Title, status, assignee, project and description are edited in place and saved on blur / change. */
 export function IssueView({
   params,
 }: {
@@ -31,12 +32,12 @@ export function IssueView({
   if (!data) return <PageStatus>Loading…</PageStatus>;
   const issue = data;
 
-  // PATCH replaces title, description, status and assignee together, so send the freshest issue with the change
+  // PATCH replaces title, description, status, assignee and project together, so send the freshest issue with the change
   // (refetched: a debounced save runs with this render's possibly stale `issue`).
-  async function save(change: Partial<Pick<Issue, "title" | "description" | "statusId" | "assigneeId">>) {
+  async function save(change: Partial<Pick<Issue, "title" | "description" | "statusId" | "assigneeId" | "projectId">>) {
     setSaveError(null);
     const current = (await mutate().catch(() => undefined)) ?? issue;
-    const next = { title: current.title, description: current.description ?? "", statusId: current.statusId, assigneeId: current.assigneeId, ...change };
+    const next = { title: current.title, description: current.description ?? "", statusId: current.statusId, assigneeId: current.assigneeId, projectId: current.projectId, ...change };
     const res = await fetch(issueUrl, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -112,10 +113,22 @@ export function IssueView({
         )}
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
           Assignee
-          <AssigneePicker
+          <MemberPicker
+            label="Assignee"
+            placeholder="Unassigned"
             workspaceId={workspaceId}
             value={issue.assigneeId}
             onChange={(assigneeId) => assigneeId !== issue.assigneeId && void save({ assigneeId })}
+          />
+        </label>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          Project
+          <ProjectSelect
+            workspaceId={workspaceId}
+            teamId={teamId}
+            value={issue.projectId}
+            onChange={(projectId) => void save({ projectId })}
+            className="h-8 rounded-md border border-input bg-transparent px-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </label>
       </div>

@@ -3,8 +3,9 @@
 import { use, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AssigneePicker } from "@/components/assignee-picker";
+import { MemberPicker } from "@/components/member-picker";
 import { MarkdownEditor } from "@/components/markdown-editor";
+import { ProjectSelect } from "@/components/project-select";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Issue } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
@@ -23,6 +24,7 @@ export function CreateIssueForm({
   const [description, setDescription] = useState("");
   // undefined until picked: the API then assigns the creator, so show the signed-in user.
   const [assigneeId, setAssigneeId] = useState<string | null | undefined>(undefined);
+  const [projectId, setProjectId] = useState<string | null>(null);
   const { data: session } = useApi<{ user: { id: string } } | null>("/api/auth/get-session");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -43,7 +45,7 @@ export function CreateIssueForm({
       res = await fetch(`/api/workspace/${workspaceId}/team/${teamId}/issue`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description, assigneeId }),
+        body: JSON.stringify({ title, description, assigneeId, projectId }),
       });
     } catch {
       setError("Could not create issue");
@@ -78,12 +80,24 @@ export function CreateIssueForm({
       </label>
       <div className="flex flex-col gap-1.5 text-sm">
         Assignee
-        <AssigneePicker
+        <MemberPicker
+          label="Assignee"
+          placeholder="Unassigned"
           workspaceId={workspaceId}
           value={assigneeId === undefined ? (session?.user.id ?? null) : assigneeId}
           onChange={setAssigneeId}
         />
       </div>
+      <label className="flex flex-col gap-1.5 text-sm">
+        Project
+        <ProjectSelect
+          workspaceId={workspaceId}
+          teamId={teamId}
+          value={projectId}
+          onChange={setProjectId}
+          className={inputClass}
+        />
+      </label>
       <div className="flex flex-col gap-1.5 text-sm">
         Description (optional)
         <div className="min-h-40 rounded-md border border-input px-3 py-2">

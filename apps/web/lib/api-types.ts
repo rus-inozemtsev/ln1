@@ -42,6 +42,7 @@ export type Issue = {
   description: string | null;
   statusId: string | null;
   assigneeId: string | null;
+  projectId: string | null;
   teamId: string;
 };
 
@@ -63,4 +64,16 @@ export type Comment = {
   createdAt: string;
   userId: string;
   userName: string;
+};
+
+export type Project = {
+  id: string;
+  title: string;
+  leadId: string | null;
+  leadName: string | null;
+  teams: TeamSummary[];
+};
+
+export type ProjectWithIssues = Project & {
+  issues: WorkspaceIssue[];
 };
