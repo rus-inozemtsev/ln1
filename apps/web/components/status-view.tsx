@@ -8,7 +8,7 @@ import { StatusDialog } from "@/components/status-dialog";
 import type { Status } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
 
-export function StatusesView({
+export function StatusView({
   params,
 }: {
   params: Promise<{ workspaceId: string; teamId: string }>;

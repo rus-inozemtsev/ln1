@@ -18,7 +18,7 @@ const ADD_ERRORS: Record<number, string> = {
 };
 
 /** Workspace members list and a form that adds an existing user by email as `admin`. */
-export function MembersView({ params }: { params: Promise<{ workspaceId: string }> }) {
+export function MembershipView({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = use(params);
   const router = useRouter();
   const url = `/api/workspace/${workspaceId}/membership`;

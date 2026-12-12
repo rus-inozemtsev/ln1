@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { PageStatus } from "@/components/page-status";
-import { StatusesView } from "@/components/statuses-view";
+import { StatusView } from "@/components/status-view";
 
 export default function TeamStatusesPage({
   params,
@@ -8,7 +8,7 @@ export default function TeamStatusesPage({
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col p-6">
       <Suspense fallback={<PageStatus>Loading…</PageStatus>}>
-        <StatusesView params={params} />
+        <StatusView params={params} />
       </Suspense>
     </main>
   );
