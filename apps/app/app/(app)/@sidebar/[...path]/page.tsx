@@ -9,7 +9,10 @@ import { serverFetch } from "@/lib/server-fetch"
  */
 export default async function SidebarSlot({ params }: { params: Promise<{ path?: string[] }> }) {
   const workspaceId = (await params).path?.[0]
-  const urls = ["/api/workspace", ...(workspaceId ? [`/api/workspace/${workspaceId}`] : [])]
+  const urls = [
+    "/api/workspace",
+    "/api/auth/get-session",
+    ...(workspaceId ? [`/api/workspace/${workspaceId}`] : [])]
   const data = await Promise.all(urls.map((url) => serverFetch(url)))
   const fallback = Object.fromEntries(
     urls.flatMap((url, i) => (data[i] === undefined ? [] : [[url, data[i]]]))
