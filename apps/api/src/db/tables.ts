@@ -20,3 +20,4 @@ export { oauthRefreshToken } from "@/db/schema/oauth-refresh-token";
 export { oauthAccessToken } from "@/db/schema/oauth-access-token";
 export { oauthConsent } from "@/db/schema/oauth-consent";
 export { oauthClientAssertion } from "@/db/schema/oauth-client-assertion";
+export { telegramChat } from "@/db/schema/telegram-chat";

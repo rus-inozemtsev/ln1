@@ -97,3 +97,9 @@ export type Document = {
   folderId: string | null;
   path: FolderSummary[];
 };
+
+/** Telegram chat of a workspace or a team; `canManage` is true for workspace owners and admins. */
+export type TelegramSettings = {
+  chat: { title: string } | null;
+  canManage: boolean;
+};

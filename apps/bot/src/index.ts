@@ -1,7 +1,54 @@
 import { Bot } from "gramio";
 
-const bot = new Bot(Bun.env.BOT_TOKEN!).onStart(({ info }) =>
-  console.log(`Bot @${info.username} started`),
-);
+// Locally there is usually no token: polling with the production one would steal its updates.
+if (!Bun.env.BOT_TOKEN) {
+  console.log("BOT_TOKEN is not set, bot is off");
+  process.exit(0);
+}
+
+const apiUrl = Bun.env.API_URL!;
+const secret = Bun.env.BOT_API_SECRET!;
+
+type LinkResult =
+  | { result: "linked"; title: string }
+  | { result: "taken"; title: string }
+  | { result: "expired" };
+
+/** POSTs to the API's internal Telegram routes. */
+async function api<T>(path: string, body: Record<string, string>): Promise<T> {
+  const res = await fetch(`${apiUrl}/internal/telegram/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-bot-secret": secret },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`API ${path}: ${res.status}`);
+  return res.json() as Promise<T>;
+}
+
+const bot = new Bot(Bun.env.BOT_TOKEN!)
+  // `startgroup` links arrive in the group as `/start@bot <code>`.
+  .command("start", async (ctx) => {
+    if (ctx.chat.type !== "group" && ctx.chat.type !== "supergroup") {
+      return ctx.send("Open the workspace or team settings in ln1 and click “Link Telegram chat”.");
+    }
+    if (!ctx.args) return;
+    const res = await api<LinkResult>("link", {
+      code: ctx.args,
+      chatId: String(ctx.chat.id),
+      title: ctx.chat.title ?? "",
+    });
+    if (res.result === "linked") return ctx.send(`This chat is now linked to ${res.title} in ln1.`);
+    if (res.result === "taken") return ctx.send(`This chat is already linked to ${res.title}. Unlink it there first.`);
+    return ctx.send("This link has expired. Open the settings in ln1 and try again.");
+  })
+  .on("my_chat_member", async (ctx) => {
+    const status = ctx.newChatMember.status;
+    if (status === "left" || status === "kicked") await api("unlink", { chatId: String(ctx.chat.id) });
+  })
+  .on("migrate_to_chat_id", async (ctx) => {
+    await api("migrate", { chatId: String(ctx.chat.id), newChatId: String(ctx.migrateToChatId) });
+  })
+  .onError(({ kind, error }) => console.error(kind, error))
+  .onStart(({ info }) => console.log(`Bot @${info.username} started`));
 
 bot.start();

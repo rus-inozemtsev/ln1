@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { authOpenAPI } from "@/lib/auth-openapi";
 import { env } from "@/lib/env";
 import { mcpRoutes } from "@/routes/mcp-routes";
+import { telegramRoutes } from "@/routes/telegram-routes";
 import { workspaceRoutes } from "@/routes/workspace-routes";
 
 const app = new Elysia()
@@ -28,6 +29,7 @@ const app = new Elysia()
   .mount(auth.handler)
   .use(workspaceRoutes)
   .use(mcpRoutes)
+  .use(telegramRoutes)
   .get("/", () => "Hello Elysia")
   .listen(env.port);
 

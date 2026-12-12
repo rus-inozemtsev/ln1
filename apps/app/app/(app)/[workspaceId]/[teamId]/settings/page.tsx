@@ -3,7 +3,10 @@ import Link from "next/link";
 import { PageStatus } from "@/components/page-status";
 import { T } from "@/lib/i18n";
 
-const SETTINGS_PAGES = [{ slug: "status", title: "Status" }];
+const SETTINGS_PAGES = [
+  { slug: "status", title: "Statuses" },
+  { slug: "telegram", title: "Telegram" },
+];
 
 export default function TeamSettingsPage({
   params,

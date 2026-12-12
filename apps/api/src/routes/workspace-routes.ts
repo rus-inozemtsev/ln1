@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { comment, document, folder, issue, project, projectTeam, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
 import { auth } from "@/lib/auth";
 import { internalUser } from "@/lib/internal-user";
+import { createLinkUrl, getLinkedChat, unlinkTarget, type ChatTarget } from "@/lib/telegram";
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -171,6 +172,24 @@ async function findMemberIssue(
     .where(and(eq(issue.id, issueId), eq(issue.teamId, found.id)))
     .limit(1);
   return row ?? null;
+}
+
+/**
+ * The workspace or team whose Telegram chat the member works with, and whether they may change it
+ * (owners and admins only). Null when the user is not a member or the team is not in the workspace.
+ */
+async function findTelegramTarget(workspaceId: string, teamId: string | null, userId: string) {
+  const found = teamId
+    ? await findMemberTeam(workspaceId, teamId, userId)
+    : await findMemberWorkspace(workspaceId, userId);
+  if (!found) return null;
+  const [membership] = await db
+    .select({ role: workspaceMembership.role })
+    .from(workspaceMembership)
+    .where(and(eq(workspaceMembership.workspaceId, workspaceId), eq(workspaceMembership.userId, userId)))
+    .limit(1);
+  const target: ChatTarget = { workspaceId, teamId };
+  return { target, canManage: membership?.role === "owner" || membership?.role === "admin" };
 }
 
 /**
@@ -993,6 +1012,66 @@ export const workspaceRoutes = new Elysia()
       const found = space && (await findDocument(space, params.documentId));
       if (!found) return status(404, "Not Found");
       await db.delete(document).where(eq(document.id, found.id));
+      return status(204);
+    },
+    { auth: true },
+  )
+  .get(
+    "/workspace/:workspaceId/telegram",
+    async ({ user, params, status }) => {
+      const found = await findTelegramTarget(params.workspaceId, null, user.id);
+      if (!found) return status(404, "Not Found");
+      return { chat: await getLinkedChat(found.target), canManage: found.canManage };
+    },
+    { auth: true },
+  )
+  .post(
+    "/workspace/:workspaceId/telegram/link",
+    async ({ user, params, status }) => {
+      const found = await findTelegramTarget(params.workspaceId, null, user.id);
+      if (!found) return status(404, "Not Found");
+      if (!found.canManage) return status(403, "Forbidden");
+      return { url: await createLinkUrl(found.target) };
+    },
+    { auth: true },
+  )
+  .delete(
+    "/workspace/:workspaceId/telegram",
+    async ({ user, params, status }) => {
+      const found = await findTelegramTarget(params.workspaceId, null, user.id);
+      if (!found) return status(404, "Not Found");
+      if (!found.canManage) return status(403, "Forbidden");
+      await unlinkTarget(found.target);
+      return status(204);
+    },
+    { auth: true },
+  )
+  .get(
+    "/workspace/:workspaceId/team/:teamId/telegram",
+    async ({ user, params, status }) => {
+      const found = await findTelegramTarget(params.workspaceId, params.teamId, user.id);
+      if (!found) return status(404, "Not Found");
+      return { chat: await getLinkedChat(found.target), canManage: found.canManage };
+    },
+    { auth: true },
+  )
+  .post(
+    "/workspace/:workspaceId/team/:teamId/telegram/link",
+    async ({ user, params, status }) => {
+      const found = await findTelegramTarget(params.workspaceId, params.teamId, user.id);
+      if (!found) return status(404, "Not Found");
+      if (!found.canManage) return status(403, "Forbidden");
+      return { url: await createLinkUrl(found.target) };
+    },
+    { auth: true },
+  )
+  .delete(
+    "/workspace/:workspaceId/team/:teamId/telegram",
+    async ({ user, params, status }) => {
+      const found = await findTelegramTarget(params.workspaceId, params.teamId, user.id);
+      if (!found) return status(404, "Not Found");
+      if (!found.canManage) return status(403, "Forbidden");
+      await unlinkTarget(found.target);
       return status(204);
     },
     { auth: true },

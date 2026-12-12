@@ -12,6 +12,8 @@ export const env = {
   mcpUrl: required("MCP_URL"),
   resendApiKey: required("RESEND_API_KEY"),
   emailFrom: required("EMAIL_FROM"),
+  botToken: required("BOT_TOKEN"),
+  botApiSecret: required("BOT_API_SECRET"),
   trustedOrigins: required("BETTER_AUTH_TRUSTED_ORIGINS")
     .split(",")
     .map((origin) => origin.trim())

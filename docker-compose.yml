@@ -53,6 +53,8 @@ services:
       MCP_URL: ${MCP_URL:?set MCP_URL}
       RESEND_API_KEY: ${RESEND_API_KEY:?set RESEND_API_KEY}
       EMAIL_FROM: ${EMAIL_FROM:?set EMAIL_FROM}
+      BOT_TOKEN: ${BOT_TOKEN:?set BOT_TOKEN}
+      BOT_API_SECRET: ${BOT_API_SECRET:?set BOT_API_SECRET}
       # Read by Bun's built-in `s3` client.
       S3_ENDPOINT: http://rustfs:9000
       S3_BUCKET: ln1
@@ -75,6 +77,11 @@ services:
     restart: unless-stopped
     environment:
       BOT_TOKEN: ${BOT_TOKEN:?set BOT_TOKEN}
+      BOT_API_SECRET: ${BOT_API_SECRET:?set BOT_API_SECRET}
+      API_URL: http://api:${API_PORT:?set API_PORT}
+    depends_on:
+      api:
+        condition: service_started
 
   # S3-compatible object storage. S3 API on 9000, web console on 9001 (add domains in Dokploy if needed).
   rustfs:
