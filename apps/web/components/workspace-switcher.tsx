@@ -19,42 +19,38 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import type { WorkspaceWithTeams } from "@/lib/api-types"
+import type { Workspace } from "@/lib/api-types"
 import { ChevronsUpDownIcon, GalleryVerticalEndIcon, PlusIcon } from "lucide-react"
 
-/** Switches between the teams of the current workspace. ⌘/Ctrl+1…9 jumps to the n-th team. */
-export function TeamSwitcher({
-  workspace,
-  activeTeamId,
+/** Switches between the user's workspaces. ⌘/Ctrl+1…9 jumps to the n-th workspace. */
+export function WorkspaceSwitcher({
+  workspaces,
+  activeWorkspaceId,
 }: {
-  workspace: WorkspaceWithTeams | undefined
-  activeTeamId: string | undefined
+  workspaces: Workspace[]
+  activeWorkspaceId: string | undefined
 }) {
   const router = useRouter()
   const { isMobile } = useSidebar()
-  const teams = workspace?.teams ?? []
-  const activeTeam = teams.find((team) => team.id === activeTeamId)
+  const activeWorkspace = workspaces.find((w) => w.id === activeWorkspaceId)
 
   React.useEffect(() => {
-    if (!workspace) return
-    const ws = workspace
     function onKeyDown(e: KeyboardEvent) {
       if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
-      const team = ws.teams[Number(e.key) - 1]
-      if (!team) return
+      const workspace = workspaces[Number(e.key) - 1]
+      if (!workspace) return
       e.preventDefault()
-      router.push(`/${ws.id}/${team.id}`)
+      router.push(`/${workspace.id}`)
     }
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [workspace, router])
+  }, [workspaces, router])
 
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger
-            disabled={!workspace}
             render={
               <SidebarMenuButton
                 size="lg"
@@ -66,8 +62,8 @@ export function TeamSwitcher({
               <GalleryVerticalEndIcon />
             </div>
             <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">{activeTeam?.title ?? (workspace ? "Select a team" : "LN1")}</span>
-              <span className="truncate text-xs">{workspace?.title ?? "Select a project"}</span>
+              <span className="truncate font-medium">{activeWorkspace?.title ?? "Select a workspace"}</span>
+              <span className="truncate text-xs">Workspace</span>
             </div>
             <ChevronsUpDownIcon className="ml-auto" />
           </DropdownMenuTrigger>
@@ -79,19 +75,19 @@ export function TeamSwitcher({
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="text-xs text-muted-foreground">
-                Teams
+                Workspaces
               </DropdownMenuLabel>
-              {teams.map((team, index) => (
+              {workspaces.map((workspace, index) => (
                 <DropdownMenuItem
-                  key={team.id}
-                  onClick={() => router.push(`/${workspace?.id}/${team.id}`)}
+                  key={workspace.id}
+                  onClick={() => router.push(`/${workspace.id}`)}
                   className="gap-2 p-2"
                 >
                   <div className="flex size-6 items-center justify-center rounded-md border">
                     <GalleryVerticalEndIcon className="size-3.5" />
                   </div>
-                  {team.title}
-                  <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
+                  {workspace.title}
+                  {index < 9 && <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuGroup>
@@ -99,13 +95,13 @@ export function TeamSwitcher({
             <DropdownMenuGroup>
               <DropdownMenuItem
                 className="gap-2 p-2"
-                onClick={() => router.push(`/${workspace?.id}`)}
+                onClick={() => router.push("/")}
               >
                 <div className="flex size-6 items-center justify-center rounded-md border bg-transparent">
                   <PlusIcon className="size-4" />
                 </div>
                 <div className="font-medium text-muted-foreground">
-                  Add team
+                  All workspaces
                 </div>
               </DropdownMenuItem>
             </DropdownMenuGroup>

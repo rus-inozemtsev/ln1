@@ -6,7 +6,7 @@ import { useParams } from "next/navigation"
 import { NavMain } from "@/components/nav-main"
 import { NavProjects } from "@/components/nav-projects"
 import { NavUser } from "@/components/nav-user"
-import { TeamSwitcher } from "@/components/team-switcher"
+import { WorkspaceSwitcher } from "@/components/workspace-switcher"
 import {
   Sidebar,
   SidebarContent,
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/sidebar"
 import type { Workspace, WorkspaceWithTeams } from "@/lib/api-types"
 import { useApi } from "@/lib/use-api"
-import { FolderIcon, LayoutGridIcon, Settings2Icon, SquareCheckIcon } from "lucide-react"
+import { UsersIcon, LayoutGridIcon, Settings2Icon, SquareCheckIcon } from "lucide-react"
 
 type Params = { workspaceId?: string; teamId?: string }
 
@@ -61,20 +61,20 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           },
         ]
 
-  const projects = (workspaces ?? []).map((w) => ({
-    name: w.title,
-    url: `/${w.id}`,
-    icon: <FolderIcon />,
+  const teams = (workspace?.teams ?? []).map((team) => ({
+    name: team.title,
+    url: `/${workspaceId}/${team.id}`,
+    icon: <UsersIcon />,
   }))
 
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
-        <TeamSwitcher workspace={workspace} activeTeamId={teamId} />
+        <WorkspaceSwitcher workspaces={workspaces ?? []} activeWorkspaceId={workspaceId} />
       </SidebarHeader>
       <SidebarContent>
         {navMain.length > 0 && <NavMain items={navMain} />}
-        <NavProjects projects={projects} />
+        {teams.length > 0 && <NavProjects label="Teams" projects={teams} />}
       </SidebarContent>
       <SidebarFooter>
         <NavUser />

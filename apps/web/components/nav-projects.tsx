@@ -10,8 +10,10 @@ import {
 } from "@/components/ui/sidebar"
 
 export function NavProjects({
+  label,
   projects,
 }: {
+  label: string
   projects: {
     name: string
     url: string
@@ -20,7 +22,7 @@ export function NavProjects({
 }) {
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel>Projects</SidebarGroupLabel>
+      <SidebarGroupLabel>{label}</SidebarGroupLabel>
       <SidebarMenu>
         {projects.map((item) => (
           <SidebarMenuItem key={item.url}>
