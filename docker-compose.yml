@@ -1,8 +1,29 @@
 # Dokploy: create a "Docker Compose" service pointing at this file.
 # Set env vars in the Environment tab: paste the gitignored .env.dokploy (template: .env.example).
-# Add the domain in the Domains tab for service "app", port APP_PORT. No ports are published here:
-# Traefik reaches the container over dokploy-network.
+# Domains tab: app.ln1.one → "app" (APP_PORT), api.ln1.one → "api" (API_PORT),
+# ln1.one → "website" (3000), docs.ln1.one → "docs" (3000). No ports are published here:
+# Traefik reaches the containers over dokploy-network.
 services:
+  website:
+    build:
+      context: .
+      dockerfile: apps/website/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+    expose:
+      - 3000
+
+  docs:
+    build:
+      context: .
+      dockerfile: apps/docs/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+    expose:
+      - 3000
+
   app:
     build:
       context: .

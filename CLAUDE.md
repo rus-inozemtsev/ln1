@@ -1,6 +1,6 @@
 # ln1
 
-Bun + Turborepo monorepo: `apps/api` (Elysia), `apps/app` (Next.js).
+Bun + Turborepo monorepo: `apps/api` (Elysia), `apps/app` (Next.js), `apps/website` (Next.js, ln1.one), `apps/docs` (Fumadocs, docs.ln1.one).
 
 - Deployed to Dokploy via `docker-compose.yml` on every push to `main`. Web: https://app.ln1.one, API: https://api.ln1.one, OpenAPI JSON: https://api.ln1.one/openapi/json.
 - MCP server: https://api.ln1.one/mcp (`apps/api/src/routes/mcp-routes.ts`, official `@modelcontextprotocol/server` SDK). OAuth via Better Auth `mcp()` plugin, issuer https://app.ln1.one/api/auth, login `/signin`, consent `/consent` in `apps/app`. Tools call the REST routes in-process. Connect: `claude mcp add --transport http ln1 https://api.ln1.one/mcp`.

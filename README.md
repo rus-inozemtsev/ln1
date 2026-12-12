@@ -48,7 +48,7 @@ Once connected, the agent gets these tools: `list_workspaces`, `get_workspace`, 
 
 ## Development
 
-Bun + Turborepo monorepo: `apps/api` (Elysia) and `apps/app` (Next.js).
+Bun + Turborepo monorepo: `apps/api` (Elysia), `apps/app` (Next.js), `apps/website` (Next.js, ln1.one) and `apps/docs` (Fumadocs, docs.ln1.one).
 
 ```sh
 bun install
