@@ -4,6 +4,12 @@ An open source alternative to [Linear](https://linear.app): an issue tracker bui
 
 Live at [app.ln1.one](https://app.ln1.one). API docs: [api.ln1.one/openapi](https://api.ln1.one/openapi).
 
+## Secure by design
+
+Every LN1 deployment has its own database, fully isolated from every other deployment. The database is a single [Turso](https://turso.tech) (SQLite-compatible) file inside the deployment, so there is no shared database server and no network connection to one. Your data never leaves your instance.
+
+The file lives in a persistent Docker volume (`api-data`), so redeploys keep your data.
+
 ## Connect your AI agent
 
 LN1 has an MCP server at `https://api.ln1.one/mcp`. Your agent can read workspaces, teams and issues, and create or update issues. You sign in to LN1 in the browser and approve access, so you never share your password with the agent.
@@ -39,12 +45,6 @@ Then tell me how to start the sign-in. A browser window opens on app.ln1.one, wh
 ### Available MCP tools
 
 Once connected, the agent gets these tools: `list_workspaces`, `get_workspace`, `list_issues`, `get_issue`, `create_issue`, `update_issue`, `list_statuses`.
-
-## Secure by design
-
-Every LN1 deployment has its own database, fully isolated from every other deployment. The database is a single [Turso](https://turso.tech) (SQLite-compatible) file inside the deployment, so there is no shared database server and no network connection to one. Your data never leaves your instance.
-
-The file lives in a persistent Docker volume (`api-data`), so redeploys keep your data.
 
 ## Development
 
