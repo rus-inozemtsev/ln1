@@ -8,7 +8,9 @@ Live at [app.ln1.one](https://app.ln1.one). API docs: [api.ln1.one/openapi](http
 
 LN1 has an MCP server at `https://api.ln1.one/mcp`. Your agent can read workspaces, teams and issues, and create or update issues. You sign in to LN1 in the browser and approve access, so you never share your password with the agent.
 
-Paste this prompt into your agent (Claude Code, Cursor, Codex or any other MCP client):
+### Claude Code, Cursor, Codex and other MCP clients
+
+Paste this prompt into your agent:
 
 ```text
 Add the LN1 MCP server to my MCP client configuration.
@@ -33,6 +35,8 @@ Then tell me how to start the sign-in. A browser window opens on app.ln1.one, wh
 5. Review the risk warning, check **I understand and want to continue**, and click **Create as a plugin**.
 6. Install and connect the plugin — sign in on `app.ln1.one` and click **Allow**.
 7. In a chat, type `@` and select **LN1** to use its tools.
+
+### Available MCP tools
 
 Once connected, the agent gets these tools: `list_workspaces`, `get_workspace`, `list_issues`, `get_issue`, `create_issue`, `update_issue`, `list_statuses`.
 
