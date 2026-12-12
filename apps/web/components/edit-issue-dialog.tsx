@@ -62,7 +62,7 @@ export function EditIssueDialog({
 
     let res: Response;
     try {
-      res = await fetch(`/api/workspaces/${workspaceId}/teams/${teamId}/issues/${issue.id}`, {
+      res = await fetch(`/api/workspace/${workspaceId}/team/${teamId}/issue/${issue.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title, description, statusId }),

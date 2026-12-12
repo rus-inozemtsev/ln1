@@ -11,7 +11,7 @@ import { WorkspaceSettingsDialog } from "@/components/workspace-settings-dialog"
 
 export function WorkspaceView({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = use(params);
-  const { data, error, notFound, mutate } = useApi<WorkspaceWithTeams>(`/api/workspaces/${workspaceId}`);
+  const { data, error, notFound, mutate } = useApi<WorkspaceWithTeams>(`/api/workspace/${workspaceId}`);
 
   if (notFound) return <PageStatus>Workspace not found.</PageStatus>;
   if (error) return <PageStatus>Could not load the workspace.</PageStatus>;
@@ -23,7 +23,7 @@ export function WorkspaceView({ params }: { params: Promise<{ workspaceId: strin
         <h1 className="text-2xl font-semibold">{data.title}</h1>
         <div className="flex items-center gap-2">
           <WorkspaceSettingsDialog workspace={data} onSaved={() => void mutate()} />
-          <Link href={`/${data.id}/settings/members`} className={buttonVariants({ variant: "link" })}>
+          <Link href={`/${data.id}/settings/membership`} className={buttonVariants({ variant: "link" })}>
             Members
           </Link>
           <CreateTeamDialog workspaceId={data.id} />

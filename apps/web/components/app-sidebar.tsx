@@ -22,9 +22,9 @@ type Params = { workspaceId?: string; teamId?: string }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { workspaceId, teamId } = useParams<Params>()
-  const { data: workspaces } = useApi<Workspace[]>("/api/workspaces")
+  const { data: workspaces } = useApi<Workspace[]>("/api/workspace")
   const { data: workspace } = useApi<WorkspaceWithTeams>(
-    workspaceId ? `/api/workspaces/${workspaceId}` : null
+    workspaceId ? `/api/workspace/${workspaceId}` : null
   )
 
   const navMain = !workspaceId
@@ -44,7 +44,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             icon: <Settings2Icon />,
             items: [
               { title: "Team", url: `/${workspaceId}/${teamId}/settings` },
-              { title: "Statuses", url: `/${workspaceId}/${teamId}/settings/statuses` },
+              { title: "Statuses", url: `/${workspaceId}/${teamId}/settings/status` },
             ],
           },
         ]
@@ -56,7 +56,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             isActive: true,
             items: [
               { title: "Teams", url: `/${workspaceId}` },
-              { title: "Members", url: `/${workspaceId}/settings/members` },
+              { title: "Members", url: `/${workspaceId}/settings/membership` },
             ],
           },
         ]

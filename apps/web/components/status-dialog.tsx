@@ -57,7 +57,7 @@ export function StatusDialog({
     setPending(true);
     setError(null);
 
-    const base = `/api/workspaces/${workspaceId}/teams/${teamId}/statuses`;
+    const base = `/api/workspace/${workspaceId}/team/${teamId}/status`;
     let res: Response;
     try {
       res = await fetch(isEdit ? `${base}/${status.id}` : base, {

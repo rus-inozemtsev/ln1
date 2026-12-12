@@ -15,7 +15,7 @@ export function StatusesView({
 }) {
   const { workspaceId, teamId } = use(params);
   const { data, error, notFound, mutate } = useApi<Status[]>(
-    `/api/workspaces/${workspaceId}/teams/${teamId}/statuses`,
+    `/api/workspace/${workspaceId}/team/${teamId}/status`,
   );
   const refresh = () => void mutate();
 

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { PageStatus } from "@/components/page-status";
 
-const SETTINGS_PAGES = [{ slug: "statuses", title: "Statuses" }];
+const SETTINGS_PAGES = [{ slug: "status", title: "Statuses" }];
 
 export default function TeamSettingsPage({
   params,

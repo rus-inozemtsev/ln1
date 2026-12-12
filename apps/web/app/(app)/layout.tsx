@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import { AppSidebar } from "@/components/app-sidebar"
+import { RequireWorkspace } from "@/components/require-workspace"
 import { Separator } from "@/components/ui/separator"
 import {
   SidebarInset,
@@ -10,6 +11,7 @@ import {
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <SidebarProvider>
+      <RequireWorkspace />
       <Suspense>
         <AppSidebar />
       </Suspense>

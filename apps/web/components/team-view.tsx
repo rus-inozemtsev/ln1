@@ -14,7 +14,7 @@ export function TeamView({
   params: Promise<{ workspaceId: string; teamId: string }>;
 }) {
   const { workspaceId, teamId } = use(params);
-  const { data, error, notFound } = useApi<TeamWithIssues>(`/api/workspaces/${workspaceId}/teams/${teamId}`);
+  const { data, error, notFound } = useApi<TeamWithIssues>(`/api/workspace/${workspaceId}/team/${teamId}`);
 
   if (notFound) return <PageStatus>Team not found.</PageStatus>;
   if (error) return <PageStatus>Could not load the team.</PageStatus>;

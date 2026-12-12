@@ -5,7 +5,6 @@ import { mcp } from "@better-auth/mcp";
 import { db } from "@/db";
 import * as schema from "@/db/tables";
 import { env } from "@/lib/env";
-import { initializeUser } from "@/lib/initialize-user";
 import { sendEmail } from "@/lib/send-email";
 
 export const auth = betterAuth({
@@ -46,15 +45,6 @@ export const auth = betterAuth({
       refreshTokenReuseInterval: 0,
     }),
   ],
-  databaseHooks: {
-    session: {
-      create: {
-        after: async (session) => {
-          await initializeUser(session.userId);
-        },
-      },
-    },
-  },
   advanced: {
     // X-Forwarded-For arrives as "client, traefik, ..." (Traefik and the Next.js rewrite
     // each add a hop). Trust private Docker hops so the client IP is the first public one.

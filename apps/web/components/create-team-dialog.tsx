@@ -44,7 +44,7 @@ export function CreateTeamDialog({ workspaceId }: { workspaceId: string }) {
 
     let res: Response;
     try {
-      res = await fetch(`/api/workspaces/${workspaceId}/teams`, {
+      res = await fetch(`/api/workspace/${workspaceId}/team`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title }),

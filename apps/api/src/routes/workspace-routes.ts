@@ -69,7 +69,7 @@ export const workspaceRoutes = new Elysia()
     },
   })
   .get(
-    "/workspaces",
+    "/workspace",
     ({ user }) =>
       db
         .select({ id: workspace.id, title: workspace.title })
@@ -78,8 +78,26 @@ export const workspaceRoutes = new Elysia()
         .orderBy(asc(workspace.createdAt)),
     { auth: true },
   )
+  .post(
+    "/workspace",
+    async ({ user, body, status }) => {
+      const title = body.title.trim();
+      if (!title) return status(422, "Title is required");
+      return db.transaction(async (tx) => {
+        const [created] = await tx
+          .insert(workspace)
+          .values({ title, userId: user.id })
+          .returning({ id: workspace.id, title: workspace.title });
+        await tx
+          .insert(workspaceMembership)
+          .values({ workspaceId: created!.id, userId: user.id, role: "owner" });
+        return created!;
+      });
+    },
+    { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
+  )
   .get(
-    "/workspaces/:workspaceId",
+    "/workspace/:workspaceId",
     async ({ user, params, status }) => {
       const found = await findMemberWorkspace(params.workspaceId, user.id);
       if (!found) return status(404, "Not Found");
@@ -93,7 +111,7 @@ export const workspaceRoutes = new Elysia()
     { auth: true },
   )
   .patch(
-    "/workspaces/:workspaceId",
+    "/workspace/:workspaceId",
     async ({ user, params, body, status }) => {
       const found = await findMemberWorkspace(params.workspaceId, user.id);
       if (!found) return status(404, "Not Found");
@@ -110,7 +128,7 @@ export const workspaceRoutes = new Elysia()
     { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
   )
   .get(
-    "/workspaces/:workspaceId/members",
+    "/workspace/:workspaceId/membership",
     async ({ user, params, status }) => {
       const found = await findMemberWorkspace(params.workspaceId, user.id);
       if (!found) return status(404, "Not Found");
@@ -129,7 +147,7 @@ export const workspaceRoutes = new Elysia()
     { auth: true },
   )
   .post(
-    "/workspaces/:workspaceId/members",
+    "/workspace/:workspaceId/membership",
     async ({ user, params, body, status }) => {
       const found = await findMemberWorkspace(params.workspaceId, user.id);
       if (!found) return status(404, "Not Found");
@@ -151,7 +169,7 @@ export const workspaceRoutes = new Elysia()
     { auth: true, body: t.Object({ email: t.String({ minLength: 1 }) }) },
   )
   .post(
-    "/workspaces/:workspaceId/teams",
+    "/workspace/:workspaceId/team",
     async ({ user, params, body, status }) => {
       const found = await findMemberWorkspace(params.workspaceId, user.id);
       if (!found) return status(404, "Not Found");
@@ -170,7 +188,7 @@ export const workspaceRoutes = new Elysia()
     { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
   )
   .get(
-    "/workspaces/:workspaceId/teams/:teamId",
+    "/workspace/:workspaceId/team/:teamId",
     async ({ user, params, status }) => {
       const found = await findMemberTeam(
         params.workspaceId,
@@ -194,7 +212,7 @@ export const workspaceRoutes = new Elysia()
     { auth: true },
   )
   .post(
-    "/workspaces/:workspaceId/teams/:teamId/issues",
+    "/workspace/:workspaceId/team/:teamId/issue",
     async ({ user, params, body, status }) => {
       const found = await findMemberTeam(
         params.workspaceId,
@@ -226,7 +244,7 @@ export const workspaceRoutes = new Elysia()
     },
   )
   .get(
-    "/workspaces/:workspaceId/teams/:teamId/issues/:issueId",
+    "/workspace/:workspaceId/team/:teamId/issue/:issueId",
     async ({ user, params, status }) => {
       const found = await findMemberTeam(
         params.workspaceId,
@@ -251,7 +269,7 @@ export const workspaceRoutes = new Elysia()
     { auth: true },
   )
   .patch(
-    "/workspaces/:workspaceId/teams/:teamId/issues/:issueId",
+    "/workspace/:workspaceId/team/:teamId/issue/:issueId",
     async ({ user, params, body, status }) => {
       const found = await findMemberTeam(
         params.workspaceId,
@@ -298,7 +316,7 @@ export const workspaceRoutes = new Elysia()
     },
   )
   .get(
-    "/workspaces/:workspaceId/teams/:teamId/statuses",
+    "/workspace/:workspaceId/team/:teamId/status",
     async ({ user, params, status }) => {
       const found = await findMemberTeam(
         params.workspaceId,
@@ -315,7 +333,7 @@ export const workspaceRoutes = new Elysia()
     { auth: true },
   )
   .post(
-    "/workspaces/:workspaceId/teams/:teamId/statuses",
+    "/workspace/:workspaceId/team/:teamId/status",
     async ({ user, params, body, status }) => {
       const found = await findMemberTeam(
         params.workspaceId,
@@ -334,7 +352,7 @@ export const workspaceRoutes = new Elysia()
     { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
   )
   .patch(
-    "/workspaces/:workspaceId/teams/:teamId/statuses/:statusId",
+    "/workspace/:workspaceId/team/:teamId/status/:statusId",
     async ({ user, params, body, status }) => {
       const found = await findMemberTeam(
         params.workspaceId,
@@ -360,7 +378,7 @@ export const workspaceRoutes = new Elysia()
     { auth: true, body: t.Object({ title: t.String({ minLength: 1 }) }) },
   )
   .delete(
-    "/workspaces/:workspaceId/teams/:teamId/statuses/:statusId",
+    "/workspace/:workspaceId/team/:teamId/status/:statusId",
     async ({ user, params, status }) => {
       const found = await findMemberTeam(
         params.workspaceId,

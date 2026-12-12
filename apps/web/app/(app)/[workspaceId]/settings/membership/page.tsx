@@ -4,7 +4,7 @@ import { PageStatus } from "@/components/page-status";
 
 export default function WorkspaceMembersPage({
   params,
-}: PageProps<"/[workspaceId]/settings/members">) {
+}: PageProps<"/[workspaceId]/settings/membership">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col p-6">
       <Suspense fallback={<PageStatus>Loading…</PageStatus>}>

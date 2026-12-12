@@ -21,7 +21,7 @@ const ADD_ERRORS: Record<number, string> = {
 export function MembersView({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = use(params);
   const router = useRouter();
-  const url = `/api/workspaces/${workspaceId}/members`;
+  const url = `/api/workspace/${workspaceId}/membership`;
   const { data, error, notFound, mutate } = useApi<Member[]>(url);
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);

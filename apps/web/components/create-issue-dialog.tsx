@@ -49,7 +49,7 @@ export function CreateIssueDialog({ workspaceId, teamId }: { workspaceId: string
 
     let res: Response;
     try {
-      res = await fetch(`/api/workspaces/${workspaceId}/teams/${teamId}/issues`, {
+      res = await fetch(`/api/workspace/${workspaceId}/team/${teamId}/issue`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title, description }),

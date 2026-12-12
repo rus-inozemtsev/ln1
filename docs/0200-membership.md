@@ -18,4 +18,4 @@ Schema: [workspace-membership.ts](../apps/api/src/db/schema/workspace-membership
 - After sign-in the user sees every workspace they have a membership in.
 - A user without a membership in a workspace cannot read or change it.
 - Deleting a workspace or a user deletes their memberships (foreign keys are on).
-- Any member can add an existing user by email on `/{workspaceId}/settings/members`; the added user gets the `admin` role.
+- Any member can add an existing user by email on `/{workspaceId}/settings/membership`; the added user gets the `admin` role.

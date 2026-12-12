@@ -14,9 +14,9 @@ export function IssueView({
 }) {
   const { workspaceId, teamId, issueId } = use(params);
   const { data, error, notFound, mutate } = useApi<Issue>(
-    `/api/workspaces/${workspaceId}/teams/${teamId}/issues/${issueId}`,
+    `/api/workspace/${workspaceId}/team/${teamId}/issue/${issueId}`,
   );
-  const { data: statuses } = useApi<Status[]>(`/api/workspaces/${workspaceId}/teams/${teamId}/statuses`);
+  const { data: statuses } = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
 
   if (notFound) return <PageStatus>Issue not found.</PageStatus>;
   if (error) return <PageStatus>Could not load the issue.</PageStatus>;

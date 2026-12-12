@@ -37,22 +37,22 @@ function createServer(userId: string) {
   server.registerTool(
     "list_workspaces",
     { description: "List the user's workspaces" },
-    () => api("GET", "/workspaces"),
+    () => api("GET", "/workspace"),
   );
   server.registerTool(
     "get_workspace",
     { description: "Get a workspace with its teams", inputSchema: z.object({ workspaceId }) },
-    (a) => api("GET", `/workspaces/${a.workspaceId}`),
+    (a) => api("GET", `/workspace/${a.workspaceId}`),
   );
   server.registerTool(
     "list_issues",
     { description: "Get a team with its issues", inputSchema: z.object({ workspaceId, teamId }) },
-    (a) => api("GET", `/workspaces/${a.workspaceId}/teams/${a.teamId}`),
+    (a) => api("GET", `/workspace/${a.workspaceId}/team/${a.teamId}`),
   );
   server.registerTool(
     "get_issue",
     { description: "Get an issue", inputSchema: z.object({ workspaceId, teamId, issueId }) },
-    (a) => api("GET", `/workspaces/${a.workspaceId}/teams/${a.teamId}/issues/${a.issueId}`),
+    (a) => api("GET", `/workspace/${a.workspaceId}/team/${a.teamId}/issue/${a.issueId}`),
   );
   server.registerTool(
     "create_issue",
@@ -66,7 +66,7 @@ function createServer(userId: string) {
       }),
     },
     ({ workspaceId, teamId, ...body }) =>
-      api("POST", `/workspaces/${workspaceId}/teams/${teamId}/issues`, body),
+      api("POST", `/workspace/${workspaceId}/team/${teamId}/issue`, body),
   );
   server.registerTool(
     "update_issue",
@@ -83,12 +83,12 @@ function createServer(userId: string) {
       }),
     },
     ({ workspaceId, teamId, issueId, ...body }) =>
-      api("PATCH", `/workspaces/${workspaceId}/teams/${teamId}/issues/${issueId}`, body),
+      api("PATCH", `/workspace/${workspaceId}/team/${teamId}/issue/${issueId}`, body),
   );
   server.registerTool(
     "list_statuses",
     { description: "List a team's issue statuses", inputSchema: z.object({ workspaceId, teamId }) },
-    (a) => api("GET", `/workspaces/${a.workspaceId}/teams/${a.teamId}/statuses`),
+    (a) => api("GET", `/workspace/${a.workspaceId}/team/${a.teamId}/status`),
   );
   return server;
 }

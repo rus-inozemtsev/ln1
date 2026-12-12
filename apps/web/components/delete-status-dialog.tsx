@@ -46,7 +46,7 @@ export function DeleteStatusDialog({
 
     let res: Response;
     try {
-      res = await fetch(`/api/workspaces/${workspaceId}/teams/${teamId}/statuses/${status.id}`, {
+      res = await fetch(`/api/workspace/${workspaceId}/team/${teamId}/status/${status.id}`, {
         method: "DELETE",
       });
     } catch {

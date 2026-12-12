@@ -53,7 +53,7 @@ export function WorkspaceSettingsDialog({
 
     let res: Response;
     try {
-      res = await fetch(`/api/workspaces/${workspace.id}`, {
+      res = await fetch(`/api/workspace/${workspace.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title }),
