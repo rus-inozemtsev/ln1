@@ -24,6 +24,16 @@ For other clients, add the server to their MCP config file.
 Then tell me how to start the sign-in. A browser window opens on app.ln1.one, where I sign in and click Allow.
 ```
 
+### ChatGPT
+
+1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins) on the web.
+2. Select **+**, then **Add custom MCP server**.
+3. Set **Name** to `LN1` and under **Connection** enter `https://api.ln1.one/mcp` as the **Server URL**.
+4. Under **Authentication**, choose **OAuth**.
+5. Review the risk warning, check **I understand and want to continue**, and click **Create as a plugin**.
+6. Install and connect the plugin — sign in on `app.ln1.one` and click **Allow**.
+7. In a chat, type `@` and select **LN1** to use its tools.
+
 Once connected, the agent gets these tools: `list_workspaces`, `get_workspace`, `list_issues`, `get_issue`, `create_issue`, `update_issue`, `list_statuses`.
 
 ## Secure by design
