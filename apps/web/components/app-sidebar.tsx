@@ -1,59 +1,85 @@
-"use client";
+"use client"
 
-import { Suspense, type ComponentProps } from "react";
-import { useParams } from "next/navigation";
-import { NavLinks } from "@/components/nav-links";
-import { NavUser } from "@/components/nav-user";
-import { TeamSwitcher } from "@/components/team-switcher";
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarRail } from "@/components/ui/sidebar";
-import type { Workspace, WorkspaceWithTeams } from "@/lib/api-types";
-import { useApi } from "@/lib/use-api";
+import * as React from "react"
+import { useParams } from "next/navigation"
 
-type Params = { workspaceId?: string; teamId?: string };
+import { NavMain } from "@/components/nav-main"
+import { NavProjects } from "@/components/nav-projects"
+import { NavUser } from "@/components/nav-user"
+import { TeamSwitcher } from "@/components/team-switcher"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarRail,
+} from "@/components/ui/sidebar"
+import type { Workspace, WorkspaceWithTeams } from "@/lib/api-types"
+import { useApi } from "@/lib/use-api"
+import { FolderIcon, LayoutGridIcon, Settings2Icon, SquareCheckIcon } from "lucide-react"
 
-export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
-  return (
-    <Sidebar collapsible="icon" {...props}>
-      <Suspense>
-        <AppSidebarContent />
-      </Suspense>
-      <SidebarRail />
-    </Sidebar>
-  );
-}
+type Params = { workspaceId?: string; teamId?: string }
 
-function AppSidebarContent() {
-  const { workspaceId, teamId } = useParams<Params>();
-  const { data: workspaces } = useApi<Workspace[]>("/api/workspaces");
-  const { data: workspace } = useApi<WorkspaceWithTeams>(workspaceId ? `/api/workspaces/${workspaceId}` : null);
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { workspaceId, teamId } = useParams<Params>()
+  const { data: workspaces } = useApi<Workspace[]>("/api/workspaces")
+  const { data: workspace } = useApi<WorkspaceWithTeams>(
+    workspaceId ? `/api/workspaces/${workspaceId}` : null
+  )
 
-  const navigation = !workspaceId
+  const navMain = !workspaceId
     ? []
     : teamId
       ? [
-          { title: "Issues", url: `/${workspaceId}/${teamId}` },
-          { title: "Team settings", url: `/${workspaceId}/${teamId}/settings` },
+          {
+            title: "Issues",
+            url: `/${workspaceId}/${teamId}`,
+            icon: <SquareCheckIcon />,
+            isActive: true,
+            items: [{ title: "All issues", url: `/${workspaceId}/${teamId}` }],
+          },
+          {
+            title: "Settings",
+            url: `/${workspaceId}/${teamId}/settings`,
+            icon: <Settings2Icon />,
+            items: [
+              { title: "Team", url: `/${workspaceId}/${teamId}/settings` },
+              { title: "Statuses", url: `/${workspaceId}/${teamId}/settings/statuses` },
+            ],
+          },
         ]
       : [
-          { title: "Teams", url: `/${workspaceId}` },
-          { title: "Members", url: `/${workspaceId}/settings/members` },
-        ];
+          {
+            title: "Workspace",
+            url: `/${workspaceId}`,
+            icon: <LayoutGridIcon />,
+            isActive: true,
+            items: [
+              { title: "Teams", url: `/${workspaceId}` },
+              { title: "Members", url: `/${workspaceId}/settings/members` },
+            ],
+          },
+        ]
+
+  const projects = (workspaces ?? []).map((w) => ({
+    name: w.title,
+    url: `/${w.id}`,
+    icon: <FolderIcon />,
+  }))
 
   return (
-    <>
+    <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <TeamSwitcher workspace={workspace} activeTeamId={teamId} />
       </SidebarHeader>
       <SidebarContent>
-        {navigation.length > 0 && <NavLinks label={teamId ? "Team" : "Workspace"} items={navigation} />}
-        <NavLinks
-          label="Projects"
-          items={(workspaces ?? []).map((w) => ({ title: w.title, url: `/${w.id}`, active: w.id === workspaceId }))}
-        />
+        {navMain.length > 0 && <NavMain items={navMain} />}
+        <NavProjects projects={projects} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />
       </SidebarFooter>
-    </>
-  );
+      <SidebarRail />
+    </Sidebar>
+  )
 }
