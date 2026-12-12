@@ -4,8 +4,10 @@ import { PageStatus } from "@/components/page-status";
 import { T } from "@/lib/i18n";
 
 const SETTINGS_PAGES = [
-  { slug: "membership", title: "Members" },
-  { slug: "telegram", title: "Telegram" },
+  { path: "", title: "Teams" },
+  { path: "/project", title: "Projects" },
+  { path: "/settings/membership", title: "Members" },
+  { path: "/settings/telegram", title: "Telegram" },
 ];
 
 export default function WorkspaceSettingsPage({
@@ -37,9 +39,9 @@ async function WorkspaceSettings({
       </div>
       <ul className="flex flex-col gap-2">
         {SETTINGS_PAGES.map((page) => (
-          <li key={page.slug}>
+          <li key={page.path}>
             <Link
-              href={`/${workspaceId}/settings/${page.slug}`}
+              href={`/${workspaceId}${page.path}`}
               className="block rounded-lg border px-4 py-3 text-sm font-medium hover:bg-muted"
             >
               <T>{page.title}</T>
