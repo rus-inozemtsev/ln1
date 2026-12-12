@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { useParams } from "next/navigation";
 import "@blocknote/core/fonts/inter.css";
 import "@blocknote/mantine/style.css";
 import { BlockNoteView } from "@blocknote/mantine";
 import { useCreateBlockNote } from "@blocknote/react";
+import { ApiError } from "@/lib/api-error";
 
 /** BlockNote editor over a Markdown string. Client-only: load it through `MarkdownEditor`. */
 export function BlockNoteEditor({
@@ -16,7 +18,17 @@ export function BlockNoteEditor({
   onChange?: (markdown: string) => void;
   editable?: boolean;
 }) {
-  const editor = useCreateBlockNote();
+  const { workspaceId } = useParams<{ workspaceId: string }>();
+  // Pasted or dropped images go to the workspace's file storage; the Markdown keeps only the link.
+  const editor = useCreateBlockNote({
+    uploadFile: async (file) => {
+      const body = new FormData();
+      body.append("file", file);
+      const res = await fetch(`/api/workspace/${workspaceId}/file`, { method: "POST", body });
+      if (!res.ok) throw new ApiError(res.status, (await res.text().catch(() => "")) || res.statusText);
+      return ((await res.json()) as { url: string }).url;
+    },
+  });
 
   // Content is loaded once; remount (change `key`) to reset it.
   useEffect(() => {

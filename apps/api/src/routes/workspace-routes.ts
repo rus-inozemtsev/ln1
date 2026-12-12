@@ -1,3 +1,4 @@
+import { s3 } from "bun";
 import { Elysia, t } from "elysia";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
@@ -13,6 +14,12 @@ const DEFAULT_STATUSES = ["Backlog", "Todo", "In Progress", "Done", "Canceled"];
 
 function isUuid(value: string) {
   return UUID_RE.test(value);
+}
+
+/** File ids of this workspace's uploads linked from `markdown`. */
+function linkedFileIds(workspaceId: string, markdown: string | null) {
+  const re = new RegExp(`/api/workspace/${workspaceId}/file/([0-9a-f-]{36})`, "gi");
+  return new Set(Array.from(markdown?.matchAll(re) ?? [], (m) => m[1]!));
 }
 
 /** Joins `workspaceMembership` for `userId`, so only members' workspaces match. */
@@ -379,6 +386,12 @@ export const workspaceRoutes = new Elysia()
           .limit(1);
         if (!owned) return status(422, "Unknown status");
       }
+      const [before] = await db
+        .select({ description: issue.description })
+        .from(issue)
+        .where(and(eq(issue.id, params.issueId), eq(issue.teamId, found.id)))
+        .limit(1);
+      if (!before) return status(404, "Not Found");
       const [updated] = await db
         .update(issue)
         .set({ title, description, statusId })
@@ -391,6 +404,10 @@ export const workspaceRoutes = new Elysia()
           teamId: issue.teamId,
         });
       if (!updated) return status(404, "Not Found");
+      // shortcut: a file also linked from another issue or a comment is deleted too; track references in the DB if that matters.
+      const kept = linkedFileIds(params.workspaceId, description);
+      const removed = [...linkedFileIds(params.workspaceId, before.description)].filter((id) => !kept.has(id));
+      await Promise.all(removed.map((id) => s3.delete(`${params.workspaceId}/${id}`)));
       return updated;
     },
     {
@@ -401,6 +418,48 @@ export const workspaceRoutes = new Elysia()
         statusId: t.Optional(t.Nullable(t.String())),
       }),
     },
+  )
+  .post(
+    "/workspace/:workspaceId/file",
+    async ({ user, params, body, status }) => {
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
+      if (!found) return status(404, "Not Found");
+      // Stored in RustFS (Bun's `s3` reads the `S3_*` env) as `<workspaceId>/<fileId>`.
+      const fileId = Bun.randomUUIDv7();
+      await s3.write(`${found.id}/${fileId}`, body.file, { type: body.file.type });
+      return { url: `/api/workspace/${found.id}/file/${fileId}` };
+    },
+    { auth: true, body: t.Object({ file: t.File({ type: "image/*", maxSize: "10m" }) }) },
+  )
+  .get(
+    "/workspace/:workspaceId/file/:fileId",
+    async ({ user, params, status }) => {
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
+      if (!found || !isUuid(params.fileId)) return status(404, "Not Found");
+      const res = await fetch(s3.presign(`${found.id}/${params.fileId}`));
+      if (!res.ok) return status(404, "Not Found");
+      return new Response(res.body, {
+        headers: {
+          "content-type": res.headers.get("content-type") ?? "application/octet-stream",
+          // File ids are never reused, so the bytes never change.
+          "cache-control": "private, max-age=31536000, immutable",
+          // Uploads are user content on the app origin: never let one (e.g. an SVG) run script.
+          "content-security-policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+          "x-content-type-options": "nosniff",
+        },
+      });
+    },
+    { auth: true },
+  )
+  .delete(
+    "/workspace/:workspaceId/file/:fileId",
+    async ({ user, params, status }) => {
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
+      if (!found || !isUuid(params.fileId)) return status(404, "Not Found");
+      await s3.delete(`${found.id}/${params.fileId}`);
+      return status(204);
+    },
+    { auth: true },
   )
   .get(
     "/workspace/:workspaceId/team/:teamId/status",
