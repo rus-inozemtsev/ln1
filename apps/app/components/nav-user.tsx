@@ -1,8 +1,7 @@
 "use client"
 
-import { useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ProfileSettingsDialog } from "@/components/profile-settings-dialog"
 import {
   Avatar,
   AvatarFallback,
@@ -43,8 +42,6 @@ export function NavUser() {
   const { isMobile } = useSidebar()
   const { data } = useApi<Session>("/api/auth/get-session")
   const t = useT()
-  // The dialog lives outside the menu: the menu unmounts its content when it closes.
-  const [settingsOpen, setSettingsOpen] = useState(false)
   const user = data?.user
 
   async function signOut() {
@@ -95,7 +92,7 @@ export function NavUser() {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
+            <DropdownMenuItem render={<Link href="/settings" />}>
               <SettingsIcon />
               {t("Settings")}
             </DropdownMenuItem>
@@ -105,7 +102,6 @@ export function NavUser() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <ProfileSettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} />
       </SidebarMenuItem>
     </SidebarMenu>
   )

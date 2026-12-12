@@ -149,4 +149,7 @@ export const ru: Record<string, string> = {
   "Could not load workspaces.": "Не удалось загрузить рабочие пространства.",
   "Personal documents": "Личные документы",
   "Full name": "Имя",
+  "Full name is required": "Укажите имя",
+  "Saved": "Сохранено",
+  "Could not load the profile.": "Не удалось загрузить профиль.",
 }
