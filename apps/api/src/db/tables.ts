@@ -3,6 +3,7 @@ export { session } from "@/db/schema/session";
 export { account } from "@/db/schema/account";
 export { verification } from "@/db/schema/verification";
 export { workspace } from "@/db/schema/workspace";
+export { workspaceMembership } from "@/db/schema/workspace-membership";
 export { team } from "@/db/schema/team";
 export { issue } from "@/db/schema/issue";
 export { status } from "@/db/schema/status";

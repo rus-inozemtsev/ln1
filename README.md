@@ -2,7 +2,7 @@
 
 An open source alternative to [Linear](https://linear.app): an issue tracker built for the AI era.
 
-Live at [ln1.one](https://ln1.one). API docs: [api.ln1.one/openapi](https://api.ln1.one/openapi).
+Live at [app.ln1.one](https://app.ln1.one). API docs: [api.ln1.one/openapi](https://api.ln1.one/openapi).
 
 ## Connect your AI agent
 
@@ -21,7 +21,7 @@ Add the LN1 MCP server to my MCP client configuration.
 For Claude Code, run: claude mcp add --transport http ln1 https://api.ln1.one/mcp
 For other clients, add the server to their MCP config file.
 
-Then tell me how to start the sign-in. A browser window opens on ln1.one, where I sign in and click Allow.
+Then tell me how to start the sign-in. A browser window opens on app.ln1.one, where I sign in and click Allow.
 ```
 
 Once connected, the agent gets these tools: `list_workspaces`, `get_workspace`, `list_issues`, `get_issue`, `create_issue`, `update_issue`, `list_statuses`.

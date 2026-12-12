@@ -1,7 +1,7 @@
 import { Elysia, t } from "elysia";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { issue, status as statusTable, team, workspace } from "@/db/tables";
+import { issue, status as statusTable, team, workspace, workspaceMembership } from "@/db/tables";
 import { auth } from "@/lib/auth";
 import { internalUser } from "@/lib/internal-user";
 
@@ -12,17 +12,26 @@ function isUuid(value: string) {
   return UUID_RE.test(value);
 }
 
-async function findOwnedWorkspace(workspaceId: string, userId: string) {
+/** Joins `workspaceMembership` for `userId`, so only members' workspaces match. */
+function isMember(userId: string) {
+  return and(
+    eq(workspaceMembership.workspaceId, workspace.id),
+    eq(workspaceMembership.userId, userId),
+  );
+}
+
+async function findMemberWorkspace(workspaceId: string, userId: string) {
   if (!isUuid(workspaceId)) return null;
   const [row] = await db
     .select({ id: workspace.id, title: workspace.title })
     .from(workspace)
-    .where(and(eq(workspace.id, workspaceId), eq(workspace.userId, userId)))
+    .innerJoin(workspaceMembership, isMember(userId))
+    .where(eq(workspace.id, workspaceId))
     .limit(1);
   return row ?? null;
 }
 
-async function findOwnedTeam(
+async function findMemberTeam(
   workspaceId: string,
   teamId: string,
   userId: string,
@@ -36,20 +45,15 @@ async function findOwnedTeam(
     })
     .from(team)
     .innerJoin(workspace, eq(team.workspaceId, workspace.id))
-    .where(
-      and(
-        eq(team.id, teamId),
-        eq(team.workspaceId, workspaceId),
-        eq(workspace.userId, userId),
-      ),
-    )
+    .innerJoin(workspaceMembership, isMember(userId))
+    .where(and(eq(team.id, teamId), eq(team.workspaceId, workspaceId)))
     .limit(1);
   return row ?? null;
 }
 
 /**
  * Workspace, team, issue and status endpoints. Every route requires a session
- * or an in-process user from `internalUser` (401 otherwise). Only the workspace owner may access a workspace and its
+ * or an in-process user from `internalUser` (401 otherwise). Only workspace members may access a workspace and its
  * teams; anyone else gets 404.
  */
 export const workspaceRoutes = new Elysia()
@@ -70,14 +74,14 @@ export const workspaceRoutes = new Elysia()
       db
         .select({ id: workspace.id, title: workspace.title })
         .from(workspace)
-        .where(eq(workspace.userId, user.id))
+        .innerJoin(workspaceMembership, isMember(user.id))
         .orderBy(asc(workspace.createdAt)),
     { auth: true },
   )
   .get(
     "/workspaces/:workspaceId",
     async ({ user, params, status }) => {
-      const found = await findOwnedWorkspace(params.workspaceId, user.id);
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
       if (!found) return status(404, "Not Found");
       const teams = await db
         .select({ id: team.id, title: team.title })
@@ -91,7 +95,7 @@ export const workspaceRoutes = new Elysia()
   .patch(
     "/workspaces/:workspaceId",
     async ({ user, params, body, status }) => {
-      const found = await findOwnedWorkspace(params.workspaceId, user.id);
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
       if (!found) return status(404, "Not Found");
       const title = body.title.trim();
       if (!title) return status(422, "Title is required");
@@ -108,7 +112,7 @@ export const workspaceRoutes = new Elysia()
   .post(
     "/workspaces/:workspaceId/teams",
     async ({ user, params, body, status }) => {
-      const found = await findOwnedWorkspace(params.workspaceId, user.id);
+      const found = await findMemberWorkspace(params.workspaceId, user.id);
       if (!found) return status(404, "Not Found");
       const title = body.title.trim();
       if (!title) return status(422, "Title is required");
@@ -127,7 +131,7 @@ export const workspaceRoutes = new Elysia()
   .get(
     "/workspaces/:workspaceId/teams/:teamId",
     async ({ user, params, status }) => {
-      const found = await findOwnedTeam(
+      const found = await findMemberTeam(
         params.workspaceId,
         params.teamId,
         user.id,
@@ -151,7 +155,7 @@ export const workspaceRoutes = new Elysia()
   .post(
     "/workspaces/:workspaceId/teams/:teamId/issues",
     async ({ user, params, body, status }) => {
-      const found = await findOwnedTeam(
+      const found = await findMemberTeam(
         params.workspaceId,
         params.teamId,
         user.id,
@@ -183,7 +187,7 @@ export const workspaceRoutes = new Elysia()
   .get(
     "/workspaces/:workspaceId/teams/:teamId/issues/:issueId",
     async ({ user, params, status }) => {
-      const found = await findOwnedTeam(
+      const found = await findMemberTeam(
         params.workspaceId,
         params.teamId,
         user.id,
@@ -208,7 +212,7 @@ export const workspaceRoutes = new Elysia()
   .patch(
     "/workspaces/:workspaceId/teams/:teamId/issues/:issueId",
     async ({ user, params, body, status }) => {
-      const found = await findOwnedTeam(
+      const found = await findMemberTeam(
         params.workspaceId,
         params.teamId,
         user.id,
@@ -255,7 +259,7 @@ export const workspaceRoutes = new Elysia()
   .get(
     "/workspaces/:workspaceId/teams/:teamId/statuses",
     async ({ user, params, status }) => {
-      const found = await findOwnedTeam(
+      const found = await findMemberTeam(
         params.workspaceId,
         params.teamId,
         user.id,
@@ -272,7 +276,7 @@ export const workspaceRoutes = new Elysia()
   .post(
     "/workspaces/:workspaceId/teams/:teamId/statuses",
     async ({ user, params, body, status }) => {
-      const found = await findOwnedTeam(
+      const found = await findMemberTeam(
         params.workspaceId,
         params.teamId,
         user.id,
@@ -291,7 +295,7 @@ export const workspaceRoutes = new Elysia()
   .patch(
     "/workspaces/:workspaceId/teams/:teamId/statuses/:statusId",
     async ({ user, params, body, status }) => {
-      const found = await findOwnedTeam(
+      const found = await findMemberTeam(
         params.workspaceId,
         params.teamId,
         user.id,
@@ -317,7 +321,7 @@ export const workspaceRoutes = new Elysia()
   .delete(
     "/workspaces/:workspaceId/teams/:teamId/statuses/:statusId",
     async ({ user, params, status }) => {
-      const found = await findOwnedTeam(
+      const found = await findMemberTeam(
         params.workspaceId,
         params.teamId,
         user.id,
