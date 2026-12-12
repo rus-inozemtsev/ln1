@@ -105,7 +105,13 @@ export function ProfileView() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t("Profile settings")}</h1>
+      <div className="flex flex-col items-start gap-2">
+        {/* The page belongs to no workspace, so go back to wherever the user came from. */}
+        <button type="button" onClick={() => router.back()} className="text-sm text-muted-foreground underline">
+          {t("Back")}
+        </button>
+        <h1 className="text-2xl font-semibold">{t("Profile settings")}</h1>
+      </div>
       {body}
     </div>
   );
