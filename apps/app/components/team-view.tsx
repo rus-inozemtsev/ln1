@@ -35,11 +35,10 @@ export function TeamView({
   );
   const onRevert = useCallback(() => void mutate(), [mutate]);
 
-  // Without statuses the list would render flat and unsortable, so wait for them.
-  if (error || !(data && (statuses || statusesError))) {
+  if (error || statusesError || !(data && statuses)) {
     return (
       <QueryStatus
-        error={error}
+        error={error ?? statusesError}
         failed="Could not load the team."
         notFound="Team not found."
       />
@@ -64,7 +63,7 @@ export function TeamView({
           issues={data.issues}
           onChange={onChange}
           onRevert={onRevert}
-          statuses={statuses ?? []}
+          statuses={statuses}
           workspaceId={data.workspaceId}
         />
       )}
