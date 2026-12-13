@@ -5,19 +5,30 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { T } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-// Each cell: a lopsided neon border that fades out on some sides and slowly shimmers.
+// Inner dividers only: each cell draws its right (before) and bottom (after) line, each with its own neon glint running along it.
 const features = [
-  ["Workspaces", "One place for all of your company's work", "before:bg-linear-to-br before:from-rose-400 before:via-transparent before:to-orange-300"],
-  ["Teams", "Each team with its own statuses and board", "before:bg-linear-65 before:from-transparent before:via-orange-400 before:to-transparent before:[animation-delay:-2s]"],
-  ["Issues", "A list and a kanban board of tasks", "before:bg-linear-to-bl before:from-amber-400 before:via-transparent before:to-transparent before:[animation-delay:-5s]"],
-  ["Documents", "Specs and notes right next to the issues", "before:bg-linear-160 before:from-transparent before:via-lime-400 before:to-yellow-300 before:[animation-delay:-1s]"],
-  ["Image annotations", "Mark up screenshots right in the issue", "before:bg-linear-to-tr before:from-pink-400 before:via-transparent before:to-rose-300 before:[animation-delay:-4s]"],
-  ["MCP", "Claude and other agents work with your issues", "before:bg-linear-200 before:from-fuchsia-400 before:to-transparent before:[animation-delay:-3s]"],
-  ["Telegram & Slack", "Issue updates in your team chat", "before:bg-linear-to-r before:from-transparent before:via-yellow-400 before:to-orange-400 before:[animation-delay:-6s]"],
+  ["Workspaces", "One place for all of your company's work", "before:via-rose-400 after:via-orange-400"],
+  ["Teams", "Each team with its own statuses and board", "before:via-orange-400 after:via-amber-400"],
+  ["Issues", "A list and a kanban board of tasks", "before:via-amber-400 after:via-pink-400"],
+  ["Documents", "Specs and notes right next to the issues", "before:via-lime-400 after:via-yellow-400"],
+  ["Image annotations", "Mark up screenshots right in the issue", "before:via-pink-400 after:via-rose-400"],
+  ["MCP", "Claude and other agents work with your issues", "before:via-fuchsia-400 after:via-lime-400"],
+  ["Telegram & Slack", "Issue updates in your team chat", "before:via-yellow-400 after:via-fuchsia-400"],
+  ["AI agent", "Picks up issues and does them on its own", "before:via-orange-400 after:via-fuchsia-400"],
 ];
 
-const cell =
-  "relative flex flex-col gap-1 px-4 py-4 text-left before:pointer-events-none before:absolute before:inset-0 before:bg-size-[300%_300%] before:p-px before:[mask:linear-gradient(black,black)_content-box_exclude,linear-gradient(black,black)] motion-safe:before:animate-border-shimmer";
+const line =
+  "before:absolute before:inset-y-0 before:right-0 before:w-px before:bg-linear-to-b before:bg-size-[100%_400%] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:bg-size-[400%_100%] before:bg-stone-300/50 after:bg-stone-300/50 before:from-transparent before:from-45% before:to-transparent before:to-55% after:from-transparent after:from-45% after:to-transparent after:to-55% motion-safe:before:animate-border-glint motion-safe:after:animate-border-glint before:[animation-delay:var(--delay)] after:[animation-delay:calc(var(--delay)-2.5s)]";
+
+// Which inner lines a cell draws: 2 columns on mobile, 4 from sm.
+function dividers(i: number) {
+  return cn(
+    i % 2 === 0 ? "before:block" : "before:hidden",
+    i < 6 ? "after:block" : "after:hidden",
+    i % 4 === 3 ? "sm:before:hidden" : "sm:before:block",
+    i < 4 ? "sm:after:block" : "sm:after:hidden",
+  );
+}
 
 const links = (
   <>
@@ -49,24 +60,26 @@ export default function LandingPage() {
         </Sheet>
       </header>
       <main className="flex flex-1">
-        <div className="mx-auto flex w-full max-w-2xl flex-col items-center justify-center gap-6 p-6 text-center">
-          <h1 className="text-3xl font-semibold tracking-tight text-balance text-stone-900 sm:text-4xl">
+        <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8 p-6 text-center">
+          <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance text-stone-900 sm:text-4xl">
             <T>Issue tracker for the AI era: your team and your agents work on the same issues.</T>
           </h1>
-          <ul className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3">
-            {features.map(([feature, description, border]) => (
-              <li key={feature} className={cn(cell, border)}>
-                <span className="text-sm font-medium text-stone-800"><T>{feature}</T></span>
+          <ul className="grid w-full grid-cols-2 sm:grid-cols-4">
+            {features.map(([feature, description, colors], i) => (
+              <li
+                key={feature}
+                className={cn("relative flex flex-col gap-1 p-4 text-left", line, colors, dividers(i))}
+                style={{ "--delay": `-${i * 1.7}s` } as React.CSSProperties}
+              >
+                <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-stone-800">
+                  <T>{feature}</T>
+                  {feature === "AI agent" && (
+                    <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800"><T>Coming soon</T></span>
+                  )}
+                </span>
                 <span className="text-xs text-stone-500"><T>{description}</T></span>
               </li>
             ))}
-            <li className={cn(cell, "before:bg-linear-to-tl before:from-fuchsia-400 before:via-transparent before:to-orange-400 before:[animation-delay:-7s]")}>
-              <span className="flex items-center gap-2 text-sm font-medium text-stone-600">
-                <T>AI agent</T>
-                <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800"><T>Coming soon</T></span>
-              </span>
-              <span className="text-xs text-stone-500"><T>Picks up issues and does them on its own</T></span>
-            </li>
           </ul>
         </div>
       </main>
