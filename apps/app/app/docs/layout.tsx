@@ -1,12 +1,12 @@
-import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { i18nProvider } from "fumadocs-ui/i18n";
 import { RootProvider } from "fumadocs-ui/provider/next";
+import { DocsSidebar } from "@/components/docs-sidebar";
+import { Separator } from "@/components/ui/separator";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { source, translations } from "@/lib/docs";
-import { NoNavTitle } from "@/components/no-nav-title";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { getLocale } from "@/lib/get-locale";
 
+/** The docs in the app's own shell (the same sidebar and inset as the app); Fumadocs only renders the content and search. */
 export default async function Layout({ children }: LayoutProps<"/docs">) {
   const locale = await getLocale();
   return (
@@ -15,16 +15,18 @@ export default async function Layout({ children }: LayoutProps<"/docs">) {
       search={{ options: { api: "/docs/search" } }}
       theme={{ enabled: false }}
     >
-      <SiteHeader />
-      <DocsLayout
-        tree={source.getPageTree(locale)}
-        slots={{ navTitle: NoNavTitle }}
-        // Dark theme is off for now (RootProvider theme disabled).
-        themeSwitch={{ enabled: false }}
-      >
-        {children}
-      </DocsLayout>
-      <SiteFooter />
+      <SidebarProvider>
+        <DocsSidebar tree={source.getPageTree(locale)} />
+        <SidebarInset className="min-w-0">
+          <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+            <div className="flex items-center gap-2 px-4">
+              <SidebarTrigger className="-ml-1" />
+              <Separator orientation="vertical" className="mr-2 data-vertical:h-4 data-vertical:self-auto" />
+            </div>
+          </header>
+          <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
+        </SidebarInset>
+      </SidebarProvider>
     </RootProvider>
   );
 }

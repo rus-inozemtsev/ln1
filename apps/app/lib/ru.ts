@@ -86,6 +86,7 @@ export const ru: Record<string, string> = {
   "Sign in": "Войти",
   "Docs": "Документация",
   "Blog": "Блог",
+  "Search": "Поиск",
   "Issues": "Задачи",
   "Issue": "Задача",
   "New issue": "Новая задача",

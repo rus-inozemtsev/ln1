@@ -1,5 +1,4 @@
 import defaultMdxComponents from "fumadocs-ui/mdx";
-import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/docs/page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { source } from "@/lib/docs";
@@ -13,15 +12,16 @@ async function getPage(props: PageProps<"/docs/[[...slug]]">) {
 
 export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const page = await getPage(props);
-  const { body: MDX, toc } = await page.data.load();
+  const { body: MDX } = await page.data.load();
+  // shortcut: no table of contents, the pages are short; bring back Fumadocs' TOC when they grow.
   return (
-    <DocsPage toc={toc} full={page.data.full}>
-      <DocsTitle>{page.data.title}</DocsTitle>
-      <DocsDescription>{page.data.description}</DocsDescription>
-      <DocsBody>
+    <article className="mx-auto flex w-full max-w-3xl flex-col gap-2 py-6">
+      <h1 className="text-3xl font-semibold tracking-tight">{page.data.title}</h1>
+      {page.data.description && <p className="text-lg text-muted-foreground">{page.data.description}</p>}
+      <div className="prose mt-6 max-w-none">
         <MDX components={defaultMdxComponents} />
-      </DocsBody>
-    </DocsPage>
+      </div>
+    </article>
   );
 }
 
