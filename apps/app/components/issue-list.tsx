@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import type { IssueSummary, Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
+import { useSend } from "@/lib/use-send";
 
 type Row = IssueSummary & { teamTitle?: string };
 
@@ -38,6 +39,7 @@ export function IssueList<T extends Row>({
 }) {
   const [error, setError] = useState<string | null>(null);
   const t = useT();
+  const send = useSend();
 
   const groups = new Map<string, T[]>(statuses?.map((s) => [s.title, []]));
   if (statuses) {
@@ -90,20 +92,17 @@ export function IssueList<T extends Row>({
         key === status ? group : items
       );
       onChange?.(next);
-      const res = await fetch(
+      const res = await send(
+        "PUT",
         `/api/workspace/${workspaceId}/team/${first.teamId}/issue/order`,
-        {
-          method: "PUT",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ ids: next.map((i) => i.id) }),
-        }
+        { ids: next.map((i) => i.id) }
       );
-      if (!res.ok) {
+      if (!res?.ok) {
         setError(t("Could not save the new order."));
         onRevert?.();
       }
     },
-    [groups, onChange, onRevert, t, workspaceId]
+    [groups, onChange, onRevert, send, t, workspaceId]
   );
 
   if (!statuses) {

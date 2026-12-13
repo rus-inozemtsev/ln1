@@ -10,8 +10,10 @@ import { PageHeader } from "@/components/page-header";
 import { ProjectSelect } from "@/components/project-select";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Issue, Status } from "@/lib/api-types";
+import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -24,6 +26,7 @@ export function CreateIssueForm({
 }) {
   const { workspaceId, teamId } = use(params);
   const router = useRouter();
+  const send = useSend();
   const t = useT();
   const [description, setDescription] = useState("");
   // undefined until picked: the API then assigns the creator, so show the signed-in user.
@@ -54,9 +57,7 @@ export function CreateIssueForm({
   const onSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      const title = String(
-        new FormData(e.currentTarget).get("title") ?? ""
-      ).trim();
+      const title = formValue(e.currentTarget, "title");
       if (!title) {
         setError(t("Title is required"));
         return;
@@ -64,35 +65,16 @@ export function CreateIssueForm({
       setPending(true);
       setError(null);
 
-      let res: Response;
-      try {
-        res = await fetch(
-          `/api/workspace/${workspaceId}/team/${teamId}/issue`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              title,
-              description,
-              assigneeId,
-              projectId,
-              statusId,
-            }),
-          }
-        );
-      } catch {
-        setError(t("Could not create issue"));
-        setPending(false);
-        return;
-      }
-
-      if (res.status === 401) {
-        router.replace("/signin");
-        return;
-      }
-      if (!res.ok) {
+      const res = await send(
+        "POST",
+        `/api/workspace/${workspaceId}/team/${teamId}/issue`,
+        { title, description, assigneeId, projectId, statusId }
+      );
+      if (!res?.ok) {
         setError(
-          res.status === 404 ? t("Team not found") : t("Could not create issue")
+          res?.status === 404
+            ? t("Team not found")
+            : t("Could not create issue")
         );
         setPending(false);
         return;
@@ -105,7 +87,9 @@ export function CreateIssueForm({
       description,
       projectId,
       router,
+      send,
       statusId,
+
       t,
       teamId,
       teamUrl,

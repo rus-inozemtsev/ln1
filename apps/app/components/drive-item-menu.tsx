@@ -1,7 +1,6 @@
 "use client";
 
 import { MoreHorizontalIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -20,7 +19,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
+import { useSend } from "@/lib/use-send";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -39,7 +40,7 @@ export function DriveItemMenu({
   onRenamed: () => void;
   onDeleted: () => void;
 }) {
-  const router = useRouter();
+  const send = useSend();
   const t = useT();
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -62,15 +63,11 @@ export function DriveItemMenu({
   const openRename = useCallback(() => setDialog("rename"), []);
   const openDelete = useCallback(() => setDialog("delete"), []);
 
-  const send = useCallback(
-    async (init: RequestInit, failure: string) => {
+  const run = useCallback(
+    async (failure: string, method: "PATCH" | "DELETE", body?: unknown) => {
       setPending(true);
       setError(null);
-      const res = await fetch(url, init).catch(() => null);
-      if (res?.status === 401) {
-        router.replace("/signin");
-        return false;
-      }
+      const res = await send(method, url, body);
       if (!res?.ok) {
         setError(failure);
         setPending(false);
@@ -79,41 +76,31 @@ export function DriveItemMenu({
       close();
       return true;
     },
-    [close, router, url]
+    [close, send, url]
   );
 
   const onRename = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      const title = String(
-        new FormData(e.currentTarget).get("title") ?? ""
-      ).trim();
+      const title = formValue(e.currentTarget, "title");
       if (!title) {
         return setError(t("Name is required"));
       }
       if (title === item.title) {
         return close();
       }
-      const ok = await send(
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title }),
-        },
-        t("Could not rename")
-      );
-      if (ok) {
+      if (await run(t("Could not rename"), "PATCH", { title })) {
         onRenamed();
       }
     },
-    [close, item.title, onRenamed, send, t]
+    [close, item.title, onRenamed, run, t]
   );
 
   const onDelete = useCallback(async () => {
-    if (await send({ method: "DELETE" }, t("Could not delete"))) {
+    if (await run(t("Could not delete"), "DELETE")) {
       onDeleted();
     }
-  }, [onDeleted, send, t]);
+  }, [onDeleted, run, t]);
 
   return (
     <>

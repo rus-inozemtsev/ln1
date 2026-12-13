@@ -6,10 +6,12 @@ import { use, useCallback, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { Button } from "@/components/ui/button";
+import { formValue } from "@/lib/form-value";
 import { setLocaleCookie, useLocale, useT } from "@/lib/i18n";
 import type { Locale } from "@/lib/locales";
 import { locales } from "@/lib/locales";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -24,6 +26,7 @@ export function ProfileView({
 }) {
   const { workspaceId } = use(params);
   const router = useRouter();
+  const send = useSend();
   const t = useT();
   const locale = useLocale();
   const { data, error, mutate } = useApi<Session>("/api/auth/get-session");
@@ -34,9 +37,7 @@ export function ProfileView({
   const onSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      const name = String(
-        new FormData(e.currentTarget).get("name") ?? ""
-      ).trim();
+      const name = formValue(e.currentTarget, "name");
       if (!name) {
         setFormError(t("Full name is required"));
         return;
@@ -44,29 +45,16 @@ export function ProfileView({
       setPending(true);
       setFormError(null);
       setSaved(false);
-      try {
-        const res = await fetch("/api/auth/update-user", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name }),
-        });
-        if (res.status === 401) {
-          router.replace("/signin");
-          return;
-        }
-        if (!res.ok) {
-          setFormError(t("Could not save settings"));
-          return;
-        }
-        setSaved(true);
-        void mutate();
-      } catch {
+      const res = await send("POST", "/api/auth/update-user", { name });
+      setPending(false);
+      if (!res?.ok) {
         setFormError(t("Could not save settings"));
-      } finally {
-        setPending(false);
+        return;
       }
+      setSaved(true);
+      void mutate();
     },
-    [mutate, router, t]
+    [mutate, send, t]
   );
 
   const onLocaleChange = useCallback(

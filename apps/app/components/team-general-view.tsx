@@ -27,8 +27,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Team } from "@/lib/api-types";
+import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 
 /** Team settings › General: title and description, and a danger zone to delete the team, like GitHub's repository settings. */
 export function TeamGeneralView({
@@ -39,6 +41,7 @@ export function TeamGeneralView({
   const { workspaceId, teamId } = use(params);
   const t = useT();
   const router = useRouter();
+  const send = useSend();
   const { mutate: mutateKey } = useSWRConfig();
   const url = `/api/workspace/${workspaceId}/team/${teamId}`;
   const { data: team, error, notFound, mutate } = useApi<Team>(url);
@@ -49,26 +52,19 @@ export function TeamGeneralView({
   const onSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      const form = new FormData(e.currentTarget);
-      const title = String(form.get("title") ?? "").trim();
+      const form = e.currentTarget;
+      const title = formValue(form, "title");
       if (!title) {
         return setSaveError(t("Title is required"));
       }
       setPending(true);
       setSaveError(null);
       setSaved(false);
-      const res = await fetch(url, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          description: String(form.get("description") ?? ""),
-        }),
-      }).catch(() => null);
+      const res = await send("PATCH", url, {
+        title,
+        description: String(new FormData(form).get("description") ?? ""),
+      });
       setPending(false);
-      if (res?.status === 401) {
-        return router.replace("/signin");
-      }
       if (!res?.ok) {
         return setSaveError(t("Could not save settings"));
       }
@@ -77,7 +73,7 @@ export function TeamGeneralView({
       // The sidebar lists team titles from the workspace.
       void mutateKey(`/api/workspace/${workspaceId}`);
     },
-    [mutate, mutateKey, router, t, url, workspaceId]
+    [mutate, mutateKey, send, t, url, workspaceId]
   );
 
   const onDeleted = useCallback(() => {
@@ -187,7 +183,7 @@ function DeleteTeamDialog({
   onDeleted: () => void;
 }) {
   const t = useT();
-  const router = useRouter();
+  const send = useSend();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -207,10 +203,7 @@ function DeleteTeamDialog({
       e.preventDefault();
       setPending(true);
       setError(null);
-      const res = await fetch(url, { method: "DELETE" }).catch(() => null);
-      if (res?.status === 401) {
-        return router.replace("/signin");
-      }
+      const res = await send("DELETE", url);
       // 404 means it is already gone: treat as done.
       if (!res || (!res.ok && res.status !== 404)) {
         setError(t("Could not delete team"));
@@ -220,7 +213,7 @@ function DeleteTeamDialog({
       setOpen(false);
       onDeleted();
     },
-    [onDeleted, router, t, url]
+    [onDeleted, send, t, url]
   );
 
   const onTypedChange = useCallback(

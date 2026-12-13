@@ -10,6 +10,7 @@ import { PageStatus } from "@/components/page-status";
 import type { Document } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 
 /** A document of the workspace, a team or the user's personal one. Title and content are saved on blur / while typing. */
 export function DocumentView({
@@ -68,6 +69,7 @@ function DocumentEditor({
   url: string;
 }) {
   const router = useRouter();
+  const send = useSend();
   const t = useT();
   const [saveError, setSaveError] = useState<string | null>(null);
   // Unsaved editor Markdown; null when nothing is pending, so untouched content is never rewritten.
@@ -79,20 +81,13 @@ function DocumentEditor({
   const save = useCallback(
     async (change: Partial<Pick<Document, "title" | "content">>) => {
       setSaveError(null);
-      const res = await fetch(url, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(change),
-      }).catch(() => null);
-      if (res?.status === 401) {
-        return router.replace("/signin");
-      }
+      const res = await send("PATCH", url, change);
       if (!res?.ok) {
         return setSaveError(t("Could not save document"));
       }
       void mutate();
     },
-    [mutate, router, t, url]
+    [mutate, send, t, url]
   );
 
   const saveContent = useCallback(() => {

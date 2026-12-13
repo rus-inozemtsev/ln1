@@ -9,6 +9,7 @@ import { PageStatus } from "@/components/page-status";
 import type { Notification } from "@/lib/api-types";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 import { cn } from "@/lib/utils";
 
 const LABELS: Record<Notification["type"], string> = {
@@ -30,6 +31,7 @@ export function NotificationsView({
   const { workspaceId, teamId } = use(params);
   const t = useT();
   const locale = useLocale();
+  const send = useSend();
   const scope = useMemo((): Record<string, string> => {
     if (personal) {
       return {};
@@ -46,12 +48,10 @@ export function NotificationsView({
     if (!loaded) {
       return;
     }
-    void fetch("/api/notification/read", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(scope),
-    }).then(() => mutate("/api/notification/unread"));
-  }, [loaded, scope]);
+    void send("POST", "/api/notification/read", scope).then(() =>
+      mutate("/api/notification/unread")
+    );
+  }, [loaded, scope, send]);
 
   let body: ReactNode;
   if (error) {

@@ -1,7 +1,6 @@
 "use client";
 
 import { SettingsIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { Workspace } from "@/lib/api-types";
+import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
+import { useSend } from "@/lib/use-send";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -31,7 +32,7 @@ export function WorkspaceSettingsDialog({
   workspace: Workspace;
   onSaved: () => void;
 }) {
-  const router = useRouter();
+  const send = useSend();
   const t = useT();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,9 +49,7 @@ export function WorkspaceSettingsDialog({
   const onSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      const title = String(
-        new FormData(e.currentTarget).get("title") ?? ""
-      ).trim();
+      const title = formValue(e.currentTarget, "title");
       if (!title) {
         setError(t("Title is required"));
         return;
@@ -58,26 +57,12 @@ export function WorkspaceSettingsDialog({
       setPending(true);
       setError(null);
 
-      let res: Response;
-      try {
-        res = await fetch(`/api/workspace/${workspace.id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title }),
-        });
-      } catch {
-        setError(t("Could not save settings"));
-        setPending(false);
-        return;
-      }
-
-      if (res.status === 401) {
-        router.replace("/signin");
-        return;
-      }
-      if (!res.ok) {
+      const res = await send("PATCH", `/api/workspace/${workspace.id}`, {
+        title,
+      });
+      if (!res?.ok) {
         setError(
-          res.status === 404
+          res?.status === 404
             ? t("Workspace not found")
             : t("Could not save settings")
         );
@@ -87,7 +72,7 @@ export function WorkspaceSettingsDialog({
       onOpenChange(false);
       onSaved();
     },
-    [onOpenChange, onSaved, router, t, workspace.id]
+    [onOpenChange, onSaved, send, t, workspace.id]
   );
 
   return (

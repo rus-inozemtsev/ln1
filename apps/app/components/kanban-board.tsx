@@ -30,6 +30,7 @@ import { useCallback, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
 import type { IssueSummary, Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
+import { useSend } from "@/lib/use-send";
 import { cn } from "@/lib/utils";
 
 /** Column key for issues without a status. */
@@ -80,6 +81,7 @@ export function KanbanBoard({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const t = useT();
+  const send = useSend();
   const columns = dragColumns ?? group(statuses, issues);
   const sensors = useSensors(
     // A short move starts a drag, so a plain click still opens the issue.
@@ -160,20 +162,17 @@ export function KanbanBoard({
       onChange(
         [NONE, ...statuses.map((s) => s.id)].flatMap((key) => final[key] ?? [])
       );
-      const res = await fetch(
+      const res = await send(
+        "PUT",
         `/api/workspace/${workspaceId}/team/${teamId}/issue/order`,
-        {
-          method: "PUT",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ statusId, ids: list.map((i) => i.id) }),
-        }
+        { statusId, ids: list.map((i) => i.id) }
       );
-      if (!res.ok) {
+      if (!res?.ok) {
         setError(t("Could not save the move."));
         onRevert();
       }
     },
-    [dragColumns, onChange, onRevert, statuses, t, teamId, workspaceId]
+    [dragColumns, onChange, onRevert, send, statuses, t, teamId, workspaceId]
   );
 
   const onDragCancel = useCallback(() => {

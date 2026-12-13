@@ -1,14 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import type { FormEvent, ReactNode } from "react";
 import { use, useCallback, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { Button } from "@/components/ui/button";
 import type { Member } from "@/lib/api-types";
+import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -26,7 +27,7 @@ export function MembershipView({
   params: Promise<{ workspaceId: string }>;
 }) {
   const { workspaceId } = use(params);
-  const router = useRouter();
+  const send = useSend();
   const t = useT();
   const url = `/api/workspace/${workspaceId}/membership`;
   const { data, error, notFound, mutate } = useApi<Member[]>(url);
@@ -37,35 +38,22 @@ export function MembershipView({
     async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
       const form = e.currentTarget;
-      const email = String(new FormData(form).get("email") ?? "").trim();
+      const email = formValue(form, "email");
       if (!email) {
         return;
       }
       setPending(true);
       setFormError(null);
-      try {
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
-        });
-        if (res.status === 401) {
-          router.replace("/signin");
-          return;
-        }
-        if (!res.ok) {
-          setFormError(t(ADD_ERRORS[res.status] ?? "Could not add member"));
-          return;
-        }
-        form.reset();
-        void mutate();
-      } catch {
-        setFormError(t("Could not add member"));
-      } finally {
-        setPending(false);
+      const res = await send("POST", url, { email });
+      setPending(false);
+      if (!res?.ok) {
+        setFormError(t(ADD_ERRORS[res?.status ?? 0] ?? "Could not add member"));
+        return;
       }
+      form.reset();
+      void mutate();
     },
-    [mutate, router, t, url]
+    [mutate, send, t, url]
   );
 
   let body: ReactNode;

@@ -1,7 +1,6 @@
 "use client";
 
 import { UnlinkIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { use, useCallback, useState } from "react";
 import { PageHeader } from "@/components/page-header";
@@ -20,6 +19,7 @@ import {
 import type { TelegramSettings } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 
 /** Links and unlinks the Telegram chat of a workspace (no `teamId`) or of a team. */
 export function TelegramChatView({
@@ -28,7 +28,7 @@ export function TelegramChatView({
   params: Promise<{ workspaceId: string; teamId?: string }>;
 }) {
   const { workspaceId, teamId } = use(params);
-  const router = useRouter();
+  const send = useSend();
   const t = useT();
   const url = teamId
     ? `/api/workspace/${workspaceId}/team/${teamId}/telegram`
@@ -45,17 +45,6 @@ export function TelegramChatView({
   const [pending, setPending] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const send = useCallback(
-    async (method: "POST" | "DELETE", path: string) => {
-      const res = await fetch(path, { method });
-      if (res.status === 401) {
-        router.replace("/signin");
-      }
-      return res;
-    },
-    [router]
-  );
-
   const onLink = useCallback(async () => {
     // Opened before the request, so the browser does not block it as a popup.
     const tab = window.open("", "_blank");
@@ -63,8 +52,8 @@ export function TelegramChatView({
     setActionError(null);
     try {
       const res = await send("POST", `${url}/link`);
-      if (!res.ok) {
-        throw new Error(`Link request failed: ${res.status}`);
+      if (!res?.ok) {
+        throw new Error(`Link request failed: ${res?.status}`);
       }
       const { url: link } = (await res.json()) as { url: string };
       if (tab) {
@@ -86,8 +75,8 @@ export function TelegramChatView({
     setActionError(null);
     try {
       const res = await send("DELETE", url);
-      if (!res.ok) {
-        throw new Error(`Unlink request failed: ${res.status}`);
+      if (!res?.ok) {
+        throw new Error(`Unlink request failed: ${res?.status}`);
       }
       setWaiting(false);
       setConfirmOpen(false);

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import type { ChangeEvent, FocusEvent, KeyboardEvent } from "react";
 import { use, useCallback, useEffect, useId, useRef, useState } from "react";
 import { IssueComments } from "@/components/issue-comments";
@@ -12,6 +11,7 @@ import { ProjectSelect } from "@/components/project-select";
 import type { Issue, Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 
 /** Issue page. Title, status, assignee, project and description are edited in place and saved on blur / change. */
 export function IssueView({
@@ -73,7 +73,7 @@ function IssueEditor({
   workspaceId: string;
   teamId: string;
 }) {
-  const router = useRouter();
+  const send = useSend();
   const t = useT();
   const [saveError, setSaveError] = useState<string | null>(null);
   // Unsaved editor Markdown; null when nothing is pending, so an untouched description is never rewritten.
@@ -94,15 +94,7 @@ function IssueEditor({
       >
     ) => {
       setSaveError(null);
-      const res = await fetch(issueUrl, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(change),
-      }).catch(() => null);
-      if (res?.status === 401) {
-        router.replace("/signin");
-        return;
-      }
+      const res = await send("PATCH", issueUrl, change);
       if (!res?.ok) {
         setSaveError(
           res?.status === 422
@@ -113,7 +105,7 @@ function IssueEditor({
       }
       void onSaved();
     },
-    [issueUrl, onSaved, router, t]
+    [issueUrl, onSaved, send, t]
   );
 
   const saveDescription = useCallback(() => {

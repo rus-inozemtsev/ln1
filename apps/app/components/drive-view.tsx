@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import type { Document, FolderContents } from "@/lib/api-types";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 
 /** A folder (or the top level) of the workspace's, a team's (under its URL) or the user's personal documents: its folders, then its documents. */
 export function DriveView({ personal = false }: { personal?: boolean }) {
@@ -28,6 +29,7 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
   const folderId = segments?.[0] ?? null;
   const { space, base, rootTitle } = driveSpace(workspaceId, personal, teamId);
   const router = useRouter();
+  const send = useSend();
   const t = useT();
   const locale = useLocale();
   const [createError, setCreateError] = useState<string | null>(null);
@@ -38,20 +40,17 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
   // Like Google Docs: a new document starts untitled and opens right away.
   const newDocument = useCallback(async () => {
     setCreateError(null);
-    const res = await fetch(`/api/drive/${space}/document`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title: t("Untitled document"), folderId }),
-    }).catch(() => null);
-    if (res?.status === 401) {
-      return router.replace("/signin");
-    }
+    const res = await send("POST", `/api/drive/${space}/document`, {
+      title: t("Untitled document"),
+      folderId,
+    });
     if (!res?.ok) {
       return setCreateError(t("Could not create document"));
     }
     const created: Document = await res.json();
     router.push(`${base}/document/${created.id}`);
-  }, [base, folderId, router, space, t]);
+  }, [base, folderId, router, send, space, t]);
+
   const refresh = useCallback(() => void mutate(), [mutate]);
 
   if (notFound) {

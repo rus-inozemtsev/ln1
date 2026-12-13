@@ -10,6 +10,7 @@ import { StatusDialog } from "@/components/status-dialog";
 import type { Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 
 function statusTitle(status: Status) {
   return status.title;
@@ -22,6 +23,7 @@ export function StatusView({
 }) {
   const { workspaceId, teamId } = use(params);
   const t = useT();
+  const send = useSend();
   const { data, error, notFound, mutate } = useApi<Status[]>(
     `/api/workspace/${workspaceId}/team/${teamId}/status`
   );
@@ -32,20 +34,17 @@ export function StatusView({
     async (next: Status[]) => {
       setOrderError(null);
       void mutate(next, { revalidate: false });
-      const res = await fetch(
+      const res = await send(
+        "PUT",
         `/api/workspace/${workspaceId}/team/${teamId}/status/order`,
-        {
-          method: "PUT",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ ids: next.map((s) => s.id) }),
-        }
+        { ids: next.map((s) => s.id) }
       );
-      if (!res.ok) {
+      if (!res?.ok) {
         setOrderError(t("Could not save the new order."));
         void mutate();
       }
     },
-    [mutate, t, teamId, workspaceId]
+    [mutate, send, t, teamId, workspaceId]
   );
 
   const header = (

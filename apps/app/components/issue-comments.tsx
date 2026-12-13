@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import type { FormEvent, ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { MarkdownEditor } from "@/components/markdown-editor";
@@ -9,10 +8,11 @@ import { Button } from "@/components/ui/button";
 import type { Comment } from "@/lib/api-types";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 
 /** An issue's comments, oldest first, and a form to add one. */
 export function IssueComments({ url }: { url: string }) {
-  const router = useRouter();
+  const send = useSend();
   const t = useT();
   const locale = useLocale();
   const { data, error, mutate } = useApi<Comment[]>(url);
@@ -32,17 +32,8 @@ export function IssueComments({ url }: { url: string }) {
       setPending(true);
       setFormError(null);
 
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ body }),
-      }).catch(() => null);
+      const res = await send("POST", url, { body });
       setPending(false);
-
-      if (res?.status === 401) {
-        router.replace("/signin");
-        return;
-      }
       if (!res?.ok) {
         setFormError(t("Could not add comment"));
         return;
@@ -51,7 +42,7 @@ export function IssueComments({ url }: { url: string }) {
       setEditorKey((k) => k + 1);
       void mutate();
     },
-    [body, mutate, router, t, url]
+    [body, mutate, send, t, url]
   );
 
   // Comments load after the page, so the browser cannot scroll to a `#comment-<id>` link by itself.

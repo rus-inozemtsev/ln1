@@ -1,7 +1,6 @@
 "use client";
 
 import { PencilIcon, PlusIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useCallback, useState } from "react";
 import { MemberPicker } from "@/components/member-picker";
@@ -16,8 +15,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { Project, WorkspaceWithTeams } from "@/lib/api-types";
+import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSend } from "@/lib/use-send";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -35,7 +36,7 @@ export function ProjectDialog({
   project?: Project;
   onSaved: (project: Project) => void;
 }) {
-  const router = useRouter();
+  const send = useSend();
   const t = useT();
   const { data: workspace } = useApi<WorkspaceWithTeams>(
     `/api/workspace/${workspaceId}`
@@ -77,9 +78,10 @@ export function ProjectDialog({
   const onSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      const form = new FormData(e.currentTarget);
-      const title = String(form.get("title") ?? "").trim();
-      const teamIds = form.getAll("teamId").map(String);
+      const title = formValue(e.currentTarget, "title");
+      const teamIds = new FormData(e.currentTarget)
+        .getAll("teamId")
+        .map(String);
       if (!title) {
         return setError(t("Title is required"));
       }
@@ -90,20 +92,12 @@ export function ProjectDialog({
       setError(null);
 
       const base = `/api/workspace/${workspaceId}/project`;
-      const res = await fetch(isEdit ? `${base}/${project.id}` : base, {
-        method: isEdit ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
+      const res = await send(
+        isEdit ? "PATCH" : "POST",
+        isEdit ? `${base}/${project.id}` : base,
         // An edit always sends the lead (PATCH replaces it); a new project omits an untouched one.
-        body: JSON.stringify({
-          title,
-          teamIds,
-          leadId: isEdit ? (leadId ?? null) : leadId,
-        }),
-      }).catch(() => null);
-      if (res?.status === 401) {
-        router.replace("/signin");
-        return;
-      }
+        { title, teamIds, leadId: isEdit ? (leadId ?? null) : leadId }
+      );
       if (!res?.ok) {
         setError(
           res?.status === 422 ? (await res.text()) || failMessage : failMessage
@@ -122,8 +116,9 @@ export function ProjectDialog({
       onOpenChange,
       onSaved,
       project,
-      router,
+      send,
       t,
+
       workspaceId,
     ]
   );

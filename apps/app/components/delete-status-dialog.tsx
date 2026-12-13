@@ -1,7 +1,6 @@
 "use client";
 
 import { Trash2Icon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import type { Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
+import { useSend } from "@/lib/use-send";
 
 /** "Delete" button and confirmation modal for a status. On success it closes and calls `onDeleted`. */
 export function DeleteStatusDialog({
@@ -29,7 +29,7 @@ export function DeleteStatusDialog({
   status: Status;
   onDeleted: () => void;
 }) {
-  const router = useRouter();
+  const send = useSend();
   const t = useT();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,33 +47,19 @@ export function DeleteStatusDialog({
     setPending(true);
     setError(null);
 
-    let res: Response;
-    try {
-      res = await fetch(
-        `/api/workspace/${workspaceId}/team/${teamId}/status/${status.id}`,
-        {
-          method: "DELETE",
-        }
-      );
-    } catch {
-      setError(t("Could not delete status"));
-      setPending(false);
-      return;
-    }
-
-    if (res.status === 401) {
-      router.replace("/signin");
-      return;
-    }
+    const res = await send(
+      "DELETE",
+      `/api/workspace/${workspaceId}/team/${teamId}/status/${status.id}`
+    );
     // 404 means it is already gone: treat as done.
-    if (!res.ok && res.status !== 404) {
+    if (!res || (!res.ok && res.status !== 404)) {
       setError(t("Could not delete status"));
       setPending(false);
       return;
     }
     onOpenChange(false);
     onDeleted();
-  }, [onDeleted, onOpenChange, router, status.id, t, teamId, workspaceId]);
+  }, [onDeleted, onOpenChange, send, status.id, t, teamId, workspaceId]);
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>

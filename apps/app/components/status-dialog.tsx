@@ -1,7 +1,6 @@
 "use client";
 
 import { PencilIcon, PlusIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import type { Status } from "@/lib/api-types";
+import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
+import { useSend } from "@/lib/use-send";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -35,7 +36,7 @@ export function StatusDialog({
   status?: Status;
   onSaved: () => void;
 }) {
-  const router = useRouter();
+  const send = useSend();
   const t = useT();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,9 +64,7 @@ export function StatusDialog({
   const onSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      const title = String(
-        new FormData(e.currentTarget).get("title") ?? ""
-      ).trim();
+      const title = formValue(e.currentTarget, "title");
       if (!title) {
         setError(t("Title is required"));
         return;
@@ -74,28 +73,16 @@ export function StatusDialog({
       setError(null);
 
       const base = `/api/workspace/${workspaceId}/team/${teamId}/status`;
-      let res: Response;
-      try {
-        res = await fetch(isEdit ? `${base}/${status.id}` : base, {
-          method: isEdit ? "PATCH" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ title }),
-        });
-      } catch {
-        setError(failMessage);
-        setPending(false);
-        return;
-      }
-
-      if (res.status === 401) {
-        router.replace("/signin");
-        return;
-      }
-      if (!res.ok) {
+      const res = await send(
+        isEdit ? "PATCH" : "POST",
+        isEdit ? `${base}/${status.id}` : base,
+        { title }
+      );
+      if (!res?.ok) {
         const notFoundMessage = isEdit
           ? t("Status not found")
           : t("Team not found");
-        setError(res.status === 404 ? notFoundMessage : failMessage);
+        setError(res?.status === 404 ? notFoundMessage : failMessage);
         setPending(false);
         return;
       }
@@ -107,8 +94,9 @@ export function StatusDialog({
       isEdit,
       onOpenChange,
       onSaved,
-      router,
+      send,
       status,
+
       t,
       teamId,
       workspaceId,
