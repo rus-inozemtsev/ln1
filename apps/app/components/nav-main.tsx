@@ -31,6 +31,7 @@ export function NavMain({
     items?: {
       title: string
       url: string
+      icon?: React.ReactNode
       badge?: number
     }[]
   }[]
@@ -58,6 +59,7 @@ export function NavMain({
                 {item.items?.map((subItem) => (
                   <SidebarMenuSubItem key={subItem.title}>
                     <SidebarMenuSubButton render={<Link href={subItem.url} />}>
+                      {subItem.icon}
                       <span>{subItem.title}</span>
                       {subItem.badge ? (
                         <span className="ml-auto text-xs tabular-nums text-muted-foreground">{subItem.badge}</span>

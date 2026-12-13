@@ -16,7 +16,16 @@ import {
 import type { UnreadCount, Workspace, WorkspaceWithTeams } from "@/lib/api-types"
 import { useT } from "@/lib/i18n"
 import { useApi } from "@/lib/use-api"
-import { UsersIcon, LayoutGridIcon, UserIcon } from "lucide-react"
+import {
+  BellIcon,
+  FileTextIcon,
+  KanbanIcon,
+  LayoutGridIcon,
+  ListTodoIcon,
+  SettingsIcon,
+  UserIcon,
+  UsersIcon,
+} from "lucide-react"
 
 type Params = { workspaceId?: string; teamId?: string }
 
@@ -42,11 +51,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             {
               title: t("Notifications"),
               url: `/${workspaceId}/notification`,
+              icon: <BellIcon />,
               badge: unreadWhere((u) => u.workspaceId === workspaceId),
             },
-            { title: t("All issues"), url: `/${workspaceId}/issue` },
-            { title: t("Documents"), url: `/${workspaceId}/folder` },
-            { title: t("Settings"), url: `/${workspaceId}/settings` },
+            { title: t("All issues"), url: `/${workspaceId}/issue`, icon: <ListTodoIcon /> },
+            { title: t("Documents"), url: `/${workspaceId}/folder`, icon: <FileTextIcon /> },
+            { title: t("Settings"), url: `/${workspaceId}/settings`, icon: <SettingsIcon /> },
           ],
         },
       ]
@@ -61,11 +71,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       {
         title: t("Notifications"),
         url: `/${workspaceId}/${team.id}/notification`,
+        icon: <BellIcon />,
         badge: unreadWhere((u) => u.teamId === team.id),
       },
-      { title: t("Team issues"), url: `/${workspaceId}/${team.id}` },
-      { title: t("Board"), url: `/${workspaceId}/${team.id}/board` },
-      { title: t("Settings"), url: `/${workspaceId}/${team.id}/settings` },
+      { title: t("Team issues"), url: `/${workspaceId}/${team.id}`, icon: <ListTodoIcon /> },
+      { title: t("Board"), url: `/${workspaceId}/${team.id}/board`, icon: <KanbanIcon /> },
+      { title: t("Settings"), url: `/${workspaceId}/${team.id}/settings`, icon: <SettingsIcon /> },
     ],
   }))
 
@@ -81,9 +92,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             {
               title: t("Notifications"),
               url: `/${workspaceId}/personal/notification`,
+              icon: <BellIcon />,
               badge: unreadWhere(() => true),
             },
-            { title: t("Documents"), url: `/${workspaceId}/personal/folder` },
+            { title: t("Documents"), url: `/${workspaceId}/personal/folder`, icon: <FileTextIcon /> },
           ],
         },
       ]
