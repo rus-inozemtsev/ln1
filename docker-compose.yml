@@ -39,7 +39,7 @@ services:
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:?set GITHUB_CLIENT_SECRET}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?set GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?set GOOGLE_CLIENT_SECRET}
-      DATABASE_URL: postgres://${POSTGRES_USER:?set POSTGRES_USER}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
       # Read by Bun's built-in `s3` client.
       S3_ENDPOINT: http://rustfs:9000
       S3_BUCKET: ln1
@@ -60,13 +60,20 @@ services:
     image: postgres:19-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+    # User, password and database come from DATABASE_URL (postgres://user:password@postgres:5432/db).
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        u=$${DATABASE_URL#*://}; c=$${u%%@*}; d=$${u##*/};
+        export POSTGRES_USER=$${c%%:*} POSTGRES_PASSWORD=$${c#*:} POSTGRES_DB=$${d%%\?*};
+        exec docker-entrypoint.sh postgres
     expose:
       - 5432
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      # Over TCP, so the init-time socket-only server does not count as ready.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1"]
       interval: 5s
       timeout: 5s
       retries: 20
