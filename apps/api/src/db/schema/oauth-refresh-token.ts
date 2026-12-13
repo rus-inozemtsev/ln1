@@ -1,9 +1,9 @@
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+import { pgTable, text, index, timestamp } from "drizzle-orm/pg-core";
 import { user } from "@/db/schema/user";
 import { session } from "@/db/schema/session";
 import { oauthClient } from "@/db/schema/oauth-client";
 
-export const oauthRefreshToken = sqliteTable(
+export const oauthRefreshToken = pgTable(
   "oauth_refresh_token",
   {
     id: text("id").primaryKey(),
@@ -21,13 +21,13 @@ export const oauthRefreshToken = sqliteTable(
     authorizationCodeId: text("authorization_code_id"),
     resources: text("resources"),
     requestedUserInfoClaims: text("requested_user_info_claims"),
-    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
-    revoked: integer("revoked", { mode: "timestamp_ms" }),
-    rotatedAt: integer("rotated_at", { mode: "timestamp_ms" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    revoked: timestamp("revoked", { withTimezone: true }),
+    rotatedAt: timestamp("rotated_at", { withTimezone: true }),
     rotationReplayResponse: text("rotation_replay_response"),
-    rotationReplayExpiresAt: integer("rotation_replay_expires_at", { mode: "timestamp_ms" }),
-    authTime: integer("auth_time", { mode: "timestamp_ms" }),
+    rotationReplayExpiresAt: timestamp("rotation_replay_expires_at", { withTimezone: true }),
+    authTime: timestamp("auth_time", { withTimezone: true }),
     confirmation: text("confirmation"),
     scopes: text("scopes").notNull(),
   },

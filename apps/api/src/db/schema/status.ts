@@ -1,7 +1,7 @@
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+import { pgTable, text, index, integer, timestamp } from "drizzle-orm/pg-core";
 import { team } from "@/db/schema/team";
 
-export const status = sqliteTable(
+export const status = pgTable(
   "status",
   {
     id: text("id")
@@ -13,10 +13,10 @@ export const status = sqliteTable(
       .references(() => team.id, { onDelete: "cascade" }),
     /** Board order within the team, 0-based. */
     position: integer("position").notNull().default(0),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
+    createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    updatedAt: timestamp("updated_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date())
       .notNull(),

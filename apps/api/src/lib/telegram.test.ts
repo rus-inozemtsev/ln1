@@ -1,11 +1,11 @@
-// Run with `bun run test` in apps/api: it sets DB_FILE_NAME to a throwaway database.
+// Run with `bun run test` in apps/api: it sets DATABASE_URL to a throwaway in-memory database.
 import { expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { team, telegramChat, user, verification, workspace } from "@/db/tables";
 import { getLinkedChat, linkChat, migrateChat, unlinkChat } from "@/lib/telegram";
 
-if (!process.env.DB_FILE_NAME) throw new Error("Set DB_FILE_NAME to a throwaway database");
+if (process.env.DATABASE_URL !== "memory://") throw new Error("Set DATABASE_URL=memory://");
 
 const now = new Date();
 const [u] = await db

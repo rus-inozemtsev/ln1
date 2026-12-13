@@ -1,10 +1,10 @@
-import { sqliteTable, text, integer, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { pgTable, text, uniqueIndex, timestamp } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { workspace } from "@/db/schema/workspace";
 import { team } from "@/db/schema/team";
 
 /** A Telegram group linked to a workspace (`teamId` null) or to one of its teams. */
-export const telegramChat = sqliteTable(
+export const telegramChat = pgTable(
   "telegram_chat",
   {
     id: text("id")
@@ -17,7 +17,7 @@ export const telegramChat = sqliteTable(
       .notNull()
       .references(() => workspace.id, { onDelete: "cascade" }),
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
+    createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .notNull(),
   },

@@ -1,8 +1,8 @@
-import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { pgTable, text, index, uniqueIndex, timestamp } from "drizzle-orm/pg-core";
 import { oauthClient } from "@/db/schema/oauth-client";
 import { oauthResource } from "@/db/schema/oauth-resource";
 
-export const oauthClientResource = sqliteTable(
+export const oauthClientResource = pgTable(
   "oauth_client_resource",
   {
     id: text("id").primaryKey(),
@@ -13,7 +13,7 @@ export const oauthClientResource = sqliteTable(
       .notNull()
       .references(() => oauthResource.identifier, { onDelete: "cascade" }),
     metadata: text("metadata"),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }),
+    createdAt: timestamp("created_at", { withTimezone: true }),
   },
   (table) => [
     uniqueIndex("oauthClientResource_clientId_resourceId_uidx").on(

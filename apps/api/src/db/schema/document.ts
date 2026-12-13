@@ -1,12 +1,12 @@
 import { sql } from "drizzle-orm";
-import { sqliteTable, text, integer, index, check } from "drizzle-orm/sqlite-core";
+import { pgTable, text, index, check, timestamp } from "drizzle-orm/pg-core";
 import { folder } from "@/db/schema/folder";
 import { team } from "@/db/schema/team";
 import { workspace } from "@/db/schema/workspace";
 import { user } from "@/db/schema/user";
 
 /** A Markdown document; belongs to a workspace (or one of its teams) or, personally, to a user, like its folder. */
-export const document = sqliteTable(
+export const document = pgTable(
   "document",
   {
     id: text("id")
@@ -20,10 +20,10 @@ export const document = sqliteTable(
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     /** Set for a team's own; then workspaceId is the team's workspace (for its files). */
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
+    createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    updatedAt: timestamp("updated_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date())
       .notNull(),

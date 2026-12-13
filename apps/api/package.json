@@ -3,7 +3,7 @@
   "version": "1.0.50",
   "module": "src/index.js",
   "scripts": {
-    "test": "rm -f /tmp/ln1-test.db* && DB_FILE_NAME=/tmp/ln1-test.db bun test",
+    "test": "DATABASE_URL=memory:// bun test",
     "db:generate": "drizzle-kit generate",
     "dev": "bun run --watch src/index.ts"
   },
@@ -12,13 +12,13 @@
     "@elysiajs/cors": "^1.4.3",
     "@elysiajs/openapi": "^1.4.17",
     "@modelcontextprotocol/server": "^2.5.0",
-    "@tursodatabase/database": "^0.8.4",
     "better-auth": "^1.7.30",
     "drizzle-orm": "^1.0.0-rc.6",
     "elysia": "latest",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "bun-types": "latest",
     "drizzle-kit": "^1.0.0-rc.6"
   }

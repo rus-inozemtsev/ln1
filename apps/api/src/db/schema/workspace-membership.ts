@@ -1,8 +1,8 @@
-import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { pgTable, text, index, uniqueIndex, timestamp } from "drizzle-orm/pg-core";
 import { user } from "@/db/schema/user";
 import { workspace } from "@/db/schema/workspace";
 
-export const workspaceMembership = sqliteTable(
+export const workspaceMembership = pgTable(
   "workspace_membership",
   {
     id: text("id")
@@ -15,10 +15,10 @@ export const workspaceMembership = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     role: text("role", { enum: ["owner", "admin", "member"] }).notNull(),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
+    createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    updatedAt: timestamp("updated_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date())
       .notNull(),

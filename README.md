@@ -6,9 +6,9 @@ Live at [ln1.one](https://ln1.one). API docs: [api.ln1.one/openapi](https://api.
 
 ## Secure by design
 
-Every LN1 deployment has its own database, fully isolated from every other deployment. The database is a single [Turso](https://turso.tech) (SQLite-compatible) file inside the deployment, so there is no shared database server and no network connection to one. Your data never leaves your instance.
+Every LN1 deployment has its own database, fully isolated from every other deployment. The database is a [PostgreSQL](https://www.postgresql.org) container inside the deployment, reachable only from the API, so there is no shared database server. Your data never leaves your instance.
 
-The file lives in a persistent Docker volume (`api-data`), so redeploys keep your data.
+Its data lives in a persistent Docker volume (`postgres-data`), so redeploys keep your data.
 
 ## Connect your AI agent
 
@@ -55,7 +55,7 @@ bun install
 bun run dev
 ```
 
-No external database is needed: the API creates `apps/api/data/ln1.db` and applies migrations on first start.
+No database server is needed for development: without `DATABASE_URL` the API runs an embedded Postgres ([PGlite](https://pglite.dev)) in `apps/api/data/pglite` and applies migrations on first start. Set `DATABASE_URL=postgres://…` to use a real one.
 
 ## License
 

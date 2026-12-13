@@ -1,10 +1,8 @@
 import { existsSync, readdirSync } from "node:fs";
-import { migrate } from "drizzle-orm/tursodatabase/migrator";
-import type { TursoDatabaseDatabase } from "drizzle-orm/tursodatabase/driver-core";
 
 const migrationsFolder = "drizzle";
 
-export async function runMigrations(db: TursoDatabaseDatabase) {
+export async function runMigrations(migrate: (folder: string) => Promise<unknown>) {
   const hasMigrations =
     existsSync(migrationsFolder) &&
     readdirSync(migrationsFolder, { withFileTypes: true }).some((e) => e.isDirectory());
@@ -13,7 +11,7 @@ export async function runMigrations(db: TursoDatabaseDatabase) {
     return;
   }
   try {
-    await migrate(db, { migrationsFolder });
+    await migrate(migrationsFolder);
     console.log("Database migrations applied");
   } catch (err) {
     // Log only the message, never connection details.

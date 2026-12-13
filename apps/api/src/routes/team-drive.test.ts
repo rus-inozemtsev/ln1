@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 // A throwaway database, set before the db module migrates on import.
-process.env.DB_FILE_NAME = `${process.env.TMPDIR ?? "/tmp"}/ln1-team-drive-${Bun.randomUUIDv7()}.db`;
+process.env.DATABASE_URL = "memory://";
 const { db } = await import("@/db");
 const { user } = await import("@/db/schema/user");
 const { internalUser } = await import("@/lib/internal-user");

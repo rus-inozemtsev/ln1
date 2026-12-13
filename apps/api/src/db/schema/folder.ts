@@ -1,18 +1,11 @@
 import { sql } from "drizzle-orm";
-import {
-  sqliteTable,
-  text,
-  integer,
-  index,
-  check,
-  type AnySQLiteColumn,
-} from "drizzle-orm/sqlite-core";
+import { pgTable, text, index, check, type AnyPgColumn, timestamp } from "drizzle-orm/pg-core";
 import { team } from "@/db/schema/team";
 import { workspace } from "@/db/schema/workspace";
 import { user } from "@/db/schema/user";
 
 /** A folder of documents; belongs to a workspace (or one of its teams) or, personally, to a user. */
-export const folder = sqliteTable(
+export const folder = pgTable(
   "folder",
   {
     id: text("id")
@@ -20,17 +13,17 @@ export const folder = sqliteTable(
       .$defaultFn(() => Bun.randomUUIDv7()),
     title: text("title").notNull(),
     /** Null for a top-level folder; a parent in the same workspace or of the same user. */
-    parentId: text("parent_id").references((): AnySQLiteColumn => folder.id, {
+    parentId: text("parent_id").references((): AnyPgColumn => folder.id, {
       onDelete: "cascade",
     }),
     workspaceId: text("workspace_id").references(() => workspace.id, { onDelete: "cascade" }),
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     /** Set for a team's own; then workspaceId is the team's workspace (for its files). */
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
+    createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    updatedAt: timestamp("updated_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date())
       .notNull(),

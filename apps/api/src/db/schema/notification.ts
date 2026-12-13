@@ -1,10 +1,10 @@
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+import { pgTable, text, index, timestamp } from "drizzle-orm/pg-core";
 import { user } from "@/db/schema/user";
 import { workspace } from "@/db/schema/workspace";
 import { team } from "@/db/schema/team";
 
 /** A notice for one user, optionally about a workspace or one of its teams; unread while `readAt` is null. */
-export const notification = sqliteTable(
+export const notification = pgTable(
   "notification",
   {
     id: text("id")
@@ -21,8 +21,8 @@ export const notification = sqliteTable(
     title: text("title").notNull(),
     // App path to open, e.g. `/<workspaceId>/<teamId>/<issueId>#comment-<id>`.
     url: text("url"),
-    readAt: integer("read_at", { mode: "timestamp_ms" }),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .notNull(),
   },

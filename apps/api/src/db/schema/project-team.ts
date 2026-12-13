@@ -1,9 +1,9 @@
-import { sqliteTable, text, index, primaryKey } from "drizzle-orm/sqlite-core";
+import { pgTable, text, index, primaryKey } from "drizzle-orm/pg-core";
 import { project } from "@/db/schema/project";
 import { team } from "@/db/schema/team";
 
 /** Teams working on a project; a project has one or more. */
-export const projectTeam = sqliteTable(
+export const projectTeam = pgTable(
   "project_team",
   {
     projectId: text("project_id")

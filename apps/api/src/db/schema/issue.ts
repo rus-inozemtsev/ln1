@@ -1,10 +1,10 @@
-import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
+import { pgTable, text, index, integer, timestamp } from "drizzle-orm/pg-core";
 import { team } from "@/db/schema/team";
 import { user } from "@/db/schema/user";
 import { status } from "@/db/schema/status";
 import { project } from "@/db/schema/project";
 
-export const issue = sqliteTable(
+export const issue = pgTable(
   "issue",
   {
     id: text("id")
@@ -28,10 +28,10 @@ export const issue = sqliteTable(
     }),
     /** Order within the team's board columns; unique across all issues. */
     position: integer("position").notNull().default(0),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
+    createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    updatedAt: timestamp("updated_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date())
       .notNull(),
