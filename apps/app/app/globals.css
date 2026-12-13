@@ -6,6 +6,26 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Fumadocs: the site's orange accent for active links, the rest from the Tailwind palette. */
+:root,
+.dark {
+  --color-fd-primary: var(--color-orange-600);
+  --color-fd-primary-foreground: var(--color-white);
+  --color-fd-overlay: color-mix(in oklab, var(--color-stone-950) 20%, transparent);
+}
+
+@theme static {
+  --color-fd-info: var(--color-sky-500);
+  --color-fd-warning: var(--color-amber-500);
+  --color-fd-error: var(--color-red-600);
+  --color-fd-success: var(--color-emerald-500);
+  --color-fd-idea: var(--color-orange-500);
+  --color-fd-diff-remove: color-mix(in oklab, var(--color-rose-500) 12%, transparent);
+  --color-fd-diff-remove-symbol: var(--color-rose-600);
+  --color-fd-diff-add: color-mix(in oklab, var(--color-emerald-500) 10%, transparent);
+  --color-fd-diff-add-symbol: var(--color-emerald-600);
+}
+
 @theme inline {
   --animate-border-glint: border-glint 5s linear infinite;
   @keyframes border-glint {
