@@ -59,11 +59,11 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
         <PageStatus>{t("This folder is empty.")}</PageStatus>
       ) : (
         <table className="w-full text-sm">
-          <thead className="border-b text-left text-muted-foreground">
+          <thead className="text-left text-muted-foreground">
             <tr>
-              <th className="py-2 pr-4 font-normal">{t("Name")}</th>
-              <th className="w-48 py-2 font-normal">{t("Last modified")}</th>
-              <th className="w-10" />
+              <th className="rounded-l-lg bg-muted px-3 py-2 font-medium">{t("Name")}</th>
+              <th className="w-48 bg-muted px-3 py-2 font-medium">{t("Last modified")}</th>
+              <th className="w-10 rounded-r-lg bg-muted" />
             </tr>
           </thead>
           <tbody>
@@ -72,18 +72,18 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
               ...data.documents.map((d) => ({ ...d, kind: "document" as const, href: `${base}/document/${d.id}`, icon: FileTextIcon })),
             ].map((row) => (
               // The name link stretches over the whole row, so the row is the click target.
-              <tr key={row.id} className="relative border-b hover:bg-muted">
-                <td className="py-2.5 pr-4">
+              <tr key={row.id} className="group relative">
+                <td className="rounded-l-lg px-3 py-2 group-hover:bg-muted">
                   <Link href={row.href} className="flex items-center gap-3 font-medium after:absolute after:inset-0">
                     <row.icon className="size-4 shrink-0 text-muted-foreground" />
                     <span className="truncate">{row.title}</span>
                   </Link>
                 </td>
-                <td className="py-2.5 text-muted-foreground">
+                <td className="px-3 py-2 text-xs text-muted-foreground group-hover:bg-muted">
                   {row.updatedAt ? new Date(row.updatedAt).toLocaleString(locale) : "—"}
                 </td>
                 {/* Above the row-wide link, so the menu gets its own clicks. */}
-                <td className="relative z-10 py-1 text-right">
+                <td className="relative z-10 rounded-r-lg py-1 pr-1 text-right group-hover:bg-muted">
                   <DriveItemMenu
                     space={space}
                     kind={row.kind}

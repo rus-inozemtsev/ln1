@@ -15,12 +15,12 @@ export function WorkspaceList() {
   if (!data || data.length === 0) return <PageStatus>{t("Loading…")}</PageStatus>;
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col">
       {data.map((workspace) => (
         <li key={workspace.id}>
           <Link
             href={`/${workspace.id}`}
-            className="block rounded-lg border px-4 py-3 text-sm font-medium hover:bg-muted"
+            className="block truncate rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
           >
             {workspace.title}
           </Link>

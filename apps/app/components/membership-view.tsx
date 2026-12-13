@@ -74,17 +74,17 @@ export function MembershipView({ params }: { params: Promise<{ workspaceId: stri
           </div>
           {formError && <p className="text-sm text-destructive">{formError}</p>}
         </form>
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col">
           {data.map((member) => (
             <li
               key={member.userId}
-              className="flex items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm"
+              className="flex items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm hover:bg-muted"
             >
               <div className="flex min-w-0 flex-col">
                 <span className="truncate font-medium">{member.name}</span>
-                <span className="truncate text-muted-foreground">{member.email}</span>
+                <span className="truncate text-xs text-muted-foreground">{member.email}</span>
               </div>
-              <span className="shrink-0 text-muted-foreground">{member.role}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{member.role}</span>
             </li>
           ))}
         </ul>

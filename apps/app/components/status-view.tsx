@@ -56,9 +56,9 @@ export function StatusView({
   else if (data.length === 0) body = <PageStatus>{t("No statuses yet.")}</PageStatus>;
   else
     body = (
-      <SortableList items={data} onReorder={reorder} label={(status) => status.title}>
+      <SortableList items={data} onReorder={reorder} label={(status) => status.title} flat>
         {(status) => (
-          <div className="flex items-center justify-between gap-4 py-3 pr-4 pl-2">
+          <div className="flex items-center justify-between gap-4 py-1 pr-3 pl-2">
             <span className="truncate">{status.title}</span>
             <div className="flex shrink-0 items-center gap-2">
               <StatusDialog workspaceId={workspaceId} teamId={teamId} status={status} onSaved={refresh} />

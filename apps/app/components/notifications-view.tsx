@@ -49,7 +49,7 @@ export function NotificationsView({
   else if (data.length === 0) body = <PageStatus>{t("No notifications yet.")}</PageStatus>;
   else
     body = (
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col">
         {data.map((n) => {
           const where = [personal && n.workspaceTitle, !teamId && n.teamTitle].filter(Boolean).join(" · ");
           const content = (
@@ -59,14 +59,14 @@ export function NotificationsView({
                 className={cn("size-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-orange-500")}
               />
               <span className="flex-1 truncate">{t(LABELS[n.type], { title: n.title })}</span>
-              <span className="flex shrink-0 gap-3 text-muted-foreground">
+              <span className="flex shrink-0 gap-3 text-xs text-muted-foreground">
                 {where && <span>{where}</span>}
                 <time dateTime={n.createdAt}>{new Date(n.createdAt).toLocaleString(locale)}</time>
               </span>
             </>
           );
           const className = cn(
-            "flex items-center gap-3 rounded-lg border px-4 py-3 text-sm",
+            "flex items-center gap-3 rounded-lg px-3 py-2 text-sm",
             !n.readAt && "font-medium",
           );
           return (

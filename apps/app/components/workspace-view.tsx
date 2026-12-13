@@ -34,12 +34,12 @@ export function WorkspaceView({ params }: { params: Promise<{ workspaceId: strin
       {data.teams.length === 0 ? (
         <PageStatus>{t("No teams yet.")}</PageStatus>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col">
           {data.teams.map((team) => (
             <li key={team.id}>
               <Link
                 href={`/${data.id}/${team.id}`}
-                className="block rounded-lg border px-4 py-3 text-sm font-medium hover:bg-muted"
+                className="block truncate rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
               >
                 {team.title}
               </Link>
