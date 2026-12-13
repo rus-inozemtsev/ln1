@@ -10,8 +10,8 @@ import { useT } from "@/lib/i18n";
 type Row = IssueSummary & { teamTitle?: string };
 
 /**
- * Issues grouped by status, one dense row each, linking to the issue. Groups follow `statuses` when
- * given, else the order they first appear in. With `onChange` (one team's issues only, since the
+ * Issues as dense rows linking to each issue. Given a team's `statuses`, rows are grouped by them;
+ * without (issues of many teams, each with its own statuses) it's one flat list. With `onChange` (one team's issues only, since the
  * order is per team) rows are reorderable within their group: `onChange(next)` applies the new order
  * locally, `onRevert` reloads after a failed save.
  */
@@ -33,9 +33,8 @@ export function IssueList<T extends Row>({
   const [error, setError] = useState<string | null>(null);
   const t = useT();
 
-  // Grouped by title so the same status of different teams shares a group.
   const groups = new Map<string, T[]>(statuses?.map((s) => [s.title, []]));
-  for (const issue of issues) {
+  if (statuses) for (const issue of issues) {
     const key = issue.statusTitle ?? "";
     groups.set(key, [...(groups.get(key) ?? []), issue]);
   }
@@ -47,6 +46,9 @@ export function IssueList<T extends Row>({
     >
       {showTeam && <span className="w-24 shrink-0 truncate text-xs text-muted-foreground">{issue.teamTitle}</span>}
       <span className="min-w-0 flex-1 truncate font-medium">{issue.title}</span>
+      {!statuses && (
+        <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">{issue.statusTitle ?? t("No status")}</span>
+      )}
       <Avatar size="sm" title={issue.assigneeName ?? t("Unassigned")}>
         <AvatarFallback className="text-[0.625rem]">
           {issue.assigneeName ? issue.assigneeName.slice(0, 2).toUpperCase() : "–"}
@@ -70,6 +72,15 @@ export function IssueList<T extends Row>({
       onRevert?.();
     }
   }
+
+  if (!statuses)
+    return (
+      <ul className="flex flex-col">
+        {issues.map((issue) => (
+          <li key={issue.id}>{row(issue)}</li>
+        ))}
+      </ul>
+    );
 
   return (
     <div className="flex flex-col gap-4">

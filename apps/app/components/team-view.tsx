@@ -25,11 +25,12 @@ export function TeamView({
   const { workspaceId, teamId } = use(params);
   const t = useT();
   const { data, error, notFound, mutate } = useApi<TeamWithIssues>(`/api/workspace/${workspaceId}/team/${teamId}`);
-  const { data: statuses } = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
+  const { data: statuses, error: statusesError } = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
 
   if (notFound) return <PageStatus>{t("Team not found.")}</PageStatus>;
   if (error) return <PageStatus>{t("Could not load the team.")}</PageStatus>;
-  if (!data) return <PageStatus>{t("Loading…")}</PageStatus>;
+  // Without statuses the list would render flat and unsortable, so wait for them.
+  if (!data || (!statuses && !statusesError)) return <PageStatus>{t("Loading…")}</PageStatus>;
 
   return (
     <div className="flex flex-col gap-4">
@@ -63,7 +64,7 @@ export function TeamView({
         <IssueList
           workspaceId={data.workspaceId}
           issues={data.issues}
-          statuses={statuses}
+          statuses={statuses ?? []}
           onChange={(issues) => void mutate({ ...data, issues }, { revalidate: false })}
           onRevert={() => void mutate()}
         />
