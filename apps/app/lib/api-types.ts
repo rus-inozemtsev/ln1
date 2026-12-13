@@ -34,6 +34,7 @@ export type WorkspaceIssue = IssueSummary & {
 };
 
 export type TeamWithIssues = Team & {
+  statuses: Status[];
   issues: IssueSummary[];
 };
 

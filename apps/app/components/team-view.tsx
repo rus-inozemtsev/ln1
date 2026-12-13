@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
 import { buttonVariants } from "@/components/ui/button";
-import type { Status, TeamWithIssues } from "@/lib/api-types";
+import type { TeamWithIssues } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
@@ -22,9 +22,6 @@ export function TeamView({
   const { data, error, mutate } = useApi<TeamWithIssues>(
     `/api/workspace/${workspaceId}/team/${teamId}`
   );
-  const { data: statuses, error: statusesError } = useApi<Status[]>(
-    `/api/workspace/${workspaceId}/team/${teamId}/status`
-  );
 
   const onChange = useCallback(
     (issues: TeamWithIssues["issues"]) =>
@@ -35,10 +32,10 @@ export function TeamView({
   );
   const onRevert = useCallback(() => void mutate(), [mutate]);
 
-  if (error || statusesError || !(data && statuses)) {
+  if (error || !data) {
     return (
       <QueryStatus
-        error={error ?? statusesError}
+        error={error}
         failed="Could not load the team."
         notFound="Team not found."
       />
@@ -63,7 +60,7 @@ export function TeamView({
           issues={data.issues}
           onChange={onChange}
           onRevert={onRevert}
-          statuses={statuses}
+          statuses={data.statuses}
           workspaceId={data.workspaceId}
         />
       )}

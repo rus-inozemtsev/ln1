@@ -7,7 +7,7 @@ import { KanbanBoard } from "@/components/kanban-board";
 import { PageHeader } from "@/components/page-header";
 import { QueryStatus } from "@/components/query-status";
 import { buttonVariants } from "@/components/ui/button";
-import type { IssueSummary, Status, TeamWithIssues } from "@/lib/api-types";
+import type { IssueSummary, TeamWithIssues } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
@@ -22,9 +22,6 @@ export function BoardView({
   const { data, error, mutate } = useApi<TeamWithIssues>(
     `/api/workspace/${workspaceId}/team/${teamId}`
   );
-  const statuses = useApi<Status[]>(
-    `/api/workspace/${workspaceId}/team/${teamId}/status`
-  );
   const onChange = useCallback(
     (issues: IssueSummary[]) => {
       if (data) {
@@ -35,10 +32,10 @@ export function BoardView({
   );
   const onRevert = useCallback(() => void mutate(), [mutate]);
 
-  if (error || statuses.error || !(data && statuses.data)) {
+  if (error || !data) {
     return (
       <QueryStatus
-        error={error ?? statuses.error}
+        error={error}
         failed="Could not load the team."
         notFound="Team not found."
       />
@@ -65,7 +62,7 @@ export function BoardView({
         issues={data.issues}
         onChange={onChange}
         onRevert={onRevert}
-        statuses={statuses.data}
+        statuses={data.statuses}
         teamId={data.id}
         workspaceId={data.workspaceId}
       />

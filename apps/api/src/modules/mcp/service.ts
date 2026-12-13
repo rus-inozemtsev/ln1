@@ -170,7 +170,7 @@ export abstract class McpService {
     server.registerTool(
       "list_issues",
       {
-        description: "Get a team with its issues",
+        description: "Get a team with its statuses and issues",
         inputSchema: z.object({ workspaceId, teamId }),
       },
       (a) => api("GET", `/workspace/${a.workspaceId}/team/${a.teamId}`)

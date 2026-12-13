@@ -67,25 +67,41 @@ export abstract class TeamService {
     });
   }
 
-  /** The team with its issues in board order. */
+  /** The team's statuses in board order. */
+  static statuses(teamId: string) {
+    return db
+      .select({ id: statusTable.id, title: statusTable.title })
+      .from(statusTable)
+      .where(eq(statusTable.teamId, teamId))
+      .orderBy(
+        asc(statusTable.position),
+        asc(statusTable.createdAt),
+        asc(statusTable.id)
+      );
+  }
+
+  /** The team with its statuses and its issues, both in board order. */
   static async get(workspaceId: string, teamId: string, userId: string) {
     const found = await TeamService.find(workspaceId, teamId, userId);
-    const issues = await db
-      .select({
-        id: issue.id,
-        title: issue.title,
-        statusId: issue.statusId,
-        statusTitle: statusTable.title,
-        teamId: issue.teamId,
-        assigneeId: issue.assigneeId,
-        assigneeName: userTable.name,
-      })
-      .from(issue)
-      .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
-      .leftJoin(userTable, eq(issue.assigneeId, userTable.id))
-      .where(eq(issue.teamId, found.id))
-      .orderBy(asc(issue.position), asc(issue.createdAt), asc(issue.id));
-    return { ...found, issues };
+    const [statuses, issues] = await Promise.all([
+      TeamService.statuses(found.id),
+      db
+        .select({
+          id: issue.id,
+          title: issue.title,
+          statusId: issue.statusId,
+          statusTitle: statusTable.title,
+          teamId: issue.teamId,
+          assigneeId: issue.assigneeId,
+          assigneeName: userTable.name,
+        })
+        .from(issue)
+        .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
+        .leftJoin(userTable, eq(issue.assigneeId, userTable.id))
+        .where(eq(issue.teamId, found.id))
+        .orderBy(asc(issue.position), asc(issue.createdAt), asc(issue.id)),
+    ]);
+    return { ...found, statuses, issues };
   }
 
   /** Only the fields in the body change (undefined = keep); an empty description clears it. */

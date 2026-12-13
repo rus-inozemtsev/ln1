@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { status } from "elysia";
 import { db } from "@/db";
 import { status as statusTable } from "@/db/tables";
@@ -23,15 +23,7 @@ export abstract class StatusService {
 
   static async list(workspaceId: string, teamId: string, userId: string) {
     const found = await TeamService.find(workspaceId, teamId, userId);
-    return db
-      .select({ id: statusTable.id, title: statusTable.title })
-      .from(statusTable)
-      .where(eq(statusTable.teamId, found.id))
-      .orderBy(
-        asc(statusTable.position),
-        asc(statusTable.createdAt),
-        asc(statusTable.id)
-      );
+    return TeamService.statuses(found.id);
   }
 
   static async create(

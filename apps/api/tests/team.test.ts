@@ -10,11 +10,16 @@ test("a team is created with the default board, renamed and deleted", async () =
     await api("POST", `/workspace/${ws.id}/team`, { title: "Core" })
   ).json;
   const path = `/workspace/${ws.id}/team/${team.id}`;
-  expect((await api("GET", path)).json).toMatchObject({
-    title: "Core",
-    issues: [],
-  });
-  expect((await api("GET", `${path}/status`)).json).toHaveLength(5);
+  const got = (await api("GET", path)).json;
+  expect(got).toMatchObject({ title: "Core", issues: [] });
+  expect(got.statuses.map((s: { title: string }) => s.title)).toEqual([
+    "Backlog",
+    "Todo",
+    "In Progress",
+    "Done",
+    "Canceled",
+  ]);
+  expect((await api("GET", `${path}/status`)).json).toEqual(got.statuses);
   expect((await api("PATCH", path, { title: "Ops" })).json.title).toBe("Ops");
   expect((await stranger("GET", path)).status).toBe(404);
   expect((await api("DELETE", path)).status).toBe(204);
