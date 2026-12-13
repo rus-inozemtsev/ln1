@@ -1,41 +1,7 @@
 import { expect, test } from "bun:test";
+import { as, createUser } from "@tests/support";
 
-// A throwaway database, set before the db module migrates on import.
-process.env.DATABASE_URL = "memory://";
-const { db } = await import("@/db");
-const { user } = await import("@/db/schema/user");
-const { internalUser } = await import("@/lib/internal-user");
-const { workspaceRoutes } = await import("@/routes/workspace-routes");
-
-const [me] = await db
-  .insert(user)
-  .values({
-    id: Bun.randomUUIDv7(),
-    name: "Me",
-    email: "me@example.com",
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  })
-  .returning();
-
-// Responses are checked by the expectations, so their shape stays loose here.
-async function api(
-  method: string,
-  path: string,
-  body?: unknown,
-): Promise<{ status: number; json: any }> {
-  const request = new Request(`http://localhost${path}`, {
-    method,
-    headers: body ? { "content-type": "application/json" } : {},
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  internalUser.set(request, { id: me!.id });
-  const res = await workspaceRoutes.handle(request);
-  return {
-    status: res.status,
-    json: res.status === 204 ? null : await res.json().catch(() => null),
-  };
-}
+const api = as(await createUser());
 
 test("team documents stay apart from the workspace's and go with the team", async () => {
   const ws = (await api("POST", "/workspace", { title: "WS" })).json;

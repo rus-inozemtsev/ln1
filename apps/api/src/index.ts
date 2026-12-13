@@ -4,9 +4,9 @@ import { cors } from "@elysiajs/cors";
 import { auth } from "@/lib/auth";
 import { authOpenAPI } from "@/lib/auth-openapi";
 import { env } from "@/lib/env";
-import { mcpRoutes } from "@/routes/mcp-routes";
-import { telegramRoutes } from "@/routes/telegram-routes";
-import { workspaceRoutes } from "@/routes/workspace-routes";
+import { api } from "@/modules";
+import { mcpController } from "@/modules/mcp";
+import { telegramBotController } from "@/modules/telegram";
 
 const app = new Elysia()
   .use(
@@ -27,9 +27,9 @@ const app = new Elysia()
     }),
   )
   .mount(auth.handler)
-  .use(workspaceRoutes)
-  .use(mcpRoutes)
-  .use(telegramRoutes)
+  .use(api)
+  .use(mcpController)
+  .use(telegramBotController)
   .get("/", () => "Hello Elysia")
   .listen(env.port);
 

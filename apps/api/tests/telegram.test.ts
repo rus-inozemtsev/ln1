@@ -1,25 +1,16 @@
-// Run with `bun run test` in apps/api: it sets DATABASE_URL to a throwaway in-memory database.
 import { expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { team, telegramChat, user, verification, workspace } from "@/db/tables";
-import { getLinkedChat, linkChat, migrateChat, unlinkChat } from "@/lib/telegram";
+import { team, telegramChat, verification, workspace } from "@/db/tables";
+import { TelegramService } from "@/modules/telegram/service";
+import { telegramBotController } from "@/modules/telegram";
+import { call, createUser } from "@tests/support";
 
-if (process.env.DATABASE_URL !== "memory://") throw new Error("Set DATABASE_URL=memory://");
+const { getLinkedChat, linkChat, migrateChat, unlinkChat } = TelegramService;
 
 const now = new Date();
-const [u] = await db
-  .insert(user)
-  .values({
-    id: Bun.randomUUIDv7(),
-    name: "u",
-    email: `${Bun.randomUUIDv7()}@x`,
-    emailVerified: false,
-    createdAt: now,
-    updatedAt: now,
-  })
-  .returning();
-const [w] = await db.insert(workspace).values({ title: "Acme", userId: u!.id }).returning();
+const userId = await createUser();
+const [w] = await db.insert(workspace).values({ title: "Acme", userId }).returning();
 const [t1] = await db.insert(team).values({ title: "Design", workspaceId: w!.id }).returning();
 const ws = { workspaceId: w!.id, teamId: null };
 const tm = { workspaceId: w!.id, teamId: t1!.id };
@@ -67,4 +58,25 @@ test("migrate and unlink follow the chat id", async () => {
   expect(await getLinkedChat(ws)).toEqual({ title: "New" });
   await unlinkChat("-300");
   expect(await getLinkedChat(ws)).toBeNull();
+});
+
+test("members see the chat, only owners and admins change it", async () => {
+  const owner = await createUser();
+  const workspace = (await call("POST", "/workspace", { body: { title: "WS" }, userId: owner }))
+    .json;
+  expect(await call("GET", `/workspace/${workspace.id}/telegram`, { userId: owner })).toEqual({
+    status: 200,
+    json: { chat: null, canManage: true },
+  });
+  expect((await call("GET", `/workspace/${workspace.id}/telegram`, { userId })).status).toBe(404);
+  expect((await call("DELETE", `/workspace/${workspace.id}/telegram`, { userId })).status).toBe(
+    404,
+  );
+});
+
+test("bot routes are a 404 without the shared secret", async () => {
+  const body = { chatId: "-1" };
+  expect(
+    (await call("POST", "/internal/telegram/unlink", { body, app: telegramBotController })).status,
+  ).toBe(404);
 });

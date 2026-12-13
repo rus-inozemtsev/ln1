@@ -1,0 +1,23 @@
+import { t, type UnwrapSchema } from "elysia";
+
+export const IssueModel = {
+  createBody: t.Object({
+    title: t.String({ minLength: 1 }),
+    description: t.Optional(t.String()),
+    assigneeId: t.Optional(t.Nullable(t.String())),
+    projectId: t.Optional(t.Nullable(t.String())),
+    statusId: t.Optional(t.Nullable(t.String())),
+  }),
+  updateBody: t.Object({
+    title: t.Optional(t.String({ minLength: 1 })),
+    description: t.Optional(t.String()),
+    statusId: t.Optional(t.Nullable(t.String())),
+    assigneeId: t.Optional(t.Nullable(t.String())),
+    projectId: t.Optional(t.Nullable(t.String())),
+  }),
+  /** `ids` in their new order. With `statusId` (a board column; null = no status) they all move to it. */
+  orderBody: t.Object({ statusId: t.Optional(t.Nullable(t.String())), ids: t.Array(t.String()) }),
+  commentBody: t.Object({ body: t.String({ minLength: 1 }) }),
+} as const;
+
+export type IssueModel = { [k in keyof typeof IssueModel]: UnwrapSchema<(typeof IssueModel)[k]> };
