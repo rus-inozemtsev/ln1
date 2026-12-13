@@ -116,6 +116,7 @@ function createServer(userId: string) {
           .optional()
           .describe("Member userId from list_members; defaults to you, null = unassigned"),
         projectId: z.string().nullable().optional().describe("Project id from list_projects; it must include the team"),
+        statusId: z.string().nullable().optional().describe("Status id from list_statuses; defaults to no status"),
       }),
     },
     ({ workspaceId, teamId, ...body }) =>

@@ -87,7 +87,7 @@ export function ProjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={isEdit ? <Button variant="outline" /> : <Button />}>
+      <DialogTrigger render={isEdit ? <Button variant="ghost" size="sm" /> : <Button />}>
         {isEdit ? t("Edit") : t("Create project")}
       </DialogTrigger>
       <DialogContent>
