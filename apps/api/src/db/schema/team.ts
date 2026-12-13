@@ -8,6 +8,7 @@ export const team = sqliteTable(
       .primaryKey()
       .$defaultFn(() => Bun.randomUUIDv7()),
     title: text("title").notNull(),
+    description: text("description"),
     workspaceId: text("workspace_id")
       .notNull()
       .references(() => workspace.id, { onDelete: "cascade" }),

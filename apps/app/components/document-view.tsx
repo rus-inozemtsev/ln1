@@ -10,16 +10,16 @@ import type { Document } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
-/** A document of the workspace or the user's personal one. Title and content are saved on blur / while typing. */
+/** A document of the workspace, a team or the user's personal one. Title and content are saved on blur / while typing. */
 export function DocumentView({
   params,
   personal = false,
 }: {
-  params: Promise<{ workspaceId: string; documentId: string }>;
+  params: Promise<{ workspaceId: string; teamId?: string; documentId: string }>;
   personal?: boolean;
 }) {
-  const { workspaceId, documentId } = use(params);
-  const { space, base, rootTitle } = driveSpace(workspaceId, personal);
+  const { workspaceId, teamId, documentId } = use(params);
+  const { space, base, rootTitle } = driveSpace(workspaceId, personal, teamId);
   const router = useRouter();
   const t = useT();
   const url = `/api/drive/${space}/document/${documentId}`;

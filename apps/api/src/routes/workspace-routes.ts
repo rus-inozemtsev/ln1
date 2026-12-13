@@ -95,18 +95,34 @@ async function listProjects(workspaceId: string, projectId?: string) {
 }
 
 /**
- * Where folders and documents live: `space` is "personal" (the user's own, shown in every workspace)
- * or a workspace id (its members'). Null when the user may not open it.
+ * Where folders and documents live: `space` is "personal" (the user's own, shown in every workspace),
+ * "team-<teamId>" (a team's, for its workspace's members) or a workspace id (its members').
+ * Null when the user may not open it.
  */
 async function findSpace(space: string, userId: string) {
-  if (space === "personal") return { workspaceId: null, userId };
+  if (space === "personal") return { workspaceId: null, userId, teamId: null };
+  if (space.startsWith("team-")) {
+    const teamId = space.slice("team-".length);
+    if (!isUuid(teamId)) return null;
+    const [found] = await db
+      .select({ id: team.id, workspaceId: team.workspaceId })
+      .from(team)
+      .innerJoin(workspace, eq(team.workspaceId, workspace.id))
+      .innerJoin(workspaceMembership, isMember(userId))
+      .where(eq(team.id, teamId))
+      .limit(1);
+    return found ? { workspaceId: found.workspaceId, userId: null, teamId: found.id } : null;
+  }
   const found = await findMemberWorkspace(space, userId);
-  return found ? { workspaceId: found.id, userId: null } : null;
+  return found ? { workspaceId: found.id, userId: null, teamId: null } : null;
 }
 type Space = NonNullable<Awaited<ReturnType<typeof findSpace>>>;
 
 function inSpace(table: typeof folder | typeof document, space: Space) {
-  return space.workspaceId ? eq(table.workspaceId, space.workspaceId) : eq(table.userId, space.userId!);
+  if (space.teamId) return eq(table.teamId, space.teamId);
+  // A workspace's own documents, not its teams'.
+  if (space.workspaceId) return and(eq(table.workspaceId, space.workspaceId), isNull(table.teamId));
+  return eq(table.userId, space.userId!);
 }
 
 /** Folders from the top down to `folderId` (for breadcrumbs); null when it is not a folder of the space. */
@@ -148,6 +164,7 @@ async function findMemberTeam(
     .select({
       id: team.id,
       title: team.title,
+      description: team.description,
       workspaceId: team.workspaceId,
     })
     .from(team)
@@ -408,6 +425,39 @@ export const workspaceRoutes = new Elysia()
         .where(eq(issue.teamId, found.id))
         .orderBy(asc(issue.position), asc(issue.createdAt), asc(issue.id));
       return { ...found, issues };
+    },
+    { auth: true },
+  )
+  .patch(
+    "/workspace/:workspaceId/team/:teamId",
+    async ({ user, params, body, status }) => {
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
+      if (!found) return status(404, "Not Found");
+      // Only the fields in the body change (undefined = keep); an empty description clears it.
+      const title = body.title?.trim();
+      if (title === "") return status(422, "Title is required");
+      const description = body.description === undefined ? undefined : body.description.trim() || null;
+      const [updated] = await db
+        .update(team)
+        .set({ title, description })
+        .where(eq(team.id, found.id))
+        .returning({ id: team.id, title: team.title, description: team.description, workspaceId: team.workspaceId });
+      return updated!;
+    },
+    {
+      auth: true,
+      body: t.Object({ title: t.Optional(t.String({ minLength: 1 })), description: t.Optional(t.String()) }),
+    },
+  )
+  .delete(
+    "/workspace/:workspaceId/team/:teamId",
+    async ({ user, params, status }) => {
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
+      if (!found) return status(404, "Not Found");
+      // Issues, statuses, documents, folders, notifications and chat links go with it (ON DELETE CASCADE).
+      // shortcut: files uploaded into its issues and documents stay in storage, like for deleted documents.
+      await db.delete(team).where(eq(team.id, found.id));
+      return status(204);
     },
     { auth: true },
   )

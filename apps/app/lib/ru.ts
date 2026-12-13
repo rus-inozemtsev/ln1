@@ -1,6 +1,17 @@
 /** Russian translations, keyed by the English text. */
 export const ru: Record<string, string> = {
   "Settings": "Настройки",
+  "General": "Общие",
+  "Description": "Описание",
+  "What the team works on.": "Чем занимается команда.",
+  "Danger zone": "Опасная зона",
+  "Delete this team": "Удалить эту команду",
+  "Its issues, statuses and documents are deleted for good. This cannot be undone.": "Её задачи, статусы и документы удалятся навсегда. Это нельзя отменить.",
+  "Could not delete team": "Не удалось удалить команду",
+  "Delete team": "Удалить команду",
+  "To confirm, type the team's title:": "Для подтверждения введите название команды:",
+  "Team documents": "Документы команды",
+  "Could not load team.": "Не удалось загрузить команду.",
   "Profile settings": "Настройки профиля",
   "Language": "Язык",
   "Log out": "Выйти",

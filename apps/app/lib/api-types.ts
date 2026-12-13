@@ -15,6 +15,7 @@ export type WorkspaceWithTeams = Workspace & {
 export type Team = {
   id: string;
   title: string;
+  description: string | null;
   workspaceId: string;
 };
 

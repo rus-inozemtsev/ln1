@@ -5,6 +5,7 @@ import { T } from "@/lib/i18n";
 import { PageHeader } from "@/components/page-header";
 
 const SETTINGS_PAGES = [
+  { slug: "general", title: "General" },
   { slug: "status", title: "Statuses" },
   { slug: "telegram", title: "Telegram" },
 ];

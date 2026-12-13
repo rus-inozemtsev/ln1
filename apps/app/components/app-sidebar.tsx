@@ -76,6 +76,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       },
       { title: t("Team issues"), url: `/${workspaceId}/${team.id}`, icon: <ListTodoIcon /> },
       { title: t("Board"), url: `/${workspaceId}/${team.id}/board`, icon: <KanbanIcon /> },
+      { title: t("Documents"), url: `/${workspaceId}/${team.id}/folder`, icon: <FileTextIcon /> },
       { title: t("Settings"), url: `/${workspaceId}/${team.id}/settings`, icon: <SettingsIcon /> },
     ],
   }))

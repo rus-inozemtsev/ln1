@@ -13,11 +13,11 @@ import {
 import type { FolderSummary } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 
-/** The API space, page URL base and top-level title of the workspace's or the user's personal documents. */
-export function driveSpace(workspaceId: string, personal: boolean) {
-  return personal
-    ? { space: "personal", base: `/${workspaceId}/personal`, rootTitle: "Personal documents" }
-    : { space: workspaceId, base: `/${workspaceId}`, rootTitle: "Documents" };
+/** The API space, page URL base and top-level title of the workspace's, a team's or the user's personal documents. */
+export function driveSpace(workspaceId: string, personal: boolean, teamId?: string) {
+  if (personal) return { space: "personal", base: `/${workspaceId}/personal`, rootTitle: "Personal documents" };
+  if (teamId) return { space: `team-${teamId}`, base: `/${workspaceId}/${teamId}`, rootTitle: "Team documents" };
+  return { space: workspaceId, base: `/${workspaceId}`, rootTitle: "Documents" };
 }
 
 /** Top level › folders › `current` (a document's title); the last item is the open page. */
