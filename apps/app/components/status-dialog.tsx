@@ -1,8 +1,9 @@
 "use client";
 
 import { PencilIcon, PlusIcon } from "lucide-react";
-import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -40,89 +41,110 @@ export function StatusDialog({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const isEdit = status !== undefined;
-  const failMessage = isEdit ? t("Could not save status") : t("Could not create status");
+  const failMessage = isEdit
+    ? t("Could not save status")
+    : t("Could not create status");
 
-  function onOpenChange(next: boolean) {
+  let submitLabel: string;
+  if (isEdit) {
+    submitLabel = pending ? t("Saving…") : t("Save");
+  } else {
+    submitLabel = pending ? t("Creating…") : t("Create");
+  }
+
+  const onOpenChange = useCallback((next: boolean) => {
     setOpen(next);
     if (!next) {
       setError(null);
       setPending(false);
     }
-  }
+  }, []);
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const title = String(new FormData(e.currentTarget).get("title") ?? "").trim();
-    if (!title) {
-      setError(t("Title is required"));
-      return;
-    }
-    setPending(true);
-    setError(null);
+  const onSubmit = useCallback(
+    async (e: FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const title = String(
+        new FormData(e.currentTarget).get("title") ?? ""
+      ).trim();
+      if (!title) {
+        setError(t("Title is required"));
+        return;
+      }
+      setPending(true);
+      setError(null);
 
-    const base = `/api/workspace/${workspaceId}/team/${teamId}/status`;
-    let res: Response;
-    try {
-      res = await fetch(isEdit ? `${base}/${status.id}` : base, {
-        method: isEdit ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title }),
-      });
-    } catch {
-      setError(failMessage);
-      setPending(false);
-      return;
-    }
+      const base = `/api/workspace/${workspaceId}/team/${teamId}/status`;
+      let res: Response;
+      try {
+        res = await fetch(isEdit ? `${base}/${status.id}` : base, {
+          method: isEdit ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title }),
+        });
+      } catch {
+        setError(failMessage);
+        setPending(false);
+        return;
+      }
 
-    if (res.status === 401) {
-      router.replace("/signin");
-      return;
-    }
-    if (!res.ok) {
-      setError(
-        res.status === 404 ? (isEdit ? t("Status not found") : t("Team not found")) : failMessage,
-      );
-      setPending(false);
-      return;
-    }
-    onOpenChange(false);
-    onSaved();
-  }
+      if (res.status === 401) {
+        router.replace("/signin");
+        return;
+      }
+      if (!res.ok) {
+        const notFoundMessage = isEdit
+          ? t("Status not found")
+          : t("Team not found");
+        setError(res.status === 404 ? notFoundMessage : failMessage);
+        setPending(false);
+        return;
+      }
+      onOpenChange(false);
+      onSaved();
+    },
+    [
+      failMessage,
+      isEdit,
+      onOpenChange,
+      onSaved,
+      router,
+      status,
+      t,
+      teamId,
+      workspaceId,
+    ]
+  );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogTrigger render={<Button size="sm" variant="ghost" />}>
         {isEdit ? <PencilIcon /> : <PlusIcon />}
         {isEdit ? t("Edit") : t("New status")}
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        <form className="flex flex-col gap-4" onSubmit={onSubmit}>
           <DialogHeader>
-            <DialogTitle>{isEdit ? t("Edit status") : t("Create status")}</DialogTitle>
+            <DialogTitle>
+              {isEdit ? t("Edit status") : t("Create status")}
+            </DialogTitle>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
             {t("Title")}
             <input
+              autoFocus
+              className={inputClass}
+              defaultValue={status?.title}
               name="title"
               required
-              autoFocus
-              defaultValue={status?.title}
-              className={inputClass}
             />
           </label>
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error ? <p className="text-destructive text-sm">{error}</p> : null}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>
+            <DialogClose render={<Button type="button" variant="outline" />}>
               {t("Cancel")}
             </DialogClose>
-            <Button type="submit" disabled={pending}>
-              {isEdit
-                ? pending
-                  ? t("Saving…")
-                  : t("Save")
-                : pending
-                  ? t("Creating…")
-                  : t("Create")}
+            <Button disabled={pending} type="submit">
+              {submitLabel}
             </Button>
           </DialogFooter>
         </form>

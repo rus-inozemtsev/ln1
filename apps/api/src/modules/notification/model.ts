@@ -1,4 +1,5 @@
-import { t, type UnwrapSchema } from "elysia";
+import type { UnwrapSchema } from "elysia";
+import { t } from "elysia";
 
 export const NotificationModel = {
   /** One team's, one workspace's (its teams' included) or, with neither, all of them. */
@@ -9,5 +10,7 @@ export const NotificationModel = {
 } as const;
 
 export type NotificationModel = {
-  [k in keyof typeof NotificationModel]: UnwrapSchema<(typeof NotificationModel)[k]>;
+  [k in keyof typeof NotificationModel]: UnwrapSchema<
+    (typeof NotificationModel)[k]
+  >;
 };

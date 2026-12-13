@@ -9,12 +9,14 @@ export const notificationController = new Elysia({ prefix: "/notification" })
     auth: true,
     query: NotificationModel.scope,
   })
-  .get("/unread", ({ user }) => NotificationService.unread(user.id), { auth: true })
+  .get("/unread", ({ user }) => NotificationService.unread(user.id), {
+    auth: true,
+  })
   .post(
     "/read",
     async ({ user, body, status }) => {
       await NotificationService.markRead(user.id, body);
       return status(204);
     },
-    { auth: true, body: NotificationModel.scope },
+    { auth: true, body: NotificationModel.scope }
   );

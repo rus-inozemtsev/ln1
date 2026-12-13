@@ -1,4 +1,10 @@
-import { pgTable, text, index, uniqueIndex, timestamp } from "drizzle-orm/pg-core";
+import {
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 import { oauthClient } from "@/db/schema/oauth-client";
 import { oauthResource } from "@/db/schema/oauth-resource";
 
@@ -18,9 +24,9 @@ export const oauthClientResource = pgTable(
   (table) => [
     uniqueIndex("oauthClientResource_clientId_resourceId_uidx").on(
       table.clientId,
-      table.resourceId,
+      table.resourceId
     ),
     index("oauthClientResource_clientId_idx").on(table.clientId),
     index("oauthClientResource_resourceId_idx").on(table.resourceId),
-  ],
+  ]
 );

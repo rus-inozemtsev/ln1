@@ -8,22 +8,29 @@ export const driveController = new Elysia({ prefix: "/drive/:space" })
   .use(authService)
   .get(
     "/folder/:folderId?",
-    ({ user, params }) => DriveService.listFolder(params.space, params.folderId ?? null, user.id),
-    { auth: true },
+    ({ user, params }) =>
+      DriveService.listFolder(params.space, params.folderId ?? null, user.id),
+    { auth: true }
   )
   .post(
     "/folder",
-    ({ user, params, body }) => DriveService.createFolder(params.space, user.id, body),
+    ({ user, params, body }) =>
+      DriveService.createFolder(params.space, user.id, body),
     {
       auth: true,
       body: DriveModel.folderBody,
-    },
+    }
   )
   .patch(
     "/folder/:folderId",
     ({ user, params, body }) =>
-      DriveService.renameFolder(params.space, params.folderId, user.id, body.title),
-    { auth: true, body: DriveModel.renameBody },
+      DriveService.renameFolder(
+        params.space,
+        params.folderId,
+        user.id,
+        body.title
+      ),
+    { auth: true, body: DriveModel.renameBody }
   )
   .delete(
     "/folder/:folderId",
@@ -31,29 +38,40 @@ export const driveController = new Elysia({ prefix: "/drive/:space" })
       await DriveService.removeFolder(params.space, params.folderId, user.id);
       return status(204);
     },
-    { auth: true },
+    { auth: true }
   )
   .post(
     "/document",
-    ({ user, params, body }) => DriveService.createDocument(params.space, user.id, body),
-    { auth: true, body: DriveModel.documentBody },
+    ({ user, params, body }) =>
+      DriveService.createDocument(params.space, user.id, body),
+    { auth: true, body: DriveModel.documentBody }
   )
   .get(
     "/document/:documentId",
-    ({ user, params }) => DriveService.getDocument(params.space, params.documentId, user.id),
-    { auth: true },
+    ({ user, params }) =>
+      DriveService.getDocument(params.space, params.documentId, user.id),
+    { auth: true }
   )
   .patch(
     "/document/:documentId",
     ({ user, params, body }) =>
-      DriveService.updateDocument(params.space, params.documentId, user.id, body),
-    { auth: true, body: DriveModel.documentUpdateBody },
+      DriveService.updateDocument(
+        params.space,
+        params.documentId,
+        user.id,
+        body
+      ),
+    { auth: true, body: DriveModel.documentUpdateBody }
   )
   .delete(
     "/document/:documentId",
     async ({ user, params, status }) => {
-      await DriveService.removeDocument(params.space, params.documentId, user.id);
+      await DriveService.removeDocument(
+        params.space,
+        params.documentId,
+        user.id
+      );
       return status(204);
     },
-    { auth: true },
+    { auth: true }
   );

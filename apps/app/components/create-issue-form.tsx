@@ -1,16 +1,17 @@
 "use client";
 
-import { use, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { MemberPicker } from "@/components/member-picker";
+import type { ChangeEvent, FormEvent } from "react";
+import { use, useCallback, useId, useState } from "react";
 import { MarkdownEditor } from "@/components/markdown-editor";
+import { MemberPicker } from "@/components/member-picker";
+import { PageHeader } from "@/components/page-header";
 import { ProjectSelect } from "@/components/project-select";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Issue, Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
-import { PageHeader } from "@/components/page-header";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -26,67 +27,110 @@ export function CreateIssueForm({
   const t = useT();
   const [description, setDescription] = useState("");
   // undefined until picked: the API then assigns the creator, so show the signed-in user.
-  const [assigneeId, setAssigneeId] = useState<string | null | undefined>(undefined);
+  const [assigneeId, setAssigneeId] = useState<string | null | undefined>(
+    undefined
+  );
   const [projectId, setProjectId] = useState<string | null>(null);
   // `?status=` comes from a board column's or status group's "+".
-  const [statusId, setStatusId] = useState<string | null>(useSearchParams().get("status"));
-  const { data: statuses } = useApi<Status[]>(
-    `/api/workspace/${workspaceId}/team/${teamId}/status`,
+  const [statusId, setStatusId] = useState<string | null>(
+    useSearchParams().get("status")
   );
-  const { data: session } = useApi<{ user: { id: string } } | null>("/api/auth/get-session");
+  const { data: statuses } = useApi<Status[]>(
+    `/api/workspace/${workspaceId}/team/${teamId}/status`
+  );
+  const { data: session } = useApi<{ user: { id: string } } | null>(
+    "/api/auth/get-session"
+  );
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const teamUrl = `/${workspaceId}/${teamId}`;
+  const projectSelectId = useId();
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const title = String(new FormData(e.currentTarget).get("title") ?? "").trim();
-    if (!title) {
-      setError(t("Title is required"));
-      return;
-    }
-    setPending(true);
-    setError(null);
+  const onStatusChange = useCallback(
+    (e: ChangeEvent<HTMLSelectElement>) => setStatusId(e.target.value || null),
+    []
+  );
 
-    let res: Response;
-    try {
-      res = await fetch(`/api/workspace/${workspaceId}/team/${teamId}/issue`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description, assigneeId, projectId, statusId }),
-      });
-    } catch {
-      setError(t("Could not create issue"));
-      setPending(false);
-      return;
-    }
+  const onSubmit = useCallback(
+    async (e: FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const title = String(
+        new FormData(e.currentTarget).get("title") ?? ""
+      ).trim();
+      if (!title) {
+        setError(t("Title is required"));
+        return;
+      }
+      setPending(true);
+      setError(null);
 
-    if (res.status === 401) {
-      router.replace("/signin");
-      return;
-    }
-    if (!res.ok) {
-      setError(res.status === 404 ? t("Team not found") : t("Could not create issue"));
-      setPending(false);
-      return;
-    }
-    const issue: Issue = await res.json();
-    router.push(`${teamUrl}/${issue.id}`);
-  }
+      let res: Response;
+      try {
+        res = await fetch(
+          `/api/workspace/${workspaceId}/team/${teamId}/issue`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title,
+              description,
+              assigneeId,
+              projectId,
+              statusId,
+            }),
+          }
+        );
+      } catch {
+        setError(t("Could not create issue"));
+        setPending(false);
+        return;
+      }
+
+      if (res.status === 401) {
+        router.replace("/signin");
+        return;
+      }
+      if (!res.ok) {
+        setError(
+          res.status === 404 ? t("Team not found") : t("Could not create issue")
+        );
+        setPending(false);
+        return;
+      }
+      const issue: Issue = await res.json();
+      router.push(`${teamUrl}/${issue.id}`);
+    },
+    [
+      assigneeId,
+      description,
+      projectId,
+      router,
+      statusId,
+      t,
+      teamId,
+      teamUrl,
+      workspaceId,
+    ]
+  );
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <PageHeader crumbs={[{ title: t("Issues"), href: teamUrl }, { title: t("New issue") }]} />
+    <form className="flex flex-col gap-4" onSubmit={onSubmit}>
+      <PageHeader
+        crumbs={[
+          { title: t("Issues"), href: teamUrl },
+          { title: t("New issue") },
+        ]}
+      />
       <label className="flex flex-col gap-1.5 text-sm">
         {t("Title")}
-        <input name="title" required autoFocus className={inputClass} />
+        <input autoFocus className={inputClass} name="title" required />
       </label>
       <label className="flex flex-col gap-1.5 text-sm">
         {t("Status")}
         <select
-          value={statusId ?? ""}
-          onChange={(e) => setStatusId(e.target.value || null)}
           className={inputClass}
+          onChange={onStatusChange}
+          value={statusId ?? ""}
         >
           <option value="">{t("No status")}</option>
           {statuses?.map((status) => (
@@ -100,34 +144,40 @@ export function CreateIssueForm({
         {t("Assignee")}
         <MemberPicker
           label={t("Assignee")}
-          placeholder={t("Unassigned")}
-          workspaceId={workspaceId}
-          value={assigneeId === undefined ? (session?.user.id ?? null) : assigneeId}
           onChange={setAssigneeId}
+          placeholder={t("Unassigned")}
+          value={
+            assigneeId === undefined ? (session?.user.id ?? null) : assigneeId
+          }
+          workspaceId={workspaceId}
         />
       </div>
-      <label className="flex flex-col gap-1.5 text-sm">
+      <label
+        className="flex flex-col gap-1.5 text-sm"
+        htmlFor={projectSelectId}
+      >
         {t("Project")}
         <ProjectSelect
-          workspaceId={workspaceId}
+          className={inputClass}
+          id={projectSelectId}
+          onChange={setProjectId}
           teamId={teamId}
           value={projectId}
-          onChange={setProjectId}
-          className={inputClass}
+          workspaceId={workspaceId}
         />
       </label>
       <div className="flex flex-col gap-1.5 text-sm">
         {t("Description (optional)")}
-        <div className="min-h-40 rounded-md border border-input px-3 py-2">
+        <div className="border-input min-h-40 rounded-md border px-3 py-2">
           <MarkdownEditor onChange={setDescription} />
         </div>
       </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
+      {error ? <p className="text-destructive text-sm">{error}</p> : null}
       <div className="flex justify-end gap-2">
-        <Link href={teamUrl} className={buttonVariants({ variant: "outline" })}>
+        <Link className={buttonVariants({ variant: "outline" })} href={teamUrl}>
           {t("Cancel")}
         </Link>
-        <Button type="submit" disabled={pending}>
+        <Button disabled={pending} type="submit">
           {pending ? t("Creating…") : t("Create")}
         </Button>
       </div>

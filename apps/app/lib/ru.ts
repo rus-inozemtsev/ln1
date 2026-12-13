@@ -10,7 +10,8 @@ export const ru: Record<string, string> = {
     "Её задачи, статусы и документы удалятся навсегда. Это нельзя отменить.",
   "Could not delete team": "Не удалось удалить команду",
   "Delete team": "Удалить команду",
-  "To confirm, type the team's title:": "Для подтверждения введите название команды:",
+  "To confirm, type the team's title:":
+    "Для подтверждения введите название команды:",
   "Team documents": "Документы команды",
   "Could not load team.": "Не удалось загрузить команду.",
   "Profile settings": "Настройки профиля",
@@ -59,7 +60,8 @@ export const ru: Record<string, string> = {
   "Delete folder": "Удалить папку",
   "Delete “{title}”? Everything inside it is deleted too. This cannot be undone.":
     "Удалить «{title}»? Всё её содержимое тоже будет удалено. Это действие нельзя отменить.",
-  "Delete “{title}”? This cannot be undone.": "Удалить «{title}»? Это действие нельзя отменить.",
+  "Delete “{title}”? This cannot be undone.":
+    "Удалить «{title}»? Это действие нельзя отменить.",
   "Deleting…": "Удаление…",
   Deny: "Отклонить",
   Documents: "Документы",
@@ -117,10 +119,12 @@ export const ru: Record<string, string> = {
   "5 GB storage": "5 ГБ на диске",
   "80 GB storage": "80 ГБ на диске",
   "Priority support in Telegram": "Приоритетная поддержка в Telegram",
-  "Storage limited only by your server": "Место ограничено только вашим сервером",
+  "Storage limited only by your server":
+    "Место ограничено только вашим сервером",
   "Community support": "Поддержка сообщества",
   "We host it, you just work": "Мы размещаем, вы просто работаете",
-  "Everything in Cloud, with more room and help": "Всё из Cloud, плюс больше места и поддержки",
+  "Everything in Cloud, with more room and help":
+    "Всё из Cloud, плюс больше места и поддержки",
   "Everything in Cloud, on your own servers": "Всё из Cloud, на ваших серверах",
   Free: "Бесплатно",
   "/month": "/мес",
@@ -130,11 +134,15 @@ export const ru: Record<string, string> = {
   "We use only essential cookies: to keep you signed in and remember your settings. No ads or tracking.":
     "Мы используем только необходимые куки: чтобы вы оставались в системе и чтобы запомнить ваши настройки. Без рекламы и трекинга.",
   "Got it": "Понятно",
-  "One place for all of your company's work": "Одно место для всей работы компании",
-  "Each team with its own statuses and board": "У каждой команды свои статусы и доска",
+  "One place for all of your company's work":
+    "Одно место для всей работы компании",
+  "Each team with its own statuses and board":
+    "У каждой команды свои статусы и доска",
   "A list and a kanban board of tasks": "Список задач и канбан-доска",
-  "Specs and notes right next to the issues": "Спеки и заметки рядом с задачами",
-  "Mark up screenshots right in the issue": "Пометки на скриншотах прямо в задаче",
+  "Specs and notes right next to the issues":
+    "Спеки и заметки рядом с задачами",
+  "Mark up screenshots right in the issue":
+    "Пометки на скриншотах прямо в задаче",
   "Claude and other agents work with your issues":
     "Claude и другие агенты работают с вашими задачами",
   "Issue updates in your team chat": "Обновления задач в чате команды",
@@ -229,7 +237,8 @@ export const ru: Record<string, string> = {
     "Изменить это могут только администраторы рабочего пространства",
   Unlink: "Отвязать",
   "Unlink chat": "Отвязать чат",
-  "Unlink “{title}”? The bot will leave the group.": "Отвязать «{title}»? Бот выйдет из группы.",
+  "Unlink “{title}”? The bot will leave the group.":
+    "Отвязать «{title}»? Бот выйдет из группы.",
   "Link a Telegram group so the ln1 bot can work in it. Telegram will ask which group to add the bot to.":
     "Привяжите группу в Telegram, чтобы в ней работал бот ln1. Telegram спросит, в какую группу добавить бота.",
   "Link Telegram chat": "Привязать Telegram-чат",

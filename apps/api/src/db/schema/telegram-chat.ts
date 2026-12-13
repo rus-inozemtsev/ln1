@@ -1,7 +1,7 @@
-import { pgTable, text, uniqueIndex, timestamp } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
-import { workspace } from "@/db/schema/workspace";
+import { pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { team } from "@/db/schema/team";
+import { workspace } from "@/db/schema/workspace";
 
 /** A Telegram group linked to a workspace (`teamId` null) or to one of its teams. */
 export const telegramChat = pgTable(
@@ -27,5 +27,5 @@ export const telegramChat = pgTable(
     uniqueIndex("telegram_chat_workspace_idx")
       .on(table.workspaceId)
       .where(sql`${table.teamId} IS NULL`),
-  ],
+  ]
 );

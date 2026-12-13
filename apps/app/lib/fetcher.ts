@@ -4,7 +4,10 @@ import { ApiError } from "@/lib/api-error";
 export async function fetcher<T>(url: string): Promise<T> {
   const res = await fetch(url, { credentials: "same-origin" });
   if (!res.ok) {
-    throw new ApiError(res.status, (await res.text().catch(() => "")) || res.statusText);
+    throw new ApiError(
+      res.status,
+      (await res.text().catch(() => "")) || res.statusText
+    );
   }
   return res.json() as Promise<T>;
 }

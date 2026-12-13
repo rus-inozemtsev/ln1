@@ -1,23 +1,24 @@
 "use client";
 
+import type { DragEndEvent } from "@dnd-kit/core";
 import {
+  closestCenter,
   DndContext,
   KeyboardSensor,
   PointerSensor,
-  closestCenter,
   useSensor,
   useSensors,
-  type DragEndEvent,
 } from "@dnd-kit/core";
 import {
-  SortableContext,
   arrayMove,
+  SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
+import { useCallback } from "react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -43,26 +44,40 @@ export function SortableList<T extends { id: string }>({
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
-  function onDragEnd({ active, over }: DragEndEvent) {
-    if (!over || active.id === over.id) return;
-    onReorder(
-      arrayMove(
-        items,
-        items.findIndex((i) => i.id === active.id),
-        items.findIndex((i) => i.id === over.id),
-      ),
-    );
-  }
+  const onDragEnd = useCallback(
+    ({ active, over }: DragEndEvent) => {
+      if (!over || active.id === over.id) {
+        return;
+      }
+      onReorder(
+        arrayMove(
+          items,
+          items.findIndex((i) => i.id === active.id),
+          items.findIndex((i) => i.id === over.id)
+        )
+      );
+    },
+    [items, onReorder]
+  );
 
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+    <DndContext
+      collisionDetection={closestCenter}
+      onDragEnd={onDragEnd}
+      sensors={sensors}
+    >
       <SortableContext items={items} strategy={verticalListSortingStrategy}>
         <ul className={cn("flex flex-col", !flat && "gap-2")}>
           {items.map((item) => (
-            <SortableRow key={item.id} id={item.id} label={label(item)} flat={flat}>
+            <SortableRow
+              flat={flat}
+              id={item.id}
+              key={item.id}
+              label={label(item)}
+            >
               {children(item)}
             </SortableRow>
           ))}
@@ -95,19 +110,19 @@ function SortableRow({
   const t = useT();
   return (
     <li
+      className={cn(
+        "bg-background relative flex items-center overflow-hidden rounded-lg text-sm font-medium",
+        !flat && "border",
+        isDragging && "z-10 shadow-md"
+      )}
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn(
-        "relative flex items-center overflow-hidden rounded-lg bg-background text-sm font-medium",
-        !flat && "border",
-        isDragging && "z-10 shadow-md",
-      )}
     >
       <button
+        aria-label={t("Reorder {label}", { label })}
+        className="text-muted-foreground hover:bg-muted ml-2 shrink-0 cursor-grab touch-none rounded p-1 active:cursor-grabbing"
         ref={setActivatorNodeRef}
         type="button"
-        aria-label={t("Reorder {label}", { label })}
-        className="ml-2 shrink-0 cursor-grab touch-none rounded p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing"
         {...attributes}
         {...listeners}
       >

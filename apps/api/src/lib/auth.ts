@@ -1,7 +1,7 @@
+import { mcp } from "@better-auth/mcp";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { jwt, openAPI } from "better-auth/plugins";
-import { mcp } from "@better-auth/mcp";
 import { db } from "@/db";
 import * as schema from "@/db/tables";
 import { env } from "@/lib/env";
@@ -18,8 +18,14 @@ export const auth = betterAuth({
     autoSignIn: true,
   },
   socialProviders: {
-    github: { clientId: env.githubClientId, clientSecret: env.githubClientSecret },
-    google: { clientId: env.googleClientId, clientSecret: env.googleClientSecret },
+    github: {
+      clientId: env.githubClientId,
+      clientSecret: env.githubClientSecret,
+    },
+    google: {
+      clientId: env.googleClientId,
+      clientSecret: env.googleClientSecret,
+    },
   },
   emailVerification: {
     sendOnSignUp: true,
@@ -28,7 +34,7 @@ export const auth = betterAuth({
       await sendEmail(
         user.email,
         "Confirm your LN1 email",
-        `<p>Welcome to LN1!</p><p><a href="${url}">Confirm your email</a></p>`,
+        `<p>Welcome to LN1!</p><p><a href="${url}">Confirm your email</a></p>`
       );
     },
   },
@@ -52,7 +58,9 @@ export const auth = betterAuth({
   advanced: {
     // X-Forwarded-For arrives as "client, traefik, ..." (Traefik and the Next.js rewrite
     // each add a hop). Trust private Docker hops so the client IP is the first public one.
-    ipAddress: { trustedProxies: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"] },
+    ipAddress: {
+      trustedProxies: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"],
+    },
   },
   // BETTER_AUTH_URL, BETTER_AUTH_SECRET and BETTER_AUTH_TRUSTED_ORIGINS are read from env.
 });

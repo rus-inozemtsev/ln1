@@ -1,8 +1,9 @@
-import { status } from "elysia";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { status } from "elysia";
 import { db } from "@/db";
 import { comment, issue, user as userTable } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
+import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
 import { FileService } from "@/modules/file/service";
 import type { IssueModel } from "@/modules/issue/model";
@@ -27,30 +28,57 @@ const issueColumns = {
 async function checkLinks(
   workspaceId: string,
   teamId: string,
-  ids: { assigneeId?: string | null; projectId?: string | null; statusId?: string | null },
+  ids: {
+    assigneeId?: string | null;
+    projectId?: string | null;
+    statusId?: string | null;
+  }
 ) {
-  if (ids.assigneeId != null && !(await WorkspaceService.isMember(workspaceId, ids.assigneeId))) {
+  if (
+    ids.assigneeId !== null &&
+    ids.assigneeId !== undefined &&
+    !(await WorkspaceService.isMember(workspaceId, ids.assigneeId))
+  ) {
     throw status(422, "Assignee is not a workspace member");
   }
-  if (ids.projectId != null && !(await ProjectService.hasTeam(ids.projectId, teamId))) {
+  if (
+    ids.projectId !== null &&
+    ids.projectId !== undefined &&
+    !(await ProjectService.hasTeam(ids.projectId, teamId))
+  ) {
     throw status(422, "Project does not include this team");
   }
-  if (ids.statusId != null && !(await StatusService.isTeamStatus(teamId, ids.statusId))) {
+  if (
+    ids.statusId !== null &&
+    ids.statusId !== undefined &&
+    !(await StatusService.isTeamStatus(teamId, ids.statusId))
+  ) {
     throw status(422, "Unknown status");
   }
 }
 
 /** The issue of a team the user can open; 404 otherwise. */
-async function findIssue(workspaceId: string, teamId: string, issueId: string, userId: string) {
+async function findIssue(
+  workspaceId: string,
+  teamId: string,
+  issueId: string,
+  userId: string
+) {
   const found = await TeamService.find(workspaceId, teamId, userId);
   const [row] = isUuid(issueId)
     ? await db
-        .select({ id: issue.id, title: issue.title, description: issue.description })
+        .select({
+          id: issue.id,
+          title: issue.title,
+          description: issue.description,
+        })
         .from(issue)
         .where(and(eq(issue.id, issueId), eq(issue.teamId, found.id)))
         .limit(1)
     : [];
-  if (!row) throw status(404, "Not Found");
+  if (!row) {
+    throw status(404, "Not Found");
+  }
   return row;
 }
 
@@ -59,7 +87,7 @@ export abstract class IssueService {
     workspaceId: string,
     teamId: string,
     userId: string,
-    body: IssueModel["createBody"],
+    body: IssueModel["createBody"]
   ) {
     const found = await TeamService.find(workspaceId, teamId, userId);
     const title = requireTitle(body.title);
@@ -68,31 +96,40 @@ export abstract class IssueService {
     const assigneeId = body.assigneeId === undefined ? userId : body.assigneeId;
     const projectId = body.projectId ?? null;
     const statusId = body.statusId ?? null;
-    await checkLinks(workspaceId, found.id, { assigneeId, projectId, statusId });
-    const [created] = await db
-      .insert(issue)
-      .values({
-        title,
-        description,
-        teamId: found.id,
-        creatorId: userId,
-        assigneeId,
-        projectId,
-        statusId,
-        // New issues go last.
-        position: sql`(SELECT coalesce(max(${issue.position}), -1) + 1 FROM ${issue})`,
-      })
-      .returning(issueColumns);
+    await checkLinks(workspaceId, found.id, {
+      assigneeId,
+      projectId,
+      statusId,
+    });
+    const created = one(
+      await db
+        .insert(issue)
+        .values({
+          title,
+          description,
+          teamId: found.id,
+          creatorId: userId,
+          assigneeId,
+          projectId,
+          statusId,
+          // New issues go last.
+          position: sql`(SELECT coalesce(max(${issue.position}), -1) + 1 FROM ${issue})`,
+        })
+        .returning(issueColumns)
+    );
     // Not awaited: Telegram being slow or down must not delay or fail the creation.
-    void TelegramService.notifyIssueCreated(workspaceId, created!).catch((err) =>
-      console.error("Telegram notify failed:", err instanceof Error ? err.message : err),
+    void TelegramService.notifyIssueCreated(workspaceId, created).catch((err) =>
+      console.error(
+        "Telegram notify failed:",
+        err instanceof Error ? err.message : err
+      )
     );
     await NotificationService.notifyMembers(workspaceId, found.id, {
       type: "issue_created",
-      title: created!.title,
-      url: `/${workspaceId}/${found.id}/${created!.id}`,
+      title: created.title,
+      url: `/${workspaceId}/${found.id}/${created.id}`,
     });
-    return created!;
+    return created;
   }
 
   /** The listed issues swap the positions they already hold, so the team's other issues keep their place. */
@@ -100,12 +137,18 @@ export abstract class IssueService {
     workspaceId: string,
     teamId: string,
     userId: string,
-    body: IssueModel["orderBody"],
+    body: IssueModel["orderBody"]
   ) {
     const found = await TeamService.find(workspaceId, teamId, userId);
-    if (new Set(body.ids).size !== body.ids.length) throw status(422, "Duplicate ids");
+    if (new Set(body.ids).size !== body.ids.length) {
+      throw status(422, "Duplicate ids");
+    }
     const { statusId } = body;
-    if (statusId != null && !(await StatusService.isTeamStatus(found.id, statusId))) {
+    if (
+      statusId !== null &&
+      statusId !== undefined &&
+      !(await StatusService.isTeamStatus(found.id, statusId))
+    ) {
       throw status(422, "Unknown status");
     }
     const rows = body.ids.length
@@ -114,19 +157,36 @@ export abstract class IssueService {
           .from(issue)
           .where(and(eq(issue.teamId, found.id), inArray(issue.id, body.ids)))
       : [];
-    if (rows.length !== body.ids.length) throw status(422, "Unknown issue");
+    if (rows.length !== body.ids.length) {
+      throw status(422, "Unknown issue");
+    }
     const positions = rows.map((r) => r.position).sort((a, b) => a - b);
     await db.transaction(async (tx) => {
-      for (const [i, id] of body.ids.entries()) {
-        await tx.update(issue).set({ position: positions[i]!, statusId }).where(eq(issue.id, id));
-      }
+      await Promise.all(
+        body.ids.map((id, i) =>
+          tx
+            .update(issue)
+            .set({ position: positions[i], statusId })
+            .where(eq(issue.id, id))
+        )
+      );
     });
   }
 
-  static async get(workspaceId: string, teamId: string, issueId: string, userId: string) {
+  static async get(
+    workspaceId: string,
+    teamId: string,
+    issueId: string,
+    userId: string
+  ) {
     const found = await findIssue(workspaceId, teamId, issueId, userId);
-    const [row] = await db.select(issueColumns).from(issue).where(eq(issue.id, found.id)).limit(1);
-    return row!;
+    return one(
+      await db
+        .select(issueColumns)
+        .from(issue)
+        .where(eq(issue.id, found.id))
+        .limit(1)
+    );
   }
 
   /** Only the fields in the body change (undefined = keep); null clears. */
@@ -135,34 +195,57 @@ export abstract class IssueService {
     teamId: string,
     issueId: string,
     userId: string,
-    body: IssueModel["updateBody"],
+    body: IssueModel["updateBody"]
   ) {
     const found = await TeamService.find(workspaceId, teamId, userId);
-    if (!isUuid(issueId)) throw status(404, "Not Found");
-    const title = body.title === undefined ? undefined : requireTitle(body.title);
-    const description =
-      body.description === undefined
-        ? undefined
-        : body.description.trim()
-          ? body.description
-          : null;
+    if (!isUuid(issueId)) {
+      throw status(404, "Not Found");
+    }
+    const title =
+      body.title === undefined ? undefined : requireTitle(body.title);
+    let description: string | null | undefined;
+    if (body.description !== undefined) {
+      description = body.description.trim() ? body.description : null;
+    }
     const { statusId, assigneeId, projectId } = body;
-    await checkLinks(workspaceId, found.id, { assigneeId, projectId, statusId });
+    await checkLinks(workspaceId, found.id, {
+      assigneeId,
+      projectId,
+      statusId,
+    });
     const before = await findIssue(workspaceId, teamId, issueId, userId);
     const [updated] = await db
       .update(issue)
       // updatedAt keeps the set non-empty when the body changes nothing.
-      .set({ title, description, statusId, assigneeId, projectId, updatedAt: new Date() })
+      .set({
+        title,
+        description,
+        statusId,
+        assigneeId,
+        projectId,
+        updatedAt: new Date(),
+      })
       .where(eq(issue.id, before.id))
       .returning(issueColumns);
-    if (!updated) throw status(404, "Not Found");
+    if (!updated) {
+      throw status(404, "Not Found");
+    }
     if (description !== undefined) {
-      await FileService.removeUnlinked(workspaceId, before.description, description);
+      await FileService.removeUnlinked(
+        workspaceId,
+        before.description,
+        description
+      );
     }
     return updated;
   }
 
-  static async listComments(workspaceId: string, teamId: string, issueId: string, userId: string) {
+  static async listComments(
+    workspaceId: string,
+    teamId: string,
+    issueId: string,
+    userId: string
+  ) {
     const found = await findIssue(workspaceId, teamId, issueId, userId);
     return db
       .select({
@@ -183,19 +266,27 @@ export abstract class IssueService {
     teamId: string,
     issueId: string,
     userId: string,
-    body: string,
+    body: string
   ) {
     const found = await findIssue(workspaceId, teamId, issueId, userId);
     const text = body.trim();
-    if (!text) throw status(422, "Comment is required");
-    const [created] = await db
-      .insert(comment)
-      .values({ body: text, issueId: found.id, userId })
-      .returning({ id: comment.id, body: comment.body, createdAt: comment.createdAt });
+    if (!text) {
+      throw status(422, "Comment is required");
+    }
+    const created = one(
+      await db
+        .insert(comment)
+        .values({ body: text, issueId: found.id, userId })
+        .returning({
+          id: comment.id,
+          body: comment.body,
+          createdAt: comment.createdAt,
+        })
+    );
     await NotificationService.notifyMembers(workspaceId, teamId, {
       type: "comment_created",
       title: found.title,
-      url: `/${workspaceId}/${teamId}/${found.id}#comment-${created!.id}`,
+      url: `/${workspaceId}/${teamId}/${found.id}#comment-${created.id}`,
     });
     // MCP's in-process user carries only an id, so read the name.
     const [author] = await db
@@ -203,6 +294,6 @@ export abstract class IssueService {
       .from(userTable)
       .where(eq(userTable.id, userId))
       .limit(1);
-    return { ...created!, userId, userName: author?.name ?? "" };
+    return { ...created, userId, userName: author?.name ?? "" };
   }
 }

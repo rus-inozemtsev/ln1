@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { useEffect } from "react";
 import type { Workspace, WorkspaceWithTeams } from "@/lib/api-types";
 import { useApi } from "@/lib/use-api";
 
@@ -17,24 +17,33 @@ export function RequireWorkspace() {
   const { workspaceId } = useParams<{ workspaceId?: string }>();
   const { data: workspaces } = useApi<Workspace[]>("/api/workspace");
   const { data: workspace } = useApi<WorkspaceWithTeams>(
-    workspaceId ? `/api/workspace/${workspaceId}` : null,
+    workspaceId ? `/api/workspace/${workspaceId}` : null
   );
   const noWorkspace = workspaces?.length === 0;
   const noTeam = workspace?.teams.length === 0;
 
   useEffect(() => {
-    if (noWorkspace) router.replace("/workspace/new");
-    else if (noTeam) router.replace(`/${workspaceId}/team/new`);
+    if (noWorkspace) {
+      router.replace("/workspace/new");
+    } else if (noTeam) {
+      router.replace(`/${workspaceId}/team/new`);
+    }
   }, [noWorkspace, noTeam, workspaceId, router]);
 
   useEffect(() => {
-    if (workspace) localStorage.setItem(LAST_WORKSPACE, workspace.id);
+    if (workspace) {
+      localStorage.setItem(LAST_WORKSPACE, workspace.id);
+    }
   }, [workspace]);
 
   useEffect(() => {
-    if (workspaceId || !workspaces?.length) return;
+    if (workspaceId || !workspaces?.length) {
+      return;
+    }
     // The API lists workspaces oldest first; the saved one may be gone (left or deleted).
-    const last = workspaces.find((w) => w.id === localStorage.getItem(LAST_WORKSPACE));
+    const last = workspaces.find(
+      (w) => w.id === localStorage.getItem(LAST_WORKSPACE)
+    );
     router.replace(`/${(last ?? workspaces[0]).id}`);
   }, [workspaceId, workspaces, router]);
 

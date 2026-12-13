@@ -10,11 +10,16 @@ const posts = defineCollections({
   schema: pageSchema.extend({ date: z.coerce.date() }),
 });
 
-export const blog = loader({ baseUrl: "/blog", source: posts.toFumadocsSource() });
+export const blog = loader({
+  baseUrl: "/blog",
+  source: posts.toFumadocsSource(),
+});
 
 /** Newest first. */
 export function getPosts() {
-  return blog.getPages().toSorted((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return blog
+    .getPages()
+    .toSorted((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
 export function formatDate(date: Date) {

@@ -10,9 +10,13 @@ export const authService = new Elysia({ name: "Auth.Service" }).macro({
   auth: {
     async resolve({ status, request }) {
       const internal = internalUser.get(request);
-      if (internal) return { user: internal };
+      if (internal) {
+        return { user: internal };
+      }
       const session = await auth.api.getSession({ headers: request.headers });
-      if (!session) return status(401, "Unauthorized");
+      if (!session) {
+        return status(401, "Unauthorized");
+      }
       return { user: session.user };
     },
   },

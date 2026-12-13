@@ -1,4 +1,5 @@
-import { t, type UnwrapSchema } from "elysia";
+import type { UnwrapSchema } from "elysia";
+import { t } from "elysia";
 
 export const DriveModel = {
   folderBody: t.Object({
@@ -16,4 +17,6 @@ export const DriveModel = {
   }),
 } as const;
 
-export type DriveModel = { [k in keyof typeof DriveModel]: UnwrapSchema<(typeof DriveModel)[k]> };
+export type DriveModel = {
+  [k in keyof typeof DriveModel]: UnwrapSchema<(typeof DriveModel)[k]>;
+};

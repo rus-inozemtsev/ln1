@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { CheckIcon } from "lucide-react";
+import Link from "next/link";
+import { PostList } from "@/components/post-list";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -9,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PostList } from "@/components/post-list";
 import { getPosts } from "@/lib/blog";
 import { T } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -26,7 +26,11 @@ const features = [
     "Each team with its own statuses and board",
     "before:via-orange-400 after:via-amber-400",
   ],
-  ["Issues", "A list and a kanban board of tasks", "before:via-amber-400 after:via-pink-400"],
+  [
+    "Issues",
+    "A list and a kanban board of tasks",
+    "before:via-amber-400 after:via-pink-400",
+  ],
   [
     "Documents",
     "Specs and notes right next to the issues",
@@ -52,7 +56,11 @@ const features = [
     "Picks up issues and does them on its own",
     "before:via-orange-400 after:via-fuchsia-400",
   ],
-  ["BYOT", "Bring your own AI provider token", "before:via-rose-400 after:via-amber-400"],
+  [
+    "BYOT",
+    "Bring your own AI provider token",
+    "before:via-rose-400 after:via-amber-400",
+  ],
 ];
 
 const comingSoon = ["AI agent", "BYOT"];
@@ -61,7 +69,7 @@ const line =
   "before:absolute before:inset-y-0 before:right-0 before:w-px before:bg-linear-to-b before:bg-size-[100%_400%] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:bg-size-[400%_100%] before:bg-stone-300/50 after:bg-stone-300/50 before:from-transparent before:from-45% before:to-transparent before:to-55% after:from-transparent after:from-45% after:to-transparent after:to-55% motion-safe:before:animate-border-glint motion-safe:after:animate-border-glint before:[--glint-duration:var(--dur-y)] before:[--glint-delay:var(--delay-y)] after:[--glint-duration:var(--dur-x)] after:[--glint-delay:var(--delay-x)]";
 
 // Deterministic pseudo-random 0..1, so the page stays static.
-const random = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+const random = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43_758.5453) % 1;
 
 // Each line gets its own 4-11s period and phase: with no common rhythm the glints never visibly repeat.
 const glint = (i: number) =>
@@ -80,7 +88,7 @@ function dividers(i: number) {
     i % 2 === 1 || i === n - 1 ? "before:hidden" : "before:block",
     lastRow(2) ? "after:hidden" : "after:block",
     i % 3 === 2 || i === n - 1 ? "sm:before:hidden" : "sm:before:block",
-    lastRow(3) ? "sm:after:hidden" : "sm:after:block",
+    lastRow(3) ? "sm:after:hidden" : "sm:after:block"
   );
 }
 
@@ -91,7 +99,18 @@ const unlimited = [
   "Unlimited documents",
 ];
 
-const plans = [
+interface Plan {
+  cta: string;
+  featured?: boolean;
+  href: string;
+  name: string;
+  note: string;
+  period?: string;
+  perks: string[];
+  price: string;
+}
+
+const plans: Plan[] = [
   {
     name: "Cloud",
     price: "$5",
@@ -115,7 +134,11 @@ const plans = [
     name: "Self-hosted",
     price: "Free",
     note: "Everything in Cloud, on your own servers",
-    perks: [...unlimited, "Storage limited only by your server", "Community support"],
+    perks: [
+      ...unlimited,
+      "Storage limited only by your server",
+      "Community support",
+    ],
     cta: "Get the code",
     href: "https://github.com/rus-inozemtsev/ln1",
   },
@@ -127,27 +150,30 @@ export default function LandingPage() {
     <main className="flex flex-1 flex-col">
       <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8 px-6 pt-16 text-center">
         <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance text-stone-900 sm:text-4xl">
-          <T>Issue tracker for the AI era: your team and your agents work on the same issues.</T>
+          <T>
+            Issue tracker for the AI era: your team and your agents work on the
+            same issues.
+          </T>
         </h1>
         <ul className="grid w-full grid-cols-2 sm:grid-cols-3">
           {features.map(([feature, description, colors], i) => (
             <li
-              key={feature}
               className={cn(
                 "relative flex flex-col gap-1 p-4 text-left",
                 line,
                 colors,
-                dividers(i),
+                dividers(i)
               )}
+              key={feature}
               style={glint(i)}
             >
               <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-stone-800">
                 <T>{feature}</T>
-                {comingSoon.includes(feature) && (
+                {comingSoon.includes(feature) ? (
                   <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800">
                     <T>Coming soon</T>
                   </span>
-                )}
+                ) : null}
               </span>
               <span className="text-xs text-stone-500">
                 <T>{description}</T>
@@ -157,8 +183,8 @@ export default function LandingPage() {
         </ul>
       </div>
       <section
-        id="pricing"
         className="mx-auto flex w-full max-w-4xl scroll-mt-4 flex-col items-center gap-8 px-6 py-16"
+        id="pricing"
       >
         <h2 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
           <T>Pricing</T>
@@ -166,8 +192,11 @@ export default function LandingPage() {
         <div className="grid w-full gap-4 md:grid-cols-3">
           {plans.map((plan) => (
             <Card
+              className={cn(
+                "bg-stone-50/70 text-left",
+                plan.featured && "ring-2 ring-orange-300"
+              )}
               key={plan.name}
-              className={cn("bg-stone-50/70 text-left", plan.featured && "ring-2 ring-orange-300")}
             >
               <CardHeader>
                 <CardTitle className="text-base">{plan.name}</CardTitle>
@@ -178,15 +207,18 @@ export default function LandingPage() {
               <CardContent className="flex flex-1 flex-col gap-4">
                 <p className="text-3xl font-semibold text-stone-900">
                   <T>{plan.price}</T>
-                  {plan.period && (
+                  {plan.period ? (
                     <span className="text-sm font-normal text-stone-500">
                       <T>{plan.period}</T>
                     </span>
-                  )}
+                  ) : null}
                 </p>
                 <ul className="flex flex-col gap-2">
                   {plan.perks.map((perk) => (
-                    <li key={perk} className="flex items-center gap-2 text-stone-700">
+                    <li
+                      className="flex items-center gap-2 text-stone-700"
+                      key={perk}
+                    >
                       <CheckIcon className="size-4 shrink-0 text-orange-500" />
                       <T>{perk}</T>
                     </li>
@@ -195,11 +227,13 @@ export default function LandingPage() {
               </CardContent>
               <CardFooter className="border-stone-200 bg-transparent">
                 <a
-                  href={plan.href}
                   className={cn(
-                    buttonVariants({ variant: plan.featured ? "default" : "outline" }),
-                    "w-full",
+                    buttonVariants({
+                      variant: plan.featured ? "default" : "outline",
+                    }),
+                    "w-full"
                   )}
+                  href={plan.href}
                 >
                   <T>{plan.cta}</T>
                 </a>

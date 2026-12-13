@@ -3,8 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import { CookieConsent } from "@/components/cookie-consent";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { I18nProvider } from "@/lib/i18n";
 import { getLocale } from "@/lib/get-locale";
+import { I18nProvider } from "@/lib/i18n";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -42,8 +42,11 @@ export const viewport: Viewport = { themeColor: "#fafaf9" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
+    <html
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      lang="en"
+    >
+      <body className="flex min-h-full flex-col">
         {/* Reading the cookie makes pages dynamic, so the locale is right in the first HTML. */}
         <Suspense>
           <LocaleProvider>

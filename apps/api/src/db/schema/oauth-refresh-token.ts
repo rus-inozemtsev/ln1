@@ -1,7 +1,7 @@
-import { pgTable, text, index, timestamp } from "drizzle-orm/pg-core";
-import { user } from "@/db/schema/user";
-import { session } from "@/db/schema/session";
+import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { oauthClient } from "@/db/schema/oauth-client";
+import { session } from "@/db/schema/session";
+import { user } from "@/db/schema/user";
 
 export const oauthRefreshToken = pgTable(
   "oauth_refresh_token",
@@ -26,7 +26,9 @@ export const oauthRefreshToken = pgTable(
     revoked: timestamp("revoked", { withTimezone: true }),
     rotatedAt: timestamp("rotated_at", { withTimezone: true }),
     rotationReplayResponse: text("rotation_replay_response"),
-    rotationReplayExpiresAt: timestamp("rotation_replay_expires_at", { withTimezone: true }),
+    rotationReplayExpiresAt: timestamp("rotation_replay_expires_at", {
+      withTimezone: true,
+    }),
     authTime: timestamp("auth_time", { withTimezone: true }),
     confirmation: text("confirmation"),
     scopes: text("scopes").notNull(),
@@ -35,6 +37,8 @@ export const oauthRefreshToken = pgTable(
     index("oauthRefreshToken_clientId_idx").on(table.clientId),
     index("oauthRefreshToken_sessionId_idx").on(table.sessionId),
     index("oauthRefreshToken_userId_idx").on(table.userId),
-    index("oauthRefreshToken_authorizationCodeId_idx").on(table.authorizationCodeId),
-  ],
+    index("oauthRefreshToken_authorizationCodeId_idx").on(
+      table.authorizationCodeId
+    ),
+  ]
 );

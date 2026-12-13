@@ -11,26 +11,34 @@ export const workspaceController = new Elysia({ prefix: "/workspace" })
     auth: true,
     body: WorkspaceModel.titleBody,
   })
-  .get("/:workspaceId", ({ user, params }) => WorkspaceService.get(params.workspaceId, user.id), {
-    auth: true,
-  })
+  .get(
+    "/:workspaceId",
+    ({ user, params }) => WorkspaceService.get(params.workspaceId, user.id),
+    {
+      auth: true,
+    }
+  )
   .patch(
     "/:workspaceId",
-    ({ user, params, body }) => WorkspaceService.update(params.workspaceId, user.id, body.title),
-    { auth: true, body: WorkspaceModel.titleBody },
+    ({ user, params, body }) =>
+      WorkspaceService.update(params.workspaceId, user.id, body.title),
+    { auth: true, body: WorkspaceModel.titleBody }
   )
   .get(
     "/:workspaceId/membership",
-    ({ user, params }) => WorkspaceService.listMembers(params.workspaceId, user.id),
-    { auth: true },
+    ({ user, params }) =>
+      WorkspaceService.listMembers(params.workspaceId, user.id),
+    { auth: true }
   )
   .post(
     "/:workspaceId/membership",
-    ({ user, params, body }) => WorkspaceService.addMember(params.workspaceId, user.id, body.email),
-    { auth: true, body: WorkspaceModel.memberBody },
+    ({ user, params, body }) =>
+      WorkspaceService.addMember(params.workspaceId, user.id, body.email),
+    { auth: true, body: WorkspaceModel.memberBody }
   )
   .get(
     "/:workspaceId/issue",
-    ({ user, params }) => WorkspaceService.listIssues(params.workspaceId, user.id),
-    { auth: true },
+    ({ user, params }) =>
+      WorkspaceService.listIssues(params.workspaceId, user.id),
+    { auth: true }
   );

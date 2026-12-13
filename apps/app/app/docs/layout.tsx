@@ -2,7 +2,11 @@ import { i18nProvider } from "fumadocs-ui/i18n";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { DocsSidebar } from "@/components/docs-sidebar";
 import { Separator } from "@/components/ui/separator";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 import { source, translations } from "@/lib/docs";
 import { getLocale } from "@/lib/get-locale";
 
@@ -22,8 +26,8 @@ export default async function Layout({ children }: LayoutProps<"/docs">) {
             <div className="flex items-center gap-2 px-4">
               <SidebarTrigger className="-ml-1" />
               <Separator
-                orientation="vertical"
                 className="mr-2 data-vertical:h-4 data-vertical:self-auto"
+                orientation="vertical"
               />
             </div>
           </header>

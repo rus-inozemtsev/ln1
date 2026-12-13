@@ -1,8 +1,8 @@
-import { Suspense } from "react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { T } from "@/lib/i18n";
-import { PageHeader } from "@/components/page-header";
 
 const SETTINGS_PAGES = [
   { path: "", title: "Teams" },
@@ -11,7 +11,9 @@ const SETTINGS_PAGES = [
   { path: "/settings/telegram", title: "Telegram" },
 ];
 
-export default function WorkspaceSettingsPage({ params }: PageProps<"/[workspaceId]/settings">) {
+export default function WorkspaceSettingsPage({
+  params,
+}: PageProps<"/[workspaceId]/settings">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col p-6">
       <Suspense
@@ -27,7 +29,11 @@ export default function WorkspaceSettingsPage({ params }: PageProps<"/[workspace
   );
 }
 
-async function WorkspaceSettings({ params }: { params: Promise<{ workspaceId: string }> }) {
+async function WorkspaceSettings({
+  params,
+}: {
+  params: Promise<{ workspaceId: string }>;
+}) {
   const { workspaceId } = await params;
 
   return (
@@ -37,8 +43,8 @@ async function WorkspaceSettings({ params }: { params: Promise<{ workspaceId: st
         {SETTINGS_PAGES.map((page) => (
           <li key={page.path}>
             <Link
+              className="hover:bg-muted block rounded-lg px-3 py-2 text-sm font-medium"
               href={`/${workspaceId}${page.path}`}
-              className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
             >
               <T>{page.title}</T>
             </Link>

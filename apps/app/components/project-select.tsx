@@ -1,5 +1,7 @@
 "use client";
 
+import type { ChangeEvent } from "react";
+import { useCallback } from "react";
 import type { Project } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -11,6 +13,7 @@ export function ProjectSelect({
   value,
   onChange,
   className,
+  id,
 }: {
   workspaceId: string;
   teamId: string;
@@ -18,17 +21,27 @@ export function ProjectSelect({
   value: string | null;
   onChange: (projectId: string | null) => void;
   className?: string;
+  id?: string;
 }) {
   const t = useT();
   const { data } = useApi<Project[]>(`/api/workspace/${workspaceId}/project`);
-  if (!data) return null;
-  const projects = data.filter((p) => p.teams.some((t) => t.id === teamId));
+  const onSelectChange = useCallback(
+    (e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value || null),
+    [onChange]
+  );
+  if (!data) {
+    return null;
+  }
+  const projects = data.filter((p) =>
+    p.teams.some((team) => team.id === teamId)
+  );
   return (
     <select
       aria-label={t("Project")}
-      value={value ?? ""}
-      onChange={(e) => onChange(e.target.value || null)}
       className={className}
+      id={id}
+      onChange={onSelectChange}
+      value={value ?? ""}
     >
       <option value="">{t("No project")}</option>
       {projects.map((project) => (

@@ -1,7 +1,9 @@
 "use client";
 
+import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { useCallback } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -20,13 +22,16 @@ import {
 } from "@/components/ui/sidebar";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
-import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon } from "lucide-react";
 
-type Session = { user: { name: string; email: string; image?: string | null } } | null;
+type Session = {
+  user: { name: string; email: string; image?: string | null };
+} | null;
+
+const WHITESPACE = /\s+/u;
 
 function initials(name: string) {
   return name
-    .split(/\s+/)
+    .split(WHITESPACE)
     .map((part) => part[0])
     .join("")
     .slice(0, 2)
@@ -41,23 +46,27 @@ export function NavUser() {
   const { workspaceId } = useParams<{ workspaceId?: string }>();
   const user = data?.user;
 
-  async function signOut() {
+  const signOut = useCallback(async () => {
     await fetch("/api/auth/sign-out", { method: "POST" });
     router.replace("/");
     router.refresh();
-  }
+  }, [router]);
 
-  if (!user) return null;
+  if (!user) {
+    return null;
+  }
 
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger
-            render={<SidebarMenuButton size="lg" className="aria-expanded:bg-muted" />}
+            render={
+              <SidebarMenuButton className="aria-expanded:bg-muted" size="lg" />
+            }
           >
             <Avatar>
-              <AvatarImage src={user.image ?? undefined} alt={user.name} />
+              <AvatarImage alt={user.name} src={user.image ?? undefined} />
               <AvatarFallback>{initials(user.name)}</AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
@@ -67,16 +76,19 @@ export function NavUser() {
             <ChevronsUpDownIcon className="ml-auto size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent
+            align="end"
             className="w-fit"
             side={isMobile ? "bottom" : "right"}
-            align="end"
             sideOffset={4}
           >
             <DropdownMenuGroup>
               <DropdownMenuLabel className="p-0 font-normal">
                 <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
                   <Avatar>
-                    <AvatarImage src={user.image ?? undefined} alt={user.name} />
+                    <AvatarImage
+                      alt={user.name}
+                      src={user.image ?? undefined}
+                    />
                     <AvatarFallback>{initials(user.name)}</AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
@@ -87,12 +99,14 @@ export function NavUser() {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            {workspaceId && (
-              <DropdownMenuItem render={<Link href={`/${workspaceId}/settings/profile`} />}>
+            {workspaceId ? (
+              <DropdownMenuItem
+                render={<Link href={`/${workspaceId}/settings/profile`} />}
+              >
                 <SettingsIcon />
                 {t("Settings")}
               </DropdownMenuItem>
-            )}
+            ) : null}
             <DropdownMenuItem onClick={signOut}>
               <LogOutIcon />
               {t("Log out")}

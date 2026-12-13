@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { PageStatus } from "@/components/page-status";
-import { T } from "@/lib/i18n";
 import { WorkspaceView } from "@/components/workspace-view";
+import { T } from "@/lib/i18n";
 
 export default function WorkspacePage({ params }: PageProps<"/[workspaceId]">) {
   return (

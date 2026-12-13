@@ -8,19 +8,31 @@ import { TeamService } from "@/modules/team/service";
 import { WorkspaceService } from "@/modules/workspace/service";
 
 /** Where a chat is linked: the workspace itself (`teamId` null) or one of its teams. */
-export type ChatTarget = { workspaceId: string; teamId: string | null };
+export interface ChatTarget {
+  teamId: string | null;
+  workspaceId: string;
+}
 
 const CODE_PREFIX = "telegram-link:";
 const CODE_TTL_MS = 15 * 60 * 1000;
 
 /** Calls the Bot API; returns `result`, or null when Telegram answers with an error. */
-async function callTelegram<T>(method: string, body: Record<string, unknown>): Promise<T | null> {
-  const res = await fetch(`https://api.telegram.org/bot${env.botToken}/${method}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  }).catch(() => null);
-  const json = (await res?.json().catch(() => null)) as { ok: boolean; result: T } | null;
+async function callTelegram<T>(
+  method: string,
+  body: Record<string, unknown>
+): Promise<T | null> {
+  const res = await fetch(
+    `https://api.telegram.org/bot${env.botToken}/${method}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }
+  ).catch(() => null);
+  const json = (await res?.json().catch(() => null)) as {
+    ok: boolean;
+    result: T;
+  } | null;
   return json?.ok ? json.result : null;
 }
 
@@ -44,13 +56,20 @@ function leaveChat(chatId: string) {
 function chatWhere(target: ChatTarget) {
   return target.teamId
     ? eq(telegramChat.teamId, target.teamId)
-    : and(eq(telegramChat.workspaceId, target.workspaceId), isNull(telegramChat.teamId));
+    : and(
+        eq(telegramChat.workspaceId, target.workspaceId),
+        isNull(telegramChat.teamId)
+      );
 }
 
 /** Title of the workspace or team, or null when it no longer exists. */
 async function targetTitle(target: ChatTarget) {
   const [row] = target.teamId
-    ? await db.select({ title: team.title }).from(team).where(eq(team.id, target.teamId)).limit(1)
+    ? await db
+        .select({ title: team.title })
+        .from(team)
+        .where(eq(team.id, target.teamId))
+        .limit(1)
     : await db
         .select({ title: workspace.title })
         .from(workspace)
@@ -69,9 +88,16 @@ export abstract class TelegramService {
    * The workspace (`teamId` null) or team whose chat the member works with, and whether they may
    * change it (owners and admins only). 404 when the user is not a member or the team is not in the workspace.
    */
-  static async findTarget(workspaceId: string, teamId: string | null, userId: string) {
-    if (teamId) await TeamService.find(workspaceId, teamId, userId);
-    else await WorkspaceService.find(workspaceId, userId);
+  static async findTarget(
+    workspaceId: string,
+    teamId: string | null,
+    userId: string
+  ) {
+    if (teamId) {
+      await TeamService.find(workspaceId, teamId, userId);
+    } else {
+      await WorkspaceService.find(workspaceId, userId);
+    }
     const role = await WorkspaceService.role(workspaceId, userId);
     const target: ChatTarget = { workspaceId, teamId };
     return { target, canManage: role === "owner" || role === "admin" };
@@ -79,13 +105,22 @@ export abstract class TelegramService {
 
   static async get(workspaceId: string, teamId: string | null, userId: string) {
     const found = await TelegramService.findTarget(workspaceId, teamId, userId);
-    return { chat: await TelegramService.getLinkedChat(found.target), canManage: found.canManage };
+    return {
+      chat: await TelegramService.getLinkedChat(found.target),
+      canManage: found.canManage,
+    };
   }
 
   /** The target, when the user may change its chat; 403 otherwise. */
-  static async manage(workspaceId: string, teamId: string | null, userId: string) {
+  static async manage(
+    workspaceId: string,
+    teamId: string | null,
+    userId: string
+  ) {
     const found = await TelegramService.findTarget(workspaceId, teamId, userId);
-    if (!found.canManage) throw status(403, "Forbidden");
+    if (!found.canManage) {
+      throw status(403, "Forbidden");
+    }
     return found.target;
   }
 
@@ -104,10 +139,15 @@ export abstract class TelegramService {
     await db
       .delete(verification)
       .where(
-        and(like(verification.identifier, `${CODE_PREFIX}%`), lt(verification.expiresAt, now)),
+        and(
+          like(verification.identifier, `${CODE_PREFIX}%`),
+          lt(verification.expiresAt, now)
+        )
       );
     // `startgroup` allows up to 64 chars of A-Z a-z 0-9 _ -
-    const code = Bun.randomUUIDv7().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "");
+    const code =
+      Bun.randomUUIDv7().replaceAll("-", "") +
+      crypto.randomUUID().replaceAll("-", "");
     await db.insert(verification).values({
       id: Bun.randomUUIDv7(),
       identifier: CODE_PREFIX + code,
@@ -120,23 +160,39 @@ export abstract class TelegramService {
   }
 
   /** Uses up `code` and links the chat; a chat linked elsewhere is never moved. */
-  static async linkChat(code: string, chatId: string, chatTitle: string): Promise<LinkResult> {
+  static async linkChat(
+    code: string,
+    chatId: string,
+    chatTitle: string
+  ): Promise<LinkResult> {
     const [row] = await db
       .delete(verification)
       .where(eq(verification.identifier, CODE_PREFIX + code))
-      .returning({ value: verification.value, expiresAt: verification.expiresAt });
-    if (!row || row.expiresAt < new Date()) return { result: "expired" };
+      .returning({
+        value: verification.value,
+        expiresAt: verification.expiresAt,
+      });
+    if (!row || row.expiresAt < new Date()) {
+      return { result: "expired" };
+    }
     const target = JSON.parse(row.value) as ChatTarget;
     const title = await targetTitle(target);
-    if (!title) return { result: "expired" };
+    if (!title) {
+      return { result: "expired" };
+    }
 
     const [existing] = await db
-      .select({ workspaceId: telegramChat.workspaceId, teamId: telegramChat.teamId })
+      .select({
+        workspaceId: telegramChat.workspaceId,
+        teamId: telegramChat.teamId,
+      })
       .from(telegramChat)
       .where(eq(telegramChat.chatId, chatId))
       .limit(1);
     if (existing) {
-      const same = existing.workspaceId === target.workspaceId && existing.teamId === target.teamId;
+      const same =
+        existing.workspaceId === target.workspaceId &&
+        existing.teamId === target.teamId;
       return {
         result: same ? "linked" : "taken",
         title: same ? title : ((await targetTitle(existing)) ?? ""),
@@ -145,14 +201,18 @@ export abstract class TelegramService {
 
     // The newer link wins: the target's previous chat is dropped and the bot leaves it.
     const old = await db.transaction(async (tx) => {
-      const [old] = await tx
+      const [dropped] = await tx
         .delete(telegramChat)
         .where(chatWhere(target))
         .returning({ chatId: telegramChat.chatId });
-      await tx.insert(telegramChat).values({ chatId, title: chatTitle, ...target });
-      return old;
+      await tx
+        .insert(telegramChat)
+        .values({ chatId, title: chatTitle, ...target });
+      return dropped;
     });
-    if (old) await leaveChat(old.chatId);
+    if (old) {
+      await leaveChat(old.chatId);
+    }
     return { result: "linked", title };
   }
 
@@ -162,7 +222,9 @@ export abstract class TelegramService {
       .delete(telegramChat)
       .where(chatWhere(target))
       .returning({ chatId: telegramChat.chatId });
-    if (old) await leaveChat(old.chatId);
+    if (old) {
+      await leaveChat(old.chatId);
+    }
   }
 
   /** The bot was removed from the chat in Telegram. */
@@ -172,20 +234,25 @@ export abstract class TelegramService {
 
   /** Telegram turned a group into a supergroup with a new id. */
   static async migrateChat(chatId: string, newChatId: string) {
-    await db.update(telegramChat).set({ chatId: newChatId }).where(eq(telegramChat.chatId, chatId));
+    await db
+      .update(telegramChat)
+      .set({ chatId: newChatId })
+      .where(eq(telegramChat.chatId, chatId));
   }
 
   /** Posts a new issue's title and link to its team's chat, if the team has one. */
   static async notifyIssueCreated(
     workspaceId: string,
-    created: { id: string; title: string; teamId: string },
+    created: { id: string; title: string; teamId: string }
   ) {
     const [chat] = await db
       .select({ chatId: telegramChat.chatId })
       .from(telegramChat)
       .where(eq(telegramChat.teamId, created.teamId))
       .limit(1);
-    if (!chat) return;
+    if (!chat) {
+      return;
+    }
     await callTelegram("sendMessage", {
       chat_id: chat.chatId,
       text: `New issue: ${created.title}\n${env.appUrl}/${workspaceId}/${created.teamId}/${created.id}`,

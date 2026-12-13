@@ -1,6 +1,6 @@
-import { pgTable, text, index, timestamp } from "drizzle-orm/pg-core";
-import { workspace } from "@/db/schema/workspace";
+import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { user } from "@/db/schema/user";
+import { workspace } from "@/db/schema/workspace";
 
 export const project = pgTable(
   "project",
@@ -22,5 +22,5 @@ export const project = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("project_workspaceId_idx").on(table.workspaceId)],
+  (table) => [index("project_workspaceId_idx").on(table.workspaceId)]
 );

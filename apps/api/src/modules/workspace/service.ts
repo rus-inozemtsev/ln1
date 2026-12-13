@@ -1,5 +1,5 @@
-import { status } from "elysia";
 import { and, asc, eq } from "drizzle-orm";
+import { status } from "elysia";
 import { db } from "@/db";
 import {
   issue,
@@ -10,6 +10,7 @@ import {
   workspaceMembership,
 } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
+import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
 
 export abstract class WorkspaceService {
@@ -17,7 +18,7 @@ export abstract class WorkspaceService {
   static memberOf(userId: string) {
     return and(
       eq(workspaceMembership.workspaceId, workspace.id),
-      eq(workspaceMembership.userId, userId),
+      eq(workspaceMembership.userId, userId)
     );
   }
 
@@ -31,7 +32,9 @@ export abstract class WorkspaceService {
           .where(eq(workspace.id, workspaceId))
           .limit(1)
       : [];
-    if (!row) throw status(404, "Not Found");
+    if (!row) {
+      throw status(404, "Not Found");
+    }
     return row;
   }
 
@@ -43,8 +46,8 @@ export abstract class WorkspaceService {
       .where(
         and(
           eq(workspaceMembership.workspaceId, workspaceId),
-          eq(workspaceMembership.userId, userId),
-        ),
+          eq(workspaceMembership.userId, userId)
+        )
       )
       .limit(1);
     return row?.role ?? null;
@@ -66,14 +69,16 @@ export abstract class WorkspaceService {
   static create(userId: string, rawTitle: string) {
     const title = requireTitle(rawTitle);
     return db.transaction(async (tx) => {
-      const [created] = await tx
-        .insert(workspace)
-        .values({ title, userId })
-        .returning({ id: workspace.id, title: workspace.title });
+      const created = one(
+        await tx
+          .insert(workspace)
+          .values({ title, userId })
+          .returning({ id: workspace.id, title: workspace.title })
+      );
       await tx
         .insert(workspaceMembership)
-        .values({ workspaceId: created!.id, userId, role: "owner" });
-      return created!;
+        .values({ workspaceId: created.id, userId, role: "owner" });
+      return created;
     });
   }
 
@@ -95,7 +100,9 @@ export abstract class WorkspaceService {
       .set({ title })
       .where(eq(workspace.id, found.id))
       .returning({ id: workspace.id, title: workspace.title });
-    if (!updated) throw status(404, "Not Found");
+    if (!updated) {
+      throw status(404, "Not Found");
+    }
     return updated;
   }
 
@@ -114,22 +121,39 @@ export abstract class WorkspaceService {
       .orderBy(asc(workspaceMembership.createdAt));
   }
 
-  static async addMember(workspaceId: string, userId: string, rawEmail: string) {
+  static async addMember(
+    workspaceId: string,
+    userId: string,
+    rawEmail: string
+  ) {
     const found = await WorkspaceService.find(workspaceId, userId);
     const email = rawEmail.trim().toLowerCase();
     const [invitee] = await db
-      .select({ id: userTable.id, name: userTable.name, email: userTable.email })
+      .select({
+        id: userTable.id,
+        name: userTable.name,
+        email: userTable.email,
+      })
       .from(userTable)
       .where(eq(userTable.email, email))
       .limit(1);
-    if (!invitee) throw status(422, "User not found");
+    if (!invitee) {
+      throw status(422, "User not found");
+    }
     const [created] = await db
       .insert(workspaceMembership)
       .values({ workspaceId: found.id, userId: invitee.id, role: "admin" })
       .onConflictDoNothing()
       .returning({ role: workspaceMembership.role });
-    if (!created) throw status(409, "Already a member");
-    return { userId: invitee.id, name: invitee.name, email: invitee.email, role: created.role };
+    if (!created) {
+      throw status(409, "Already a member");
+    }
+    return {
+      userId: invitee.id,
+      name: invitee.name,
+      email: invitee.email,
+      role: created.role,
+    };
   }
 
   /** Issues of all the workspace's teams. */

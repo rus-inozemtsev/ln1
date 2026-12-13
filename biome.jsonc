@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": [
+    "ultracite/biome/core",
+    "ultracite/biome/react",
+    "ultracite/biome/next",
+    "ultracite/biome/drizzle"
+  ],
+  "files": {
+    // YAML stays as written: the formatter would rewrite docker-compose.yml.
+    "includes": ["!**/*.yml", "!**/*.yaml"]
+  },
+  "linter": {
+    "rules": {
+      "complexity": {
+        // Services are abstract classes with static methods, as Elysia's best practice recommends.
+        "noStaticOnlyClass": "off"
+      }
+    }
+  },
+  "overrides": [
+    {
+      // Bun's runtime global; Biome knows only browser and Node.js globals.
+      "includes": ["apps/api/**", "apps/bot/**"],
+      "javascript": { "globals": ["Bun"] }
+    }
+  ]
+}

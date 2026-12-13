@@ -1,4 +1,4 @@
-import { pgTable, text, index, integer, timestamp } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { team } from "@/db/schema/team";
 
 export const status = pgTable(
@@ -21,5 +21,5 @@ export const status = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("status_teamId_idx").on(table.teamId)],
+  (table) => [index("status_teamId_idx").on(table.teamId)]
 );

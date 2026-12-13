@@ -1,4 +1,10 @@
-import { pgTable, text, integer, timestamp, boolean } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
 export const oauthResource = pgTable("oauth_resource", {
   id: text("id").primaryKey(),
@@ -10,7 +16,9 @@ export const oauthResource = pgTable("oauth_resource", {
   signingKeyId: text("signing_key_id"),
   allowedScopes: text("allowed_scopes"),
   customClaims: text("custom_claims"),
-  dpopBoundAccessTokensRequired: boolean("dpop_bound_access_tokens_required").default(false),
+  dpopBoundAccessTokensRequired: boolean(
+    "dpop_bound_access_tokens_required"
+  ).default(false),
   disabled: boolean("disabled").default(false),
   createdAt: timestamp("created_at", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true }),

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { PageStatus } from "@/components/page-status";
-import { T } from "@/lib/i18n";
 import { StatusView } from "@/components/status-view";
+import { T } from "@/lib/i18n";
 
 export default function TeamStatusesPage({
   params,

@@ -1,4 +1,4 @@
-import { pgTable, text, index, primaryKey } from "drizzle-orm/pg-core";
+import { index, pgTable, primaryKey, text } from "drizzle-orm/pg-core";
 import { project } from "@/db/schema/project";
 import { team } from "@/db/schema/team";
 
@@ -16,5 +16,5 @@ export const projectTeam = pgTable(
   (table) => [
     primaryKey({ columns: [table.projectId, table.teamId] }),
     index("project_team_teamId_idx").on(table.teamId),
-  ],
+  ]
 );

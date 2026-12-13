@@ -1,8 +1,8 @@
-import { pgTable, text, index, timestamp } from "drizzle-orm/pg-core";
-import { user } from "@/db/schema/user";
-import { session } from "@/db/schema/session";
+import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { oauthClient } from "@/db/schema/oauth-client";
 import { oauthRefreshToken } from "@/db/schema/oauth-refresh-token";
+import { session } from "@/db/schema/session";
+import { user } from "@/db/schema/user";
 
 export const oauthAccessToken = pgTable(
   "oauth_access_token",
@@ -33,7 +33,9 @@ export const oauthAccessToken = pgTable(
     index("oauthAccessToken_clientId_idx").on(table.clientId),
     index("oauthAccessToken_sessionId_idx").on(table.sessionId),
     index("oauthAccessToken_userId_idx").on(table.userId),
-    index("oauthAccessToken_authorizationCodeId_idx").on(table.authorizationCodeId),
+    index("oauthAccessToken_authorizationCodeId_idx").on(
+      table.authorizationCodeId
+    ),
     index("oauthAccessToken_refreshId_idx").on(table.refreshId),
-  ],
+  ]
 );

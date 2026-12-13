@@ -1,22 +1,31 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
-const API_URL = process.env.API_URL;
-if (!API_URL) throw new Error("API_URL is not set. Define it in apps/app/.env.");
+const { API_URL } = process.env;
+if (!API_URL) {
+  throw new Error("API_URL is not set. Define it in apps/app/.env.");
+}
 const AUTH_PAGES = ["/signin", "/signup"];
 
 async function hasSession(request: NextRequest) {
   const cookie = request.headers.get("cookie");
-  if (!cookie) return false;
+  if (!cookie) {
+    return false;
+  }
   // Forward the client IP so better-auth rate limiting doesn't fall back to a shared bucket.
   const headers: Record<string, string> = { cookie };
   const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) headers["x-forwarded-for"] = forwardedFor;
+  if (forwardedFor) {
+    headers["x-forwarded-for"] = forwardedFor;
+  }
   try {
     const res = await fetch(`${API_URL}/api/auth/get-session`, {
       headers,
       cache: "no-store",
     });
-    if (!res.ok) return false;
+    if (!res.ok) {
+      return false;
+    }
     const data = await res.json();
     return Boolean(data?.session);
   } catch {
@@ -42,7 +51,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(new URL("/landing", request.url));
   }
 
-  if (!signedIn && !isAuthPage) {
+  if (!(signedIn || isAuthPage)) {
     // Remember the page so sign-in comes back to it.
     const url = new URL("/signin", request.url);
     url.searchParams.set("next", pathname + request.nextUrl.search);
@@ -55,5 +64,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!api|\\.well-known|_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)"],
+  matcher: [
+    "/((?!api|\\.well-known|_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)",
+  ],
 };

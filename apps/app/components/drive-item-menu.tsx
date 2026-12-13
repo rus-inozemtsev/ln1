@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { MoreHorizontalIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -45,48 +46,74 @@ export function DriveItemMenu({
   const [pending, setPending] = useState(false);
   const url = `/api/drive/${space}/${kind}/${item.id}`;
 
-  function close() {
+  const close = useCallback(() => {
     setDialog(null);
     setError(null);
     setPending(false);
-  }
+  }, []);
+  const onOpenChange = useCallback(
+    (open: boolean) => {
+      if (!open) {
+        close();
+      }
+    },
+    [close]
+  );
+  const openRename = useCallback(() => setDialog("rename"), []);
+  const openDelete = useCallback(() => setDialog("delete"), []);
 
-  async function send(init: RequestInit, failure: string) {
-    setPending(true);
-    setError(null);
-    const res = await fetch(url, init).catch(() => null);
-    if (res?.status === 401) {
-      router.replace("/signin");
-      return false;
+  const send = useCallback(
+    async (init: RequestInit, failure: string) => {
+      setPending(true);
+      setError(null);
+      const res = await fetch(url, init).catch(() => null);
+      if (res?.status === 401) {
+        router.replace("/signin");
+        return false;
+      }
+      if (!res?.ok) {
+        setError(failure);
+        setPending(false);
+        return false;
+      }
+      close();
+      return true;
+    },
+    [close, router, url]
+  );
+
+  const onRename = useCallback(
+    async (e: FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const title = String(
+        new FormData(e.currentTarget).get("title") ?? ""
+      ).trim();
+      if (!title) {
+        return setError(t("Name is required"));
+      }
+      if (title === item.title) {
+        return close();
+      }
+      const ok = await send(
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title }),
+        },
+        t("Could not rename")
+      );
+      if (ok) {
+        onRenamed();
+      }
+    },
+    [close, item.title, onRenamed, send, t]
+  );
+
+  const onDelete = useCallback(async () => {
+    if (await send({ method: "DELETE" }, t("Could not delete"))) {
+      onDeleted();
     }
-    if (!res?.ok) {
-      setError(failure);
-      setPending(false);
-      return false;
-    }
-    close();
-    return true;
-  }
-
-  async function onRename(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const title = String(new FormData(e.currentTarget).get("title") ?? "").trim();
-    if (!title) return setError(t("Name is required"));
-    if (title === item.title) return close();
-    const ok = await send(
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title }),
-      },
-      t("Could not rename"),
-    );
-    if (ok) onRenamed();
-  }
-
-  async function onDelete() {
-    if (await send({ method: "DELETE" }, t("Could not delete"))) onDeleted();
-  }
+  }, [onDeleted, send, t]);
 
   return (
     <>
@@ -94,50 +121,52 @@ export function DriveItemMenu({
         <DropdownMenuTrigger
           render={
             <Button
-              variant="ghost"
-              size="icon-sm"
               aria-label={t("Actions for {title}", { title: item.title })}
+              size="icon-sm"
+              variant="ghost"
             />
           }
         >
           <MoreHorizontalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setDialog("rename")}>{t("Rename")}</DropdownMenuItem>
-          <DropdownMenuItem variant="destructive" onClick={() => setDialog("delete")}>
+          <DropdownMenuItem onClick={openRename}>
+            {t("Rename")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={openDelete} variant="destructive">
             {t("Delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Dialog open={dialog === "rename"} onOpenChange={(open) => !open && close()}>
+      <Dialog onOpenChange={onOpenChange} open={dialog === "rename"}>
         <DialogContent>
-          <form onSubmit={onRename} className="flex flex-col gap-4">
+          <form className="flex flex-col gap-4" onSubmit={onRename}>
             <DialogHeader>
               <DialogTitle>{t("Rename")}</DialogTitle>
             </DialogHeader>
             <label className="flex flex-col gap-1.5 text-sm">
               {t("Name")}
               <input
+                autoFocus
+                className={inputClass}
+                defaultValue={item.title}
                 name="title"
                 required
-                autoFocus
-                defaultValue={item.title}
-                className={inputClass}
               />
             </label>
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {error ? <p className="text-destructive text-sm">{error}</p> : null}
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" type="button" />}>
+              <DialogClose render={<Button type="button" variant="outline" />}>
                 {t("Cancel")}
               </DialogClose>
-              <Button type="submit" disabled={pending}>
+              <Button disabled={pending} type="submit">
                 {pending ? t("Saving…") : t("Save")}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
-      <Dialog open={dialog === "delete"} onOpenChange={(open) => !open && close()}>
+      <Dialog onOpenChange={onOpenChange} open={dialog === "delete"}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
@@ -147,17 +176,19 @@ export function DriveItemMenu({
               {kind === "folder"
                 ? t(
                     "Delete “{title}”? Everything inside it is deleted too. This cannot be undone.",
-                    { title: item.title },
+                    { title: item.title }
                   )
-                : t("Delete “{title}”? This cannot be undone.", { title: item.title })}
+                : t("Delete “{title}”? This cannot be undone.", {
+                    title: item.title,
+                  })}
             </DialogDescription>
           </DialogHeader>
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error ? <p className="text-destructive text-sm">{error}</p> : null}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>
+            <DialogClose render={<Button type="button" variant="outline" />}>
               {t("Cancel")}
             </DialogClose>
-            <Button variant="destructive" onClick={() => void onDelete()} disabled={pending}>
+            <Button disabled={pending} onClick={onDelete} variant="destructive">
               {pending ? t("Deleting…") : t("Delete")}
             </Button>
           </DialogFooter>

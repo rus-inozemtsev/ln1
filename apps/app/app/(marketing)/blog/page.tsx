@@ -9,8 +9,10 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   return (
-    <main className="mx-auto flex w-full flex-1 max-w-3xl flex-col gap-8 px-6 py-12">
-      <h1 className="text-3xl font-semibold tracking-tight text-stone-900">Blog</h1>
+    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-6 py-12">
+      <h1 className="text-3xl font-semibold tracking-tight text-stone-900">
+        Blog
+      </h1>
       <PostList posts={getPosts()} />
     </main>
   );

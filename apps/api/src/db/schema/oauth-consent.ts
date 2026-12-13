@@ -1,6 +1,6 @@
-import { pgTable, text, index, timestamp } from "drizzle-orm/pg-core";
-import { user } from "@/db/schema/user";
+import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { oauthClient } from "@/db/schema/oauth-client";
+import { user } from "@/db/schema/user";
 
 export const oauthConsent = pgTable(
   "oauth_consent",
@@ -20,5 +20,5 @@ export const oauthConsent = pgTable(
   (table) => [
     index("oauthConsent_clientId_idx").on(table.clientId),
     index("oauthConsent_userId_idx").on(table.userId),
-  ],
+  ]
 );

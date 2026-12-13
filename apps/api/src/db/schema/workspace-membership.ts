@@ -1,4 +1,10 @@
-import { pgTable, text, index, uniqueIndex, timestamp } from "drizzle-orm/pg-core";
+import {
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 import { user } from "@/db/schema/user";
 import { workspace } from "@/db/schema/workspace";
 
@@ -24,7 +30,10 @@ export const workspaceMembership = pgTable(
       .notNull(),
   },
   (table) => [
-    uniqueIndex("workspace_membership_workspaceId_userId_idx").on(table.workspaceId, table.userId),
+    uniqueIndex("workspace_membership_workspaceId_userId_idx").on(
+      table.workspaceId,
+      table.userId
+    ),
     index("workspace_membership_userId_idx").on(table.userId),
-  ],
+  ]
 );

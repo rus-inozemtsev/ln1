@@ -2,5 +2,9 @@
 export function nextPath(): string {
   const next = new URLSearchParams(window.location.search).get("next");
   // "//host" and "/\host" would leave the site.
-  return next?.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/";
+  return next?.startsWith("/") &&
+    !next.startsWith("//") &&
+    !next.startsWith("/\\")
+    ? next
+    : "/";
 }

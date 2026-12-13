@@ -1,14 +1,25 @@
-import { status } from "elysia";
 import { and, asc, eq, isNull } from "drizzle-orm";
+import { status } from "elysia";
 import { db } from "@/db";
-import { document, folder, team, workspace, workspaceMembership } from "@/db/tables";
+import {
+  document,
+  folder,
+  team,
+  workspace,
+  workspaceMembership,
+} from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
+import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
 import type { DriveModel } from "@/modules/drive/model";
 import { WorkspaceService } from "@/modules/workspace/service";
 
 /** Owner of folders and documents: exactly one of the three is set. */
-type Space = { workspaceId: string | null; userId: string | null; teamId: string | null };
+interface Space {
+  teamId: string | null;
+  userId: string | null;
+  workspaceId: string | null;
+}
 
 /**
  * Where folders and documents live: `space` is "personal" (the user's own, shown in every workspace),
@@ -16,7 +27,9 @@ type Space = { workspaceId: string | null; userId: string | null; teamId: string
  * 404 when the user may not open it.
  */
 async function findSpace(space: string, userId: string): Promise<Space> {
-  if (space === "personal") return { workspaceId: null, userId, teamId: null };
+  if (space === "personal") {
+    return { workspaceId: null, userId, teamId: null };
+  }
   if (space.startsWith("team-")) {
     const teamId = space.slice("team-".length);
     const [found] = isUuid(teamId)
@@ -28,7 +41,9 @@ async function findSpace(space: string, userId: string): Promise<Space> {
           .where(eq(team.id, teamId))
           .limit(1)
       : [];
-    if (!found) throw status(404, "Not Found");
+    if (!found) {
+      throw status(404, "Not Found");
+    }
     return { workspaceId: found.workspaceId, userId: null, teamId: found.id };
   }
   const found = await WorkspaceService.find(space, userId);
@@ -36,24 +51,37 @@ async function findSpace(space: string, userId: string): Promise<Space> {
 }
 
 function inSpace(table: typeof folder | typeof document, space: Space) {
-  if (space.teamId) return eq(table.teamId, space.teamId);
+  if (space.teamId) {
+    return eq(table.teamId, space.teamId);
+  }
   // A workspace's own documents, not its teams'.
-  if (space.workspaceId) return and(eq(table.workspaceId, space.workspaceId), isNull(table.teamId));
-  return eq(table.userId, space.userId!);
+  if (space.workspaceId) {
+    return and(eq(table.workspaceId, space.workspaceId), isNull(table.teamId));
+  }
+  if (!space.userId) {
+    throw new Error("Space has no owner");
+  }
+  return eq(table.userId, space.userId);
 }
 
 /** Folders from the top down to `folderId` (for breadcrumbs); null when it is not a folder of the space. */
 async function folderPath(space: Space, folderId: string | null) {
   const path: { id: string; title: string }[] = [];
+  if (!folderId) {
+    return path;
+  }
+  // shortcut: loads every folder of the space to walk up in memory; use a recursive CTE if spaces grow to thousands of folders.
+  const rows = await db
+    .select({ id: folder.id, title: folder.title, parentId: folder.parentId })
+    .from(folder)
+    .where(inSpace(folder, space));
+  const byId = new Map(rows.map((row) => [row.id, row]));
   // No route moves a folder, so parents never form a cycle.
-  for (let id = folderId; id;) {
-    if (!isUuid(id)) return null;
-    const [row] = await db
-      .select({ id: folder.id, title: folder.title, parentId: folder.parentId })
-      .from(folder)
-      .where(and(eq(folder.id, id), inSpace(folder, space)))
-      .limit(1);
-    if (!row) return null;
+  for (let id: string | null = folderId; id; ) {
+    const row = byId.get(id);
+    if (!row) {
+      return null;
+    }
     path.unshift({ id: row.id, title: row.title });
     id = row.parentId;
   }
@@ -62,12 +90,16 @@ async function folderPath(space: Space, folderId: string | null) {
 
 /** 404 unless `folderId` is a folder of the space. */
 async function requireFolder(space: Space, folderId: string) {
-  if (!(await folderPath(space, folderId))) throw status(404, "Not Found");
+  if (!(await folderPath(space, folderId))) {
+    throw status(404, "Not Found");
+  }
 }
 
 /** 422 unless `folderId` is a folder of the space or null (the top). */
 async function requireParent(space: Space, folderId: string | null) {
-  if (!(await folderPath(space, folderId))) throw status(422, "Unknown folder");
+  if (!(await folderPath(space, folderId))) {
+    throw status(422, "Unknown folder");
+  }
 }
 
 async function findDocument(space: Space, documentId: string) {
@@ -83,60 +115,87 @@ async function findDocument(space: Space, documentId: string) {
         .where(and(eq(document.id, documentId), inSpace(document, space)))
         .limit(1)
     : [];
-  if (!row) throw status(404, "Not Found");
-  return { ...row, path: (await folderPath(space, row.folderId))! };
+  if (!row) {
+    throw status(404, "Not Found");
+  }
+  const path = await folderPath(space, row.folderId);
+  if (!path) {
+    throw status(404, "Not Found");
+  }
+  return { ...row, path };
 }
 
 export abstract class DriveService {
   /** The folder's path, subfolders and documents; no `folderId` means the top of the space. */
-  static async listFolder(spaceId: string, folderId: string | null, userId: string) {
+  static async listFolder(
+    spaceId: string,
+    folderId: string | null,
+    userId: string
+  ) {
     const space = await findSpace(spaceId, userId);
     const path = await folderPath(space, folderId);
-    if (!path) throw status(404, "Not Found");
+    if (!path) {
+      throw status(404, "Not Found");
+    }
     const folders = await db
       .select({ id: folder.id, title: folder.title })
       .from(folder)
       .where(
         and(
           inSpace(folder, space),
-          folderId ? eq(folder.parentId, folderId) : isNull(folder.parentId),
-        ),
+          folderId ? eq(folder.parentId, folderId) : isNull(folder.parentId)
+        )
       )
       .orderBy(asc(folder.title), asc(folder.id));
     const documents = await db
-      .select({ id: document.id, title: document.title, updatedAt: document.updatedAt })
+      .select({
+        id: document.id,
+        title: document.title,
+        updatedAt: document.updatedAt,
+      })
       .from(document)
       .where(
         and(
           inSpace(document, space),
-          folderId ? eq(document.folderId, folderId) : isNull(document.folderId),
-        ),
+          folderId ? eq(document.folderId, folderId) : isNull(document.folderId)
+        )
       )
       .orderBy(asc(document.title), asc(document.id));
     return { path, folders, documents };
   }
 
-  static async createFolder(spaceId: string, userId: string, body: DriveModel["folderBody"]) {
+  static async createFolder(
+    spaceId: string,
+    userId: string,
+    body: DriveModel["folderBody"]
+  ) {
     const space = await findSpace(spaceId, userId);
     const title = requireTitle(body.title);
     const parentId = body.parentId ?? null;
     await requireParent(space, parentId);
-    const [created] = await db
-      .insert(folder)
-      .values({ title, parentId, ...space })
-      .returning({ id: folder.id, title: folder.title });
-    return created!;
+    return one(
+      await db
+        .insert(folder)
+        .values({ title, parentId, ...space })
+        .returning({ id: folder.id, title: folder.title })
+    );
   }
 
-  static async renameFolder(spaceId: string, folderId: string, userId: string, rawTitle: string) {
+  static async renameFolder(
+    spaceId: string,
+    folderId: string,
+    userId: string,
+    rawTitle: string
+  ) {
     await requireFolder(await findSpace(spaceId, userId), folderId);
     const title = requireTitle(rawTitle);
-    const [updated] = await db
-      .update(folder)
-      .set({ title })
-      .where(eq(folder.id, folderId))
-      .returning({ id: folder.id, title: folder.title });
-    return updated!;
+    return one(
+      await db
+        .update(folder)
+        .set({ title })
+        .where(eq(folder.id, folderId))
+        .returning({ id: folder.id, title: folder.title })
+    );
   }
 
   static async removeFolder(spaceId: string, folderId: string, userId: string) {
@@ -146,19 +205,29 @@ export abstract class DriveService {
     await db.delete(folder).where(eq(folder.id, folderId));
   }
 
-  static async createDocument(spaceId: string, userId: string, body: DriveModel["documentBody"]) {
+  static async createDocument(
+    spaceId: string,
+    userId: string,
+    body: DriveModel["documentBody"]
+  ) {
     const space = await findSpace(spaceId, userId);
     const title = requireTitle(body.title);
     const folderId = body.folderId ?? null;
     await requireParent(space, folderId);
-    const [created] = await db
-      .insert(document)
-      .values({ title, folderId, ...space })
-      .returning({ id: document.id });
-    return findDocument(space, created!.id);
+    const created = one(
+      await db
+        .insert(document)
+        .values({ title, folderId, ...space })
+        .returning({ id: document.id })
+    );
+    return findDocument(space, created.id);
   }
 
-  static async getDocument(spaceId: string, documentId: string, userId: string) {
+  static async getDocument(
+    spaceId: string,
+    documentId: string,
+    userId: string
+  ) {
     return findDocument(await findSpace(spaceId, userId), documentId);
   }
 
@@ -167,13 +236,16 @@ export abstract class DriveService {
     spaceId: string,
     documentId: string,
     userId: string,
-    body: DriveModel["documentUpdateBody"],
+    body: DriveModel["documentUpdateBody"]
   ) {
     const space = await findSpace(spaceId, userId);
     const found = await findDocument(space, documentId);
-    const title = body.title === undefined ? undefined : requireTitle(body.title);
-    const content =
-      body.content === undefined ? undefined : body.content.trim() ? body.content : null;
+    const title =
+      body.title === undefined ? undefined : requireTitle(body.title);
+    let content: string | null | undefined;
+    if (body.content !== undefined) {
+      content = body.content.trim() ? body.content : null;
+    }
     await db
       .update(document)
       .set({ title, content, updatedAt: new Date() })
@@ -181,8 +253,15 @@ export abstract class DriveService {
     return findDocument(space, found.id);
   }
 
-  static async removeDocument(spaceId: string, documentId: string, userId: string) {
-    const found = await findDocument(await findSpace(spaceId, userId), documentId);
+  static async removeDocument(
+    spaceId: string,
+    documentId: string,
+    userId: string
+  ) {
+    const found = await findDocument(
+      await findSpace(spaceId, userId),
+      documentId
+    );
     await db.delete(document).where(eq(document.id, found.id));
   }
 }

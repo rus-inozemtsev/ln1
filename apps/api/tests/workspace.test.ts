@@ -8,13 +8,23 @@ test("a workspace is created, listed, renamed and shared", async () => {
   const ws = (await api("POST", "/workspace", { title: " Acme " })).json;
   expect(ws.title).toBe("Acme");
   expect((await api("GET", "/workspace")).json).toContainEqual(ws);
-  expect((await api("GET", `/workspace/${ws.id}`)).json).toEqual({ ...ws, teams: [] });
-  expect((await api("PATCH", `/workspace/${ws.id}`, { title: "Beta" })).json.title).toBe("Beta");
-  expect((await api("PATCH", `/workspace/${ws.id}`, { title: "  " })).status).toBe(422);
-  expect((await api("GET", `/workspace/${ws.id}/membership`)).json).toHaveLength(1);
-  expect((await api("POST", `/workspace/${ws.id}/membership`, { email: "no@one" })).status).toBe(
-    422,
-  );
+  expect((await api("GET", `/workspace/${ws.id}`)).json).toEqual({
+    ...ws,
+    teams: [],
+  });
+  expect(
+    (await api("PATCH", `/workspace/${ws.id}`, { title: "Beta" })).json.title
+  ).toBe("Beta");
+  expect(
+    (await api("PATCH", `/workspace/${ws.id}`, { title: "  " })).status
+  ).toBe(422);
+  expect(
+    (await api("GET", `/workspace/${ws.id}/membership`)).json
+  ).toHaveLength(1);
+  expect(
+    (await api("POST", `/workspace/${ws.id}/membership`, { email: "no@one" }))
+      .status
+  ).toBe(422);
   expect((await api("GET", `/workspace/${ws.id}/issue`)).json).toEqual([]);
 });
 

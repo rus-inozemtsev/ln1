@@ -10,17 +10,21 @@ export function WorkspaceList() {
   const { data, error } = useApi<Workspace[]>("/api/workspace");
   const t = useT();
 
-  if (error) return <PageStatus>{t("Could not load workspaces.")}</PageStatus>;
+  if (error) {
+    return <PageStatus>{t("Could not load workspaces.")}</PageStatus>;
+  }
   // An empty list is about to be redirected to /workspace/new by RequireWorkspace.
-  if (!data || data.length === 0) return <PageStatus>{t("Loading…")}</PageStatus>;
+  if (!data || data.length === 0) {
+    return <PageStatus>{t("Loading…")}</PageStatus>;
+  }
 
   return (
     <ul className="flex flex-col">
       {data.map((workspace) => (
         <li key={workspace.id}>
           <Link
+            className="hover:bg-muted block truncate rounded-lg px-3 py-2 text-sm font-medium"
             href={`/${workspace.id}`}
-            className="block truncate rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
           >
             {workspace.title}
           </Link>

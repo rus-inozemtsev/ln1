@@ -1,8 +1,8 @@
-import { Suspense } from "react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { T } from "@/lib/i18n";
-import { PageHeader } from "@/components/page-header";
 
 const SETTINGS_PAGES = [
   { slug: "general", title: "General" },
@@ -42,8 +42,8 @@ async function TeamSettings({
         {SETTINGS_PAGES.map((page) => (
           <li key={page.slug}>
             <Link
+              className="hover:bg-muted block rounded-lg px-3 py-2 text-sm font-medium"
               href={`/${workspaceId}/${teamId}/settings/${page.slug}`}
-              className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
             >
               <T>{page.title}</T>
             </Link>

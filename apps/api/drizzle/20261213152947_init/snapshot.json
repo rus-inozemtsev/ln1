@@ -332,7 +332,11 @@
         "e|idx|public.account_userId_idx",
         "n|rel|public.account_userId_idx"
       ],
-      "reads": ["n|tbl|public.account", "n|sch|public", "n|col|public.account.user_id"]
+      "reads": [
+        "n|tbl|public.account",
+        "n|sch|public",
+        "n|col|public.account.user_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -343,29 +347,51 @@
         "e|idx|public.comment_issueId_idx",
         "n|rel|public.comment_issueId_idx"
       ],
-      "reads": ["n|tbl|public.comment", "n|sch|public", "n|col|public.comment.issue_id"]
+      "reads": [
+        "n|tbl|public.comment",
+        "n|sch|public",
+        "n|col|public.comment.issue_id"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "document", "document_folderId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "document",
+        "document_folderId_idx"
+      ],
       "writes": [
         "s|idx|public.document_folderId_idx",
         "n|idx|public.document_folderId_idx",
         "e|idx|public.document_folderId_idx",
         "n|rel|public.document_folderId_idx"
       ],
-      "reads": ["n|tbl|public.document", "n|sch|public", "n|col|public.document.folder_id"]
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public",
+        "n|col|public.document.folder_id"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "document", "document_workspaceId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "document",
+        "document_workspaceId_idx"
+      ],
       "writes": [
         "s|idx|public.document_workspaceId_idx",
         "n|idx|public.document_workspaceId_idx",
         "e|idx|public.document_workspaceId_idx",
         "n|rel|public.document_workspaceId_idx"
       ],
-      "reads": ["n|tbl|public.document", "n|sch|public", "n|col|public.document.workspace_id"]
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public",
+        "n|col|public.document.workspace_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -376,7 +402,11 @@
         "e|idx|public.document_userId_idx",
         "n|rel|public.document_userId_idx"
       ],
-      "reads": ["n|tbl|public.document", "n|sch|public", "n|col|public.document.user_id"]
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public",
+        "n|col|public.document.user_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -387,7 +417,11 @@
         "e|idx|public.document_teamId_idx",
         "n|rel|public.document_teamId_idx"
       ],
-      "reads": ["n|tbl|public.document", "n|sch|public", "n|col|public.document.team_id"]
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public",
+        "n|col|public.document.team_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -398,18 +432,31 @@
         "e|idx|public.folder_parentId_idx",
         "n|rel|public.folder_parentId_idx"
       ],
-      "reads": ["n|tbl|public.folder", "n|sch|public", "n|col|public.folder.parent_id"]
+      "reads": [
+        "n|tbl|public.folder",
+        "n|sch|public",
+        "n|col|public.folder.parent_id"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "folder", "folder_workspaceId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "folder",
+        "folder_workspaceId_idx"
+      ],
       "writes": [
         "s|idx|public.folder_workspaceId_idx",
         "n|idx|public.folder_workspaceId_idx",
         "e|idx|public.folder_workspaceId_idx",
         "n|rel|public.folder_workspaceId_idx"
       ],
-      "reads": ["n|tbl|public.folder", "n|sch|public", "n|col|public.folder.workspace_id"]
+      "reads": [
+        "n|tbl|public.folder",
+        "n|sch|public",
+        "n|col|public.folder.workspace_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -420,7 +467,11 @@
         "e|idx|public.folder_userId_idx",
         "n|rel|public.folder_userId_idx"
       ],
-      "reads": ["n|tbl|public.folder", "n|sch|public", "n|col|public.folder.user_id"]
+      "reads": [
+        "n|tbl|public.folder",
+        "n|sch|public",
+        "n|col|public.folder.user_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -431,7 +482,11 @@
         "e|idx|public.folder_teamId_idx",
         "n|rel|public.folder_teamId_idx"
       ],
-      "reads": ["n|tbl|public.folder", "n|sch|public", "n|col|public.folder.team_id"]
+      "reads": [
+        "n|tbl|public.folder",
+        "n|sch|public",
+        "n|col|public.folder.team_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -442,7 +497,11 @@
         "e|idx|public.issue_teamId_idx",
         "n|rel|public.issue_teamId_idx"
       ],
-      "reads": ["n|tbl|public.issue", "n|sch|public", "n|col|public.issue.team_id"]
+      "reads": [
+        "n|tbl|public.issue",
+        "n|sch|public",
+        "n|col|public.issue.team_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -453,7 +512,11 @@
         "e|idx|public.issue_assigneeId_idx",
         "n|rel|public.issue_assigneeId_idx"
       ],
-      "reads": ["n|tbl|public.issue", "n|sch|public", "n|col|public.issue.assignee_id"]
+      "reads": [
+        "n|tbl|public.issue",
+        "n|sch|public",
+        "n|col|public.issue.assignee_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -464,7 +527,11 @@
         "e|idx|public.issue_statusId_idx",
         "n|rel|public.issue_statusId_idx"
       ],
-      "reads": ["n|tbl|public.issue", "n|sch|public", "n|col|public.issue.status_id"]
+      "reads": [
+        "n|tbl|public.issue",
+        "n|sch|public",
+        "n|col|public.issue.status_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -475,11 +542,20 @@
         "e|idx|public.issue_projectId_idx",
         "n|rel|public.issue_projectId_idx"
       ],
-      "reads": ["n|tbl|public.issue", "n|sch|public", "n|col|public.issue.project_id"]
+      "reads": [
+        "n|tbl|public.issue",
+        "n|sch|public",
+        "n|col|public.issue.project_id"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "notification", "notification_userId_createdAt_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "notification",
+        "notification_userId_createdAt_idx"
+      ],
       "writes": [
         "s|idx|public.notification_userId_createdAt_idx",
         "n|idx|public.notification_userId_createdAt_idx",
@@ -495,7 +571,12 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "oauth_access_token", "oauthAccessToken_clientId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "oauth_access_token",
+        "oauthAccessToken_clientId_idx"
+      ],
       "writes": [
         "s|idx|public.oauthAccessToken_clientId_idx",
         "n|idx|public.oauthAccessToken_clientId_idx",
@@ -530,7 +611,12 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "oauth_access_token", "oauthAccessToken_userId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "oauth_access_token",
+        "oauthAccessToken_userId_idx"
+      ],
       "writes": [
         "s|idx|public.oauthAccessToken_userId_idx",
         "n|idx|public.oauthAccessToken_userId_idx",
@@ -646,18 +732,32 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "oauth_client", "oauthClient_userId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "oauth_client",
+        "oauthClient_userId_idx"
+      ],
       "writes": [
         "s|idx|public.oauthClient_userId_idx",
         "n|idx|public.oauthClient_userId_idx",
         "e|idx|public.oauthClient_userId_idx",
         "n|rel|public.oauthClient_userId_idx"
       ],
-      "reads": ["n|tbl|public.oauth_client", "n|sch|public", "n|col|public.oauth_client.user_id"]
+      "reads": [
+        "n|tbl|public.oauth_client",
+        "n|sch|public",
+        "n|col|public.oauth_client.user_id"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "oauth_consent", "oauthConsent_clientId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "oauth_consent",
+        "oauthConsent_clientId_idx"
+      ],
       "writes": [
         "s|idx|public.oauthConsent_clientId_idx",
         "n|idx|public.oauthConsent_clientId_idx",
@@ -672,14 +772,23 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "oauth_consent", "oauthConsent_userId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "oauth_consent",
+        "oauthConsent_userId_idx"
+      ],
       "writes": [
         "s|idx|public.oauthConsent_userId_idx",
         "n|idx|public.oauthConsent_userId_idx",
         "e|idx|public.oauthConsent_userId_idx",
         "n|rel|public.oauthConsent_userId_idx"
       ],
-      "reads": ["n|tbl|public.oauth_consent", "n|sch|public", "n|col|public.oauth_consent.user_id"]
+      "reads": [
+        "n|tbl|public.oauth_consent",
+        "n|sch|public",
+        "n|col|public.oauth_consent.user_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -723,7 +832,12 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "oauth_refresh_token", "oauthRefreshToken_userId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "oauth_refresh_token",
+        "oauthRefreshToken_userId_idx"
+      ],
       "writes": [
         "s|idx|public.oauthRefreshToken_userId_idx",
         "n|idx|public.oauthRefreshToken_userId_idx",
@@ -758,25 +872,43 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "project_team", "project_team_teamId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "project_team",
+        "project_team_teamId_idx"
+      ],
       "writes": [
         "s|idx|public.project_team_teamId_idx",
         "n|idx|public.project_team_teamId_idx",
         "e|idx|public.project_team_teamId_idx",
         "n|rel|public.project_team_teamId_idx"
       ],
-      "reads": ["n|tbl|public.project_team", "n|sch|public", "n|col|public.project_team.team_id"]
+      "reads": [
+        "n|tbl|public.project_team",
+        "n|sch|public",
+        "n|col|public.project_team.team_id"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "project", "project_workspaceId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "project",
+        "project_workspaceId_idx"
+      ],
       "writes": [
         "s|idx|public.project_workspaceId_idx",
         "n|idx|public.project_workspaceId_idx",
         "e|idx|public.project_workspaceId_idx",
         "n|rel|public.project_workspaceId_idx"
       ],
-      "reads": ["n|tbl|public.project", "n|sch|public", "n|col|public.project.workspace_id"]
+      "reads": [
+        "n|tbl|public.project",
+        "n|sch|public",
+        "n|col|public.project.workspace_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -787,7 +919,11 @@
         "e|idx|public.session_userId_idx",
         "n|rel|public.session_userId_idx"
       ],
-      "reads": ["n|tbl|public.session", "n|sch|public", "n|col|public.session.user_id"]
+      "reads": [
+        "n|tbl|public.session",
+        "n|sch|public",
+        "n|col|public.session.user_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -798,7 +934,11 @@
         "e|idx|public.status_teamId_idx",
         "n|rel|public.status_teamId_idx"
       ],
-      "reads": ["n|tbl|public.status", "n|sch|public", "n|col|public.status.team_id"]
+      "reads": [
+        "n|tbl|public.status",
+        "n|sch|public",
+        "n|col|public.status.team_id"
+      ]
     },
     {
       "statementType": "create_index",
@@ -809,33 +949,60 @@
         "e|idx|public.team_workspaceId_idx",
         "n|rel|public.team_workspaceId_idx"
       ],
-      "reads": ["n|tbl|public.team", "n|sch|public", "n|col|public.team.workspace_id"]
+      "reads": [
+        "n|tbl|public.team",
+        "n|sch|public",
+        "n|col|public.team.workspace_id"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "telegram_chat", "telegram_chat_chatId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "telegram_chat",
+        "telegram_chat_chatId_idx"
+      ],
       "writes": [
         "s|idx|public.telegram_chat_chatId_idx",
         "n|idx|public.telegram_chat_chatId_idx",
         "e|idx|public.telegram_chat_chatId_idx",
         "n|rel|public.telegram_chat_chatId_idx"
       ],
-      "reads": ["n|tbl|public.telegram_chat", "n|sch|public", "n|col|public.telegram_chat.chat_id"]
+      "reads": [
+        "n|tbl|public.telegram_chat",
+        "n|sch|public",
+        "n|col|public.telegram_chat.chat_id"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "telegram_chat", "telegram_chat_teamId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "telegram_chat",
+        "telegram_chat_teamId_idx"
+      ],
       "writes": [
         "s|idx|public.telegram_chat_teamId_idx",
         "n|idx|public.telegram_chat_teamId_idx",
         "e|idx|public.telegram_chat_teamId_idx",
         "n|rel|public.telegram_chat_teamId_idx"
       ],
-      "reads": ["n|tbl|public.telegram_chat", "n|sch|public", "n|col|public.telegram_chat.team_id"]
+      "reads": [
+        "n|tbl|public.telegram_chat",
+        "n|sch|public",
+        "n|col|public.telegram_chat.team_id"
+      ]
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "telegram_chat", "telegram_chat_workspace_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "telegram_chat",
+        "telegram_chat_workspace_idx"
+      ],
       "writes": [
         "s|idx|public.telegram_chat_workspace_idx",
         "n|idx|public.telegram_chat_workspace_idx",
@@ -850,14 +1017,23 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "verification", "verification_identifier_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "verification",
+        "verification_identifier_idx"
+      ],
       "writes": [
         "s|idx|public.verification_identifier_idx",
         "n|idx|public.verification_identifier_idx",
         "e|idx|public.verification_identifier_idx",
         "n|rel|public.verification_identifier_idx"
       ],
-      "reads": ["n|tbl|public.verification", "n|sch|public", "n|col|public.verification.identifier"]
+      "reads": [
+        "n|tbl|public.verification",
+        "n|sch|public",
+        "n|col|public.verification.identifier"
+      ]
     },
     {
       "statementType": "create_index",
@@ -902,14 +1078,23 @@
     },
     {
       "statementType": "create_index",
-      "statementTarget": ["index", "public", "workspace", "workspace_userId_idx"],
+      "statementTarget": [
+        "index",
+        "public",
+        "workspace",
+        "workspace_userId_idx"
+      ],
       "writes": [
         "s|idx|public.workspace_userId_idx",
         "n|idx|public.workspace_userId_idx",
         "e|idx|public.workspace_userId_idx",
         "n|rel|public.workspace_userId_idx"
       ],
-      "reads": ["n|tbl|public.workspace", "n|sch|public", "n|col|public.workspace.user_id"]
+      "reads": [
+        "n|tbl|public.workspace",
+        "n|sch|public",
+        "n|col|public.workspace.user_id"
+      ]
     },
     {
       "statementType": "create_fk",

@@ -1,8 +1,8 @@
-import { pgTable, text, index, integer, timestamp } from "drizzle-orm/pg-core";
+import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { project } from "@/db/schema/project";
+import { status } from "@/db/schema/status";
 import { team } from "@/db/schema/team";
 import { user } from "@/db/schema/user";
-import { status } from "@/db/schema/status";
-import { project } from "@/db/schema/project";
 
 export const issue = pgTable(
   "issue",
@@ -16,7 +16,9 @@ export const issue = pgTable(
       onDelete: "set null",
     }),
     /** Optional; the project must include the issue's team. */
-    projectId: text("project_id").references(() => project.id, { onDelete: "set null" }),
+    projectId: text("project_id").references(() => project.id, {
+      onDelete: "set null",
+    }),
     teamId: text("team_id")
       .notNull()
       .references(() => team.id, { onDelete: "cascade" }),
@@ -41,5 +43,5 @@ export const issue = pgTable(
     index("issue_assigneeId_idx").on(table.assigneeId),
     index("issue_statusId_idx").on(table.statusId),
     index("issue_projectId_idx").on(table.projectId),
-  ],
+  ]
 );

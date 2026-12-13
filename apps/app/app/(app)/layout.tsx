@@ -2,7 +2,11 @@ import { Suspense } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { RequireWorkspace } from "@/components/require-workspace";
 import { Separator } from "@/components/ui/separator";
-import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -16,8 +20,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           <div className="flex items-center gap-2 px-4">
             <SidebarTrigger className="-ml-1" />
             <Separator
-              orientation="vertical"
               className="mr-2 data-vertical:h-4 data-vertical:self-auto"
+              orientation="vertical"
             />
           </div>
         </header>

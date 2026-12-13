@@ -1,4 +1,4 @@
-import { pgTable, text, index, timestamp, boolean } from "drizzle-orm/pg-core";
+import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { user } from "@/db/schema/user";
 
 export const oauthClient = pgTable(
@@ -29,7 +29,9 @@ export const oauthClient = pgTable(
     redirectUris: text("redirect_uris").notNull(),
     postLogoutRedirectUris: text("post_logout_redirect_uris"),
     backchannelLogoutUri: text("backchannel_logout_uri"),
-    backchannelLogoutSessionRequired: boolean("backchannel_logout_session_required"),
+    backchannelLogoutSessionRequired: boolean(
+      "backchannel_logout_session_required"
+    ),
     tokenEndpointAuthMethod: text("token_endpoint_auth_method"),
     applicationType: text("application_type"),
     jwks: text("jwks"),
@@ -41,5 +43,5 @@ export const oauthClient = pgTable(
     referenceId: text("reference_id"),
     metadata: text("metadata"),
   },
-  (table) => [index("oauthClient_userId_idx").on(table.userId)],
+  (table) => [index("oauthClient_userId_idx").on(table.userId)]
 );

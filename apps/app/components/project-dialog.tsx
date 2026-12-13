@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
 import { PencilIcon, PlusIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
+import { useCallback, useState } from "react";
 import { MemberPicker } from "@/components/member-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,114 +37,153 @@ export function ProjectDialog({
 }) {
   const router = useRouter();
   const t = useT();
-  const { data: workspace } = useApi<WorkspaceWithTeams>(`/api/workspace/${workspaceId}`);
-  const { data: session } = useApi<{ user: { id: string } } | null>("/api/auth/get-session");
+  const { data: workspace } = useApi<WorkspaceWithTeams>(
+    `/api/workspace/${workspaceId}`
+  );
+  const { data: session } = useApi<{ user: { id: string } } | null>(
+    "/api/auth/get-session"
+  );
   const [open, setOpen] = useState(false);
   // undefined until picked: a new project is then led by its creator, so show the signed-in user.
-  const [leadId, setLeadId] = useState<string | null | undefined>(project?.leadId);
+  const [leadId, setLeadId] = useState<string | null | undefined>(
+    project?.leadId
+  );
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const isEdit = project !== undefined;
-  const failMessage = isEdit ? t("Could not save project") : t("Could not create project");
+  const failMessage = isEdit
+    ? t("Could not save project")
+    : t("Could not create project");
 
-  function onOpenChange(next: boolean) {
-    setOpen(next);
-    if (!next) {
+  let submitLabel: string;
+  if (isEdit) {
+    submitLabel = pending ? t("Saving…") : t("Save");
+  } else {
+    submitLabel = pending ? t("Creating…") : t("Create");
+  }
+
+  const onOpenChange = useCallback(
+    (next: boolean) => {
+      setOpen(next);
+      if (!next) {
+        setError(null);
+        setPending(false);
+        setLeadId(project?.leadId);
+      }
+    },
+    [project?.leadId]
+  );
+
+  const onSubmit = useCallback(
+    async (e: FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const form = new FormData(e.currentTarget);
+      const title = String(form.get("title") ?? "").trim();
+      const teamIds = form.getAll("teamId").map(String);
+      if (!title) {
+        return setError(t("Title is required"));
+      }
+      if (teamIds.length === 0) {
+        return setError(t("Pick at least one team"));
+      }
+      setPending(true);
       setError(null);
-      setPending(false);
-      setLeadId(project?.leadId);
-    }
-  }
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const title = String(form.get("title") ?? "").trim();
-    const teamIds = form.getAll("teamId").map(String);
-    if (!title) return setError(t("Title is required"));
-    if (teamIds.length === 0) return setError(t("Pick at least one team"));
-    setPending(true);
-    setError(null);
-
-    const base = `/api/workspace/${workspaceId}/project`;
-    const res = await fetch(isEdit ? `${base}/${project.id}` : base, {
-      method: isEdit ? "PATCH" : "POST",
-      headers: { "Content-Type": "application/json" },
-      // An edit always sends the lead (PATCH replaces it); a new project omits an untouched one.
-      body: JSON.stringify({ title, teamIds, leadId: isEdit ? (leadId ?? null) : leadId }),
-    }).catch(() => null);
-    if (res?.status === 401) {
-      router.replace("/signin");
-      return;
-    }
-    if (!res?.ok) {
-      setError(res?.status === 422 ? (await res.text()) || failMessage : failMessage);
-      setPending(false);
-      return;
-    }
-    const saved: Project = await res.json();
-    onOpenChange(false);
-    onSaved(saved);
-  }
+      const base = `/api/workspace/${workspaceId}/project`;
+      const res = await fetch(isEdit ? `${base}/${project.id}` : base, {
+        method: isEdit ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        // An edit always sends the lead (PATCH replaces it); a new project omits an untouched one.
+        body: JSON.stringify({
+          title,
+          teamIds,
+          leadId: isEdit ? (leadId ?? null) : leadId,
+        }),
+      }).catch(() => null);
+      if (res?.status === 401) {
+        router.replace("/signin");
+        return;
+      }
+      if (!res?.ok) {
+        setError(
+          res?.status === 422 ? (await res.text()) || failMessage : failMessage
+        );
+        setPending(false);
+        return;
+      }
+      const saved: Project = await res.json();
+      onOpenChange(false);
+      onSaved(saved);
+    },
+    [
+      failMessage,
+      isEdit,
+      leadId,
+      onOpenChange,
+      onSaved,
+      project,
+      router,
+      t,
+      workspaceId,
+    ]
+  );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogTrigger render={<Button size="sm" variant="ghost" />}>
         {isEdit ? <PencilIcon /> : <PlusIcon />}
         {isEdit ? t("Edit") : t("New project")}
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        <form className="flex flex-col gap-4" onSubmit={onSubmit}>
           <DialogHeader>
-            <DialogTitle>{isEdit ? t("Edit project") : t("Create project")}</DialogTitle>
+            <DialogTitle>
+              {isEdit ? t("Edit project") : t("Create project")}
+            </DialogTitle>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
             {t("Title")}
             <input
+              autoFocus
+              className={inputClass}
+              defaultValue={project?.title}
               name="title"
               required
-              autoFocus
-              defaultValue={project?.title}
-              className={inputClass}
             />
           </label>
           <div className="flex flex-col gap-1.5 text-sm">
             {t("Lead")}
             <MemberPicker
-              workspaceId={workspaceId}
               label={t("Lead")}
+              onChange={setLeadId}
               placeholder={t("No lead")}
               value={leadId === undefined ? (session?.user.id ?? null) : leadId}
-              onChange={setLeadId}
+              workspaceId={workspaceId}
             />
           </div>
           <fieldset className="flex flex-col gap-1.5 text-sm">
             <legend className="mb-1.5">{t("Teams")}</legend>
             {workspace?.teams.map((team) => (
-              <label key={team.id} className="flex items-center gap-2">
+              <label className="flex items-center gap-2" key={team.id}>
                 <input
-                  type="checkbox"
+                  defaultChecked={project?.teams.some(
+                    (projectTeam) => projectTeam.id === team.id
+                  )}
                   name="teamId"
+                  type="checkbox"
                   value={team.id}
-                  defaultChecked={project?.teams.some((t) => t.id === team.id)}
                 />
                 {team.title}
               </label>
             ))}
           </fieldset>
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error ? <p className="text-destructive text-sm">{error}</p> : null}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>
+            <DialogClose render={<Button type="button" variant="outline" />}>
               {t("Cancel")}
             </DialogClose>
-            <Button type="submit" disabled={pending}>
-              {isEdit
-                ? pending
-                  ? t("Saving…")
-                  : t("Save")
-                : pending
-                  ? t("Creating…")
-                  : t("Create")}
+            <Button disabled={pending} type="submit">
+              {submitLabel}
             </Button>
           </DialogFooter>
         </form>

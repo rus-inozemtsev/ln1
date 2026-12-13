@@ -1,5 +1,5 @@
-import { status } from "elysia";
 import { and, asc, eq } from "drizzle-orm";
+import { status } from "elysia";
 import { db } from "@/db";
 import {
   issue,
@@ -10,6 +10,7 @@ import {
   workspaceMembership,
 } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
+import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
 import type { TeamModel } from "@/modules/team/model";
 import { WorkspaceService } from "@/modules/workspace/service";
@@ -35,7 +36,9 @@ export abstract class TeamService {
             .where(and(eq(team.id, teamId), eq(team.workspaceId, workspaceId)))
             .limit(1)
         : [];
-    if (!row) throw status(404, "Not Found");
+    if (!row) {
+      throw status(404, "Not Found");
+    }
     return row;
   }
 
@@ -43,17 +46,24 @@ export abstract class TeamService {
     const found = await WorkspaceService.find(workspaceId, userId);
     const title = requireTitle(rawTitle);
     return db.transaction(async (tx) => {
-      const [created] = await tx.insert(team).values({ title, workspaceId: found.id }).returning({
-        id: team.id,
-        title: team.title,
-        workspaceId: team.workspaceId,
-      });
-      await tx
-        .insert(statusTable)
-        .values(
-          DEFAULT_STATUSES.map((title, position) => ({ title, teamId: created!.id, position })),
-        );
-      return created!;
+      const created = one(
+        await tx
+          .insert(team)
+          .values({ title, workspaceId: found.id })
+          .returning({
+            id: team.id,
+            title: team.title,
+            workspaceId: team.workspaceId,
+          })
+      );
+      await tx.insert(statusTable).values(
+        DEFAULT_STATUSES.map((statusTitle, position) => ({
+          title: statusTitle,
+          teamId: created.id,
+          position,
+        }))
+      );
+      return created;
     });
   }
 
@@ -83,23 +93,27 @@ export abstract class TeamService {
     workspaceId: string,
     teamId: string,
     userId: string,
-    body: TeamModel["updateBody"],
+    body: TeamModel["updateBody"]
   ) {
     const found = await TeamService.find(workspaceId, teamId, userId);
-    const title = body.title === undefined ? undefined : requireTitle(body.title);
+    const title =
+      body.title === undefined ? undefined : requireTitle(body.title);
     const description =
-      body.description === undefined ? undefined : body.description.trim() || null;
-    const [updated] = await db
-      .update(team)
-      .set({ title, description })
-      .where(eq(team.id, found.id))
-      .returning({
-        id: team.id,
-        title: team.title,
-        description: team.description,
-        workspaceId: team.workspaceId,
-      });
-    return updated!;
+      body.description === undefined
+        ? undefined
+        : body.description.trim() || null;
+    return one(
+      await db
+        .update(team)
+        .set({ title, description })
+        .where(eq(team.id, found.id))
+        .returning({
+          id: team.id,
+          title: team.title,
+          description: team.description,
+          workspaceId: team.workspaceId,
+        })
+    );
   }
 
   static async remove(workspaceId: string, teamId: string, userId: string) {

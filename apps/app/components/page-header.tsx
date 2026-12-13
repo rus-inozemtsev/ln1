@@ -1,7 +1,8 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { Fragment } from "react";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -23,22 +24,46 @@ export function PageHeader({
       <Breadcrumb className="min-w-0">
         <BreadcrumbList className="text-sm">
           {crumbs.map((crumb, i) => (
-            <Fragment key={i}>
-              {i > 0 && <BreadcrumbSeparator />}
+            <Fragment
+              // A page has one crumb without a link, so link and title tell them apart.
+              key={
+                crumb.href ??
+                (typeof crumb.title === "string" ? crumb.title : "page")
+              }
+            >
+              {i > 0 ? <BreadcrumbSeparator /> : null}
               <BreadcrumbItem className="min-w-0">
-                {i === crumbs.length - 1 ? (
-                  <h1 className="truncate font-medium text-foreground">{crumb.title}</h1>
-                ) : crumb.href ? (
-                  <BreadcrumbLink render={<Link href={crumb.href} />}>{crumb.title}</BreadcrumbLink>
-                ) : (
-                  <span className="truncate">{crumb.title}</span>
-                )}
+                <Crumb crumb={crumb} last={i === crumbs.length - 1} />
               </BreadcrumbItem>
             </Fragment>
           ))}
         </BreadcrumbList>
       </Breadcrumb>
-      {children && <div className="flex items-center gap-1">{children}</div>}
+      {children ? (
+        <div className="flex items-center gap-1">{children}</div>
+      ) : null}
     </div>
   );
+}
+
+function Crumb({
+  crumb,
+  last,
+}: {
+  crumb: { title: ReactNode; href?: string };
+  last: boolean;
+}) {
+  if (last) {
+    return (
+      <h1 className="text-foreground truncate font-medium">{crumb.title}</h1>
+    );
+  }
+  if (crumb.href) {
+    return (
+      <BreadcrumbLink render={<Link href={crumb.href} />}>
+        {crumb.title}
+      </BreadcrumbLink>
+    );
+  }
+  return <span className="truncate">{crumb.title}</span>;
 }

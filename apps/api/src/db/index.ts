@@ -6,17 +6,23 @@ import { runMigrations } from "@/db/migrate";
 const url = process.env.DATABASE_URL || "data/pglite";
 
 async function connect() {
-  if (/^postgres(ql)?:\/\//.test(url)) {
+  if (url.startsWith("postgres://") || url.startsWith("postgresql://")) {
     const { drizzle } = await import("drizzle-orm/bun-sql/postgres");
     const { migrate } = await import("drizzle-orm/bun-sql/postgres/migrator");
     const db = drizzle(url);
-    return { db, migrate: (folder: string) => migrate(db, { migrationsFolder: folder }) };
+    return {
+      db,
+      migrate: (folder: string) => migrate(db, { migrationsFolder: folder }),
+    };
   }
   // PGlite is a dev dependency: imported only here, so the production image needs none.
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
   const db = drizzle(url);
-  return { db, migrate: (folder: string) => migrate(db, { migrationsFolder: folder }) };
+  return {
+    db,
+    migrate: (folder: string) => migrate(db, { migrationsFolder: folder }),
+  };
 }
 
 const conn = await connect();

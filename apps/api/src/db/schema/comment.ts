@@ -1,4 +1,4 @@
-import { pgTable, text, index, timestamp } from "drizzle-orm/pg-core";
+import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { issue } from "@/db/schema/issue";
 import { user } from "@/db/schema/user";
 
@@ -23,5 +23,5 @@ export const comment = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("comment_issueId_idx").on(table.issueId)],
+  (table) => [index("comment_issueId_idx").on(table.issueId)]
 );

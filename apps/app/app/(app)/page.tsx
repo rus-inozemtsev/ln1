@@ -1,6 +1,6 @@
+import { PageHeader } from "@/components/page-header";
 import { WorkspaceList } from "@/components/workspace-list";
 import { T } from "@/lib/i18n";
-import { PageHeader } from "@/components/page-header";
 
 export default function Home() {
   return (

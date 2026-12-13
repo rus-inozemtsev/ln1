@@ -2,10 +2,14 @@ import { existsSync, readdirSync } from "node:fs";
 
 const migrationsFolder = "drizzle";
 
-export async function runMigrations(migrate: (folder: string) => Promise<unknown>) {
+export async function runMigrations(
+  migrate: (folder: string) => Promise<unknown>
+) {
   const hasMigrations =
     existsSync(migrationsFolder) &&
-    readdirSync(migrationsFolder, { withFileTypes: true }).some((e) => e.isDirectory());
+    readdirSync(migrationsFolder, { withFileTypes: true }).some((e) =>
+      e.isDirectory()
+    );
   if (!hasMigrations) {
     console.log("No migrations found, skipping");
     return;
@@ -18,7 +22,9 @@ export async function runMigrations(migrate: (folder: string) => Promise<unknown
     console.error(
       "Database migration failed:",
       err instanceof Error ? err.message : "unknown error",
-      err instanceof Error && err.cause instanceof Error ? `(cause: ${err.cause.message})` : "",
+      err instanceof Error && err.cause instanceof Error
+        ? `(cause: ${err.cause.message})`
+        : ""
     );
     process.exit(1);
   }

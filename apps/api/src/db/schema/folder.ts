@@ -1,8 +1,9 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, index, check, type AnyPgColumn, timestamp } from "drizzle-orm/pg-core";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import { check, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { team } from "@/db/schema/team";
-import { workspace } from "@/db/schema/workspace";
 import { user } from "@/db/schema/user";
+import { workspace } from "@/db/schema/workspace";
 
 /** A folder of documents; belongs to a workspace (or one of its teams) or, personally, to a user. */
 export const folder = pgTable(
@@ -16,7 +17,9 @@ export const folder = pgTable(
     parentId: text("parent_id").references((): AnyPgColumn => folder.id, {
       onDelete: "cascade",
     }),
-    workspaceId: text("workspace_id").references(() => workspace.id, { onDelete: "cascade" }),
+    workspaceId: text("workspace_id").references(() => workspace.id, {
+      onDelete: "cascade",
+    }),
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     /** Set for a team's own; then workspaceId is the team's workspace (for its files). */
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
@@ -33,6 +36,9 @@ export const folder = pgTable(
     index("folder_workspaceId_idx").on(table.workspaceId),
     index("folder_userId_idx").on(table.userId),
     index("folder_teamId_idx").on(table.teamId),
-    check("folder_owner_check", sql`(${table.workspaceId} IS NULL) <> (${table.userId} IS NULL)`),
-  ],
+    check(
+      "folder_owner_check",
+      sql`(${table.workspaceId} IS NULL) <> (${table.userId} IS NULL)`
+    ),
+  ]
 );

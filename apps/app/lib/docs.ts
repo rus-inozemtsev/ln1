@@ -17,7 +17,11 @@ const docs = defineDocs({
   meta: { schema: metaSchema },
 });
 
-export const source = loader({ i18n: docsI18n, baseUrl: "/docs", source: docs.toFumadocsSource() });
+export const source = loader({
+  i18n: docsI18n,
+  baseUrl: "/docs",
+  source: docs.toFumadocsSource(),
+});
 
 // shortcut: Fumadocs ships no Russian pack, so only the most visible strings are translated.
 export const translations = docsI18n

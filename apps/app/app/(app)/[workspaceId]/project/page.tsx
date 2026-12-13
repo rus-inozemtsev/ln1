@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { PageStatus } from "@/components/page-status";
-import { T } from "@/lib/i18n";
 import { ProjectsView } from "@/components/projects-view";
+import { T } from "@/lib/i18n";
 
-export default function ProjectsPage({ params }: PageProps<"/[workspaceId]/project">) {
+export default function ProjectsPage({
+  params,
+}: PageProps<"/[workspaceId]/project">) {
   return (
     <main className="flex w-full flex-col p-4">
       <Suspense

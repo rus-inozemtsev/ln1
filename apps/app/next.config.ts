@@ -2,7 +2,9 @@ import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
 
 const apiUrl = process.env.API_URL;
-if (!apiUrl) throw new Error("API_URL is not set. Define it in apps/app/.env.");
+if (!apiUrl) {
+  throw new Error("API_URL is not set. Define it in apps/app/.env.");
+}
 
 const nextConfig: NextConfig = {
   output: "standalone",

@@ -1,8 +1,9 @@
 "use client";
 
 import { PlusIcon } from "lucide-react";
-import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import type { FormEvent } from "react";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -34,62 +35,67 @@ export function NewFolderDialog({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  function onOpenChange(next: boolean) {
+  const onOpenChange = useCallback((next: boolean) => {
     setOpen(next);
     if (!next) {
       setError(null);
       setPending(false);
     }
-  }
+  }, []);
 
-  async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const title = String(new FormData(e.currentTarget).get("title") ?? "").trim();
-    if (!title) {
-      setError(t("Name is required"));
-      return;
-    }
-    setPending(true);
-    setError(null);
-    const res = await fetch(`/api/drive/${space}/folder`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, parentId }),
-    }).catch(() => null);
-    if (res?.status === 401) {
-      router.replace("/signin");
-      return;
-    }
-    if (!res?.ok) {
-      setError(t("Could not create folder"));
-      setPending(false);
-      return;
-    }
-    onOpenChange(false);
-    onCreated();
-  }
+  const onSubmit = useCallback(
+    async (e: FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const title = String(
+        new FormData(e.currentTarget).get("title") ?? ""
+      ).trim();
+      if (!title) {
+        setError(t("Name is required"));
+        return;
+      }
+      setPending(true);
+      setError(null);
+      const res = await fetch(`/api/drive/${space}/folder`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, parentId }),
+      }).catch(() => null);
+      if (res?.status === 401) {
+        router.replace("/signin");
+        return;
+      }
+      if (!res?.ok) {
+        setError(t("Could not create folder"));
+        setPending(false);
+        return;
+      }
+      onOpenChange(false);
+      onCreated();
+    },
+    [onCreated, onOpenChange, parentId, router, space, t]
+  );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
+    <Dialog onOpenChange={onOpenChange} open={open}>
+      <DialogTrigger render={<Button size="sm" variant="ghost" />}>
         <PlusIcon />
         {t("New folder")}
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        <form className="flex flex-col gap-4" onSubmit={onSubmit}>
           <DialogHeader>
             <DialogTitle>{t("New folder")}</DialogTitle>
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
             {t("Name")}
-            <input name="title" required autoFocus className={inputClass} />
+            <input autoFocus className={inputClass} name="title" required />
           </label>
-          {error && <p className="text-sm text-destructive">{error}</p>}
+          {error ? <p className="text-destructive text-sm">{error}</p> : null}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>
+            <DialogClose render={<Button type="button" variant="outline" />}>
               {t("Cancel")}
             </DialogClose>
-            <Button type="submit" disabled={pending}>
+            <Button disabled={pending} type="submit">
               {pending ? t("Creating…") : t("Create")}
             </Button>
           </DialogFooter>

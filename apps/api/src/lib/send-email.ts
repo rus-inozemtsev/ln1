@@ -10,5 +10,7 @@ export async function sendEmail(to: string, subject: string, html: string) {
     },
     body: JSON.stringify({ from: env.emailFrom, to, subject, html }),
   });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+  if (!res.ok) {
+    throw new Error(`Resend ${res.status}: ${await res.text()}`);
+  }
 }

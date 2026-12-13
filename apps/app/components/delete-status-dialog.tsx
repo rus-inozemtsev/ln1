@@ -1,8 +1,8 @@
 "use client";
 
 import { Trash2Icon } from "lucide-react";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -35,23 +35,26 @@ export function DeleteStatusDialog({
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  function onOpenChange(next: boolean) {
+  const onOpenChange = useCallback((next: boolean) => {
     setOpen(next);
     if (!next) {
       setError(null);
       setPending(false);
     }
-  }
+  }, []);
 
-  async function onConfirm() {
+  const onConfirm = useCallback(async () => {
     setPending(true);
     setError(null);
 
     let res: Response;
     try {
-      res = await fetch(`/api/workspace/${workspaceId}/team/${teamId}/status/${status.id}`, {
-        method: "DELETE",
-      });
+      res = await fetch(
+        `/api/workspace/${workspaceId}/team/${teamId}/status/${status.id}`,
+        {
+          method: "DELETE",
+        }
+      );
     } catch {
       setError(t("Could not delete status"));
       setPending(false);
@@ -70,13 +73,17 @@ export function DeleteStatusDialog({
     }
     onOpenChange(false);
     onDeleted();
-  }
+  }, [onDeleted, onOpenChange, router, status.id, t, teamId, workspaceId]);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogTrigger
         render={
-          <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" />
+          <Button
+            className="text-destructive hover:text-destructive"
+            size="sm"
+            variant="ghost"
+          />
         }
       >
         <Trash2Icon />
@@ -86,17 +93,20 @@ export function DeleteStatusDialog({
         <DialogHeader>
           <DialogTitle>{t("Delete status")}</DialogTitle>
           <DialogDescription>
-            {t("Delete “{title}”? Issues with this status will be left without a status.", {
-              title: status.title,
-            })}
+            {t(
+              "Delete “{title}”? Issues with this status will be left without a status.",
+              {
+                title: status.title,
+              }
+            )}
           </DialogDescription>
         </DialogHeader>
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {error ? <p className="text-destructive text-sm">{error}</p> : null}
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" type="button" />}>
+          <DialogClose render={<Button type="button" variant="outline" />}>
             {t("Cancel")}
           </DialogClose>
-          <Button variant="destructive" onClick={onConfirm} disabled={pending}>
+          <Button disabled={pending} onClick={onConfirm} variant="destructive">
             {pending ? t("Deleting…") : t("Delete")}
           </Button>
         </DialogFooter>

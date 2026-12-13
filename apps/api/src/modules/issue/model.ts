@@ -1,4 +1,5 @@
-import { t, type UnwrapSchema } from "elysia";
+import type { UnwrapSchema } from "elysia";
+import { t } from "elysia";
 
 export const IssueModel = {
   createBody: t.Object({
@@ -16,8 +17,13 @@ export const IssueModel = {
     projectId: t.Optional(t.Nullable(t.String())),
   }),
   /** `ids` in their new order. With `statusId` (a board column; null = no status) they all move to it. */
-  orderBody: t.Object({ statusId: t.Optional(t.Nullable(t.String())), ids: t.Array(t.String()) }),
+  orderBody: t.Object({
+    statusId: t.Optional(t.Nullable(t.String())),
+    ids: t.Array(t.String()),
+  }),
   commentBody: t.Object({ body: t.String({ minLength: 1 }) }),
 } as const;
 
-export type IssueModel = { [k in keyof typeof IssueModel]: UnwrapSchema<(typeof IssueModel)[k]> };
+export type IssueModel = {
+  [k in keyof typeof IssueModel]: UnwrapSchema<(typeof IssueModel)[k]>;
+};

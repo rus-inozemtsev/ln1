@@ -4,53 +4,61 @@ import { TelegramModel } from "@/modules/telegram/model";
 import { TelegramService } from "@/modules/telegram/service";
 
 /** The workspace's chat and each team's: anyone in the workspace sees it, owners and admins change it. */
-export const telegramController = new Elysia({ prefix: "/workspace/:workspaceId" })
+export const telegramController = new Elysia({
+  prefix: "/workspace/:workspaceId",
+})
   .use(authService)
-  .get("/telegram", ({ user, params }) => TelegramService.get(params.workspaceId, null, user.id), {
-    auth: true,
-  })
+  .get(
+    "/telegram",
+    ({ user, params }) =>
+      TelegramService.get(params.workspaceId, null, user.id),
+    {
+      auth: true,
+    }
+  )
   .post(
     "/telegram/link",
     async ({ user, params }) => ({
       url: await TelegramService.createLinkUrl(
-        await TelegramService.manage(params.workspaceId, null, user.id),
+        await TelegramService.manage(params.workspaceId, null, user.id)
       ),
     }),
-    { auth: true },
+    { auth: true }
   )
   .delete(
     "/telegram",
     async ({ user, params, status }) => {
       await TelegramService.unlinkTarget(
-        await TelegramService.manage(params.workspaceId, null, user.id),
+        await TelegramService.manage(params.workspaceId, null, user.id)
       );
       return status(204);
     },
-    { auth: true },
+    { auth: true }
   )
   .get(
     "/team/:teamId/telegram",
-    ({ user, params }) => TelegramService.get(params.workspaceId, params.teamId, user.id),
-    { auth: true },
+    ({ user, params }) =>
+      TelegramService.get(params.workspaceId, params.teamId, user.id),
+    { auth: true }
   )
   .post(
     "/team/:teamId/telegram/link",
     async ({ user, params }) => ({
       url: await TelegramService.createLinkUrl(
-        await TelegramService.manage(params.workspaceId, params.teamId, user.id),
+        await TelegramService.manage(params.workspaceId, params.teamId, user.id)
       ),
     }),
-    { auth: true },
+    { auth: true }
   )
   .delete(
     "/team/:teamId/telegram",
     async ({ user, params, status }) => {
       await TelegramService.unlinkTarget(
-        await TelegramService.manage(params.workspaceId, params.teamId, user.id),
+        await TelegramService.manage(params.workspaceId, params.teamId, user.id)
       );
       return status(204);
     },
-    { auth: true },
+    { auth: true }
   );
 
 /** Calls from the bot container. Without the shared secret every route is a 404. */
@@ -63,16 +71,20 @@ export const telegramBotController = new Elysia({
       return status(404, "Not Found");
     }
   })
-  .post("/link", ({ body }) => TelegramService.linkChat(body.code, body.chatId, body.title), {
-    body: TelegramModel.linkBody,
-  })
+  .post(
+    "/link",
+    ({ body }) => TelegramService.linkChat(body.code, body.chatId, body.title),
+    {
+      body: TelegramModel.linkBody,
+    }
+  )
   .post(
     "/unlink",
     async ({ body }) => {
       await TelegramService.unlinkChat(body.chatId);
       return { ok: true };
     },
-    { body: TelegramModel.unlinkBody },
+    { body: TelegramModel.unlinkBody }
   )
   .post(
     "/migrate",
@@ -80,5 +92,5 @@ export const telegramBotController = new Elysia({
       await TelegramService.migrateChat(body.chatId, body.newChatId);
       return { ok: true };
     },
-    { body: TelegramModel.migrateBody },
+    { body: TelegramModel.migrateBody }
   );
