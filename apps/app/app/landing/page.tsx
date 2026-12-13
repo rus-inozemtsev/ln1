@@ -15,7 +15,7 @@ const features = [
 /** What a signed-out visitor sees at `/` (proxy.ts rewrites to it). */
 export default function LandingPage() {
   return (
-    <main className="flex flex-1 bg-linear-to-br from-amber-100 via-orange-50 to-stone-200">
+    <main className="flex flex-1 bg-linear-to-br from-stone-50 via-orange-50/40 to-stone-100">
       <div className="mx-auto flex w-full max-w-2xl flex-col items-center justify-center gap-6 p-6 text-center">
         <h1 className="text-6xl font-black tracking-tight">LN1</h1>
         <p className="text-lg text-muted-foreground">
@@ -28,7 +28,7 @@ export default function LandingPage() {
               <span className="text-xs text-stone-500"><T>{description}</T></span>
             </li>
           ))}
-          <li className="flex flex-col gap-1 rounded-lg border border-dashed border-amber-300 bg-amber-50/70 px-4 py-3 text-left">
+          <li className="flex flex-col gap-1 rounded-lg border border-dashed border-amber-200 bg-amber-50/50 px-4 py-3 text-left">
             <span className="flex items-center gap-2 text-sm font-medium text-stone-600">
               <T>AI agent</T>
               <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800"><T>Coming soon</T></span>

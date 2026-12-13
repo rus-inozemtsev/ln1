@@ -1,4 +1,4 @@
-# LN1
+    # LN1
 
 Bun + Turborepo monorepo: `apps/api` (Elysia), `apps/app` (Next.js), `apps/bot` (gramio). User docs: Fumadocs at `/docs` in `apps/app` (`apps/app/content/docs`).
 
@@ -7,3 +7,4 @@ Bun + Turborepo monorepo: `apps/api` (Elysia), `apps/app` (Next.js), `apps/bot` 
 - Use Bun instead of Node.
 - No relative imports, use `@/`. No `export *`, re-export by name.
 - A file with one export is named after it in kebab-case; otherwise after its domain.
+- Commit and push changes right when you finished
