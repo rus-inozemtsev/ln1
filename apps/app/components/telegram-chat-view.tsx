@@ -1,5 +1,6 @@
 "use client";
 
+import { UnlinkIcon } from "lucide-react";
 import { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PageStatus } from "@/components/page-status";
@@ -92,10 +93,13 @@ export function TelegramChatView({ params }: { params: Promise<{ workspaceId: st
     );
   else if (data.chat)
     body = (
-      <div className="flex items-center justify-between gap-4 rounded-lg border px-4 py-3 text-sm">
+      <div className="flex items-center justify-between gap-4 rounded-lg px-3 py-1 text-sm hover:bg-muted">
         <span className="truncate font-medium">{data.chat.title}</span>
         <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-          <DialogTrigger render={<Button variant="destructive" size="sm" />}>{t("Unlink")}</DialogTrigger>
+          <DialogTrigger render={<Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" />}>
+            <UnlinkIcon />
+            {t("Unlink")}
+          </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>{t("Unlink chat")}</DialogTitle>

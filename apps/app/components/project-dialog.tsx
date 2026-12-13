@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { PlusIcon } from "lucide-react";
+import { PencilIcon, PlusIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { MemberPicker } from "@/components/member-picker";
 import { Button } from "@/components/ui/button";
@@ -89,7 +89,8 @@ export function ProjectDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTrigger render={<Button variant="ghost" size="sm" />}>
-        {isEdit ? t("Edit") : <><PlusIcon />{t("New project")}</>}
+        {isEdit ? <PencilIcon /> : <PlusIcon />}
+        {isEdit ? t("Edit") : t("New project")}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">

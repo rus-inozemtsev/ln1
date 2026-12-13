@@ -1,5 +1,6 @@
 "use client";
 
+import { UsersIcon } from "lucide-react";
 import { use } from "react";
 import Link from "next/link";
 import { CreateTeamDialog } from "@/components/create-team-dialog";
@@ -25,6 +26,7 @@ export function WorkspaceView({ params }: { params: Promise<{ workspaceId: strin
       <PageHeader crumbs={[{ title: data.title }]}>
         <WorkspaceSettingsDialog workspace={data} onSaved={() => void mutate()} />
         <Link href={`/${data.id}/settings/membership`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          <UsersIcon />
           {t("Members")}
         </Link>
         <CreateTeamDialog workspaceId={data.id} />

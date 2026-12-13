@@ -1,5 +1,6 @@
 "use client";
 
+import { SettingsIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -81,7 +82,10 @@ export function WorkspaceSettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button variant="ghost" size="sm" />}>{t("Settings")}</DialogTrigger>
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
+        <SettingsIcon />
+        {t("Settings")}
+      </DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>

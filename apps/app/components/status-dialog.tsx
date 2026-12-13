@@ -1,5 +1,6 @@
 "use client";
 
+import { PencilIcon, PlusIcon } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -88,8 +89,9 @@ export function StatusDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={isEdit ? <Button variant="outline" size="sm" /> : <Button variant="ghost" size="sm" />}>
-        {isEdit ? t("Edit") : t("Create status")}
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>
+        {isEdit ? <PencilIcon /> : <PlusIcon />}
+        {isEdit ? t("Edit") : t("New status")}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
