@@ -11,9 +11,12 @@
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "format:check": "oxfmt --check",
+    "test": "turbo run test",
+    "prepare": "husky || true"
   },
   "devDependencies": {
+    "husky": "^9.1.7",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "turbo": "^2.11.13"

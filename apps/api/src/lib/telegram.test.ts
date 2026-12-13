@@ -1,4 +1,4 @@
-// Run with a throwaway database: DB_FILE_NAME=/tmp/ln1-test.db bun test src/lib/telegram.test.ts
+// Run with `bun run test` in apps/api: it sets DB_FILE_NAME to a throwaway database.
 import { expect, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
