@@ -91,6 +91,7 @@ export const ru: Record<string, string> = {
   "Telegram & Slack": "Telegram и Slack",
   "AI agent": "ИИ-агент",
   "Coming soon": "Скоро",
+  "Bring your own AI provider token": "Свой токен ИИ-провайдера",
   "Pricing": "Тарифы",
   "Unlimited workspaces": "Неограниченно рабочих пространств",
   "Unlimited teams": "Неограниченно команд",

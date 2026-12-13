@@ -6,7 +6,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { T } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-// Inner dividers only: each cell draws its right (before) and bottom (after) line, each with its own neon glint running along it.
+// Inner dividers only (3 columns from sm, 2 below): each cell draws its right (before) and bottom (after) line, each with its own neon glint running along it.
 const features = [
   ["Workspaces", "One place for all of your company's work", "before:via-rose-400 after:via-orange-400"],
   ["Teams", "Each team with its own statuses and board", "before:via-orange-400 after:via-amber-400"],
@@ -16,18 +16,23 @@ const features = [
   ["MCP", "Claude and other agents work with your issues", "before:via-fuchsia-400 after:via-lime-400"],
   ["Telegram & Slack", "Issue updates in your team chat", "before:via-yellow-400 after:via-fuchsia-400"],
   ["AI agent", "Picks up issues and does them on its own", "before:via-orange-400 after:via-fuchsia-400"],
+  ["BYOT", "Bring your own AI provider token", "before:via-rose-400 after:via-amber-400"],
 ];
+
+const comingSoon = ["AI agent", "BYOT"];
 
 const line =
   "before:absolute before:inset-y-0 before:right-0 before:w-px before:bg-linear-to-b before:bg-size-[100%_400%] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:bg-size-[400%_100%] before:bg-stone-300/50 after:bg-stone-300/50 before:from-transparent before:from-45% before:to-transparent before:to-55% after:from-transparent after:from-45% after:to-transparent after:to-55% motion-safe:before:animate-border-glint motion-safe:after:animate-border-glint before:[animation-delay:var(--delay)] after:[animation-delay:calc(var(--delay)-2.5s)]";
 
-// Which inner lines a cell draws: 2 columns on mobile, 4 from sm.
+// Which inner lines a cell draws: no right line at a row's end, no bottom line in the last row.
 function dividers(i: number) {
+  const n = features.length;
+  const lastRow = (cols: number) => i >= n - (n % cols || cols);
   return cn(
-    i % 2 === 0 ? "before:block" : "before:hidden",
-    i < 6 ? "after:block" : "after:hidden",
-    i % 4 === 3 ? "sm:before:hidden" : "sm:before:block",
-    i < 4 ? "sm:after:block" : "sm:after:hidden",
+    i % 2 === 1 || i === n - 1 ? "before:hidden" : "before:block",
+    lastRow(2) ? "after:hidden" : "after:block",
+    i % 3 === 2 || i === n - 1 ? "sm:before:hidden" : "sm:before:block",
+    lastRow(3) ? "sm:after:hidden" : "sm:after:block",
   );
 }
 
@@ -82,7 +87,7 @@ export default function LandingPage() {
           <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance text-stone-900 sm:text-4xl">
             <T>Issue tracker for the AI era: your team and your agents work on the same issues.</T>
           </h1>
-          <ul className="grid w-full grid-cols-2 sm:grid-cols-4">
+          <ul className="grid w-full grid-cols-2 sm:grid-cols-3">
             {features.map(([feature, description, colors], i) => (
               <li
                 key={feature}
@@ -91,7 +96,7 @@ export default function LandingPage() {
               >
                 <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-stone-800">
                   <T>{feature}</T>
-                  {feature === "AI agent" && (
+                  {comingSoon.includes(feature) && (
                     <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800"><T>Coming soon</T></span>
                   )}
                 </span>
