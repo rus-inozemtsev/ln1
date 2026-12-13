@@ -22,7 +22,9 @@ export const notification = sqliteTable(
     // App path to open, e.g. `/<workspaceId>/<teamId>/<issueId>#comment-<id>`.
     url: text("url"),
     readAt: integer("read_at", { mode: "timestamp_ms" }),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
   },
   (table) => [index("notification_userId_createdAt_idx").on(table.userId, table.createdAt)],
 );

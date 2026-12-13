@@ -14,7 +14,9 @@ export const project = sqliteTable(
       .references(() => workspace.id, { onDelete: "cascade" }),
     /** Optional; a workspace member. */
     leadId: text("lead_id").references(() => user.id, { onDelete: "set null" }),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" })
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date())

@@ -17,11 +17,15 @@ export const telegramChat = sqliteTable(
       .notNull()
       .references(() => workspace.id, { onDelete: "cascade" }),
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
   },
   (table) => [
     uniqueIndex("telegram_chat_chatId_idx").on(table.chatId),
     uniqueIndex("telegram_chat_teamId_idx").on(table.teamId),
-    uniqueIndex("telegram_chat_workspace_idx").on(table.workspaceId).where(sql`${table.teamId} IS NULL`),
+    uniqueIndex("telegram_chat_workspace_idx")
+      .on(table.workspaceId)
+      .where(sql`${table.teamId} IS NULL`),
   ],
 );

@@ -30,7 +30,9 @@ export function CreateIssueForm({
   const [projectId, setProjectId] = useState<string | null>(null);
   // `?status=` comes from a board column's or status group's "+".
   const [statusId, setStatusId] = useState<string | null>(useSearchParams().get("status"));
-  const { data: statuses } = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
+  const { data: statuses } = useApi<Status[]>(
+    `/api/workspace/${workspaceId}/team/${teamId}/status`,
+  );
   const { data: session } = useApi<{ user: { id: string } } | null>("/api/auth/get-session");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -81,7 +83,11 @@ export function CreateIssueForm({
       </label>
       <label className="flex flex-col gap-1.5 text-sm">
         {t("Status")}
-        <select value={statusId ?? ""} onChange={(e) => setStatusId(e.target.value || null)} className={inputClass}>
+        <select
+          value={statusId ?? ""}
+          onChange={(e) => setStatusId(e.target.value || null)}
+          className={inputClass}
+        >
           <option value="">{t("No status")}</option>
           {statuses?.map((status) => (
             <option key={status.id} value={status.id}>

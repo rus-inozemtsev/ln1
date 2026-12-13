@@ -11,23 +11,23 @@ const SETTINGS_PAGES = [
   { path: "/settings/telegram", title: "Telegram" },
 ];
 
-export default function WorkspaceSettingsPage({
-  params,
-}: PageProps<"/[workspaceId]/settings">) {
+export default function WorkspaceSettingsPage({ params }: PageProps<"/[workspaceId]/settings">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col p-6">
-      <Suspense fallback={<PageStatus><T>Loading…</T></PageStatus>}>
+      <Suspense
+        fallback={
+          <PageStatus>
+            <T>Loading…</T>
+          </PageStatus>
+        }
+      >
         <WorkspaceSettings params={params} />
       </Suspense>
     </main>
   );
 }
 
-async function WorkspaceSettings({
-  params,
-}: {
-  params: Promise<{ workspaceId: string }>;
-}) {
+async function WorkspaceSettings({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = await params;
 
   return (

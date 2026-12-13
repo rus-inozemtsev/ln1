@@ -19,10 +19,7 @@ export function AllIssuesView({ params }: { params: Promise<{ workspaceId: strin
   else if (error) body = <PageStatus>{t("Could not load issues.")}</PageStatus>;
   else if (!data) body = <PageStatus>{t("Loading…")}</PageStatus>;
   else if (data.length === 0) body = <PageStatus>{t("No issues yet.")}</PageStatus>;
-  else
-    body = (
-      <IssueList workspaceId={workspaceId} issues={data} showTeam />
-    );
+  else body = <IssueList workspaceId={workspaceId} issues={data} showTeam />;
 
   return (
     <div className="flex flex-col gap-4">

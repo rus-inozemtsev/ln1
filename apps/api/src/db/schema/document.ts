@@ -20,7 +20,9 @@ export const document = sqliteTable(
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     /** Set for a team's own; then workspaceId is the team's workspace (for its files). */
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" })
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date())

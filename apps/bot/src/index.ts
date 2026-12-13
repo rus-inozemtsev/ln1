@@ -38,12 +38,14 @@ const bot = new Bot(Bun.env.BOT_TOKEN!)
       title: ctx.chat.title ?? "",
     });
     if (res.result === "linked") return ctx.send(`This chat is now linked to ${res.title} in ln1.`);
-    if (res.result === "taken") return ctx.send(`This chat is already linked to ${res.title}. Unlink it there first.`);
+    if (res.result === "taken")
+      return ctx.send(`This chat is already linked to ${res.title}. Unlink it there first.`);
     return ctx.send("This link has expired. Open the settings in ln1 and try again.");
   })
   .on("my_chat_member", async (ctx) => {
     const status = ctx.newChatMember.status;
-    if (status === "left" || status === "kicked") await api("unlink", { chatId: String(ctx.chat.id) });
+    if (status === "left" || status === "kicked")
+      await api("unlink", { chatId: String(ctx.chat.id) });
   })
   .on("migrate_to_chat_id", async (ctx) => {
     await api("migrate", { chatId: String(ctx.chat.id), newChatId: String(ctx.migrateToChatId) });

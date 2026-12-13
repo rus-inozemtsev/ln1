@@ -13,9 +13,9 @@ const paths = Object.fromEntries(
       Object.entries(operations).map(([method, operation]) => [
         method,
         { ...operation, tags: ["Auth"] },
-      ])
+      ]),
     ),
-  ])
+  ]),
 );
 
 // Better Auth's schema types are looser than Elysia's OpenAPI types, but the JSON is valid.

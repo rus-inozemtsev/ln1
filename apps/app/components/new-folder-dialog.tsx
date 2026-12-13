@@ -86,7 +86,9 @@ export function NewFolderDialog({
           </label>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
+            <DialogClose render={<Button variant="outline" type="button" />}>
+              {t("Cancel")}
+            </DialogClose>
             <Button type="submit" disabled={pending}>
               {pending ? t("Creating…") : t("Create")}
             </Button>

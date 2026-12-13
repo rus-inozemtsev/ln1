@@ -48,19 +48,29 @@ function chatWhere(target: ChatTarget) {
 async function targetTitle(target: ChatTarget) {
   const [row] = target.teamId
     ? await db.select({ title: team.title }).from(team).where(eq(team.id, target.teamId)).limit(1)
-    : await db.select({ title: workspace.title }).from(workspace).where(eq(workspace.id, target.workspaceId)).limit(1);
+    : await db
+        .select({ title: workspace.title })
+        .from(workspace)
+        .where(eq(workspace.id, target.workspaceId))
+        .limit(1);
   return row?.title ?? null;
 }
 
 export async function getLinkedChat(target: ChatTarget) {
-  const [row] = await db.select({ title: telegramChat.title }).from(telegramChat).where(chatWhere(target)).limit(1);
+  const [row] = await db
+    .select({ title: telegramChat.title })
+    .from(telegramChat)
+    .where(chatWhere(target))
+    .limit(1);
   return row ?? null;
 }
 
 /** A one-time `t.me` link that adds the bot to a group and links it to `target`. */
 export async function createLinkUrl(target: ChatTarget) {
   const now = new Date();
-  await db.delete(verification).where(and(like(verification.identifier, `${CODE_PREFIX}%`), lt(verification.expiresAt, now)));
+  await db
+    .delete(verification)
+    .where(and(like(verification.identifier, `${CODE_PREFIX}%`), lt(verification.expiresAt, now)));
   // `startgroup` allows up to 64 chars of A-Z a-z 0-9 _ -
   const code = Bun.randomUUIDv7().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "");
   await db.insert(verification).values({
@@ -80,7 +90,11 @@ export type LinkResult =
   | { result: "expired" };
 
 /** Uses up `code` and links the chat; a chat linked elsewhere is never moved. */
-export async function linkChat(code: string, chatId: string, chatTitle: string): Promise<LinkResult> {
+export async function linkChat(
+  code: string,
+  chatId: string,
+  chatTitle: string,
+): Promise<LinkResult> {
   const [row] = await db
     .delete(verification)
     .where(eq(verification.identifier, CODE_PREFIX + code))
@@ -97,12 +111,18 @@ export async function linkChat(code: string, chatId: string, chatTitle: string):
     .limit(1);
   if (existing) {
     const same = existing.workspaceId === target.workspaceId && existing.teamId === target.teamId;
-    return { result: same ? "linked" : "taken", title: same ? title : ((await targetTitle(existing)) ?? "") };
+    return {
+      result: same ? "linked" : "taken",
+      title: same ? title : ((await targetTitle(existing)) ?? ""),
+    };
   }
 
   // The newer link wins: the target's previous chat is dropped and the bot leaves it.
   const old = await db.transaction(async (tx) => {
-    const [old] = await tx.delete(telegramChat).where(chatWhere(target)).returning({ chatId: telegramChat.chatId });
+    const [old] = await tx
+      .delete(telegramChat)
+      .where(chatWhere(target))
+      .returning({ chatId: telegramChat.chatId });
     await tx.insert(telegramChat).values({ chatId, title: chatTitle, ...target });
     return old;
   });
@@ -112,7 +132,10 @@ export async function linkChat(code: string, chatId: string, chatTitle: string):
 
 /** Unlinks the target's chat from ln1 and makes the bot leave it. */
 export async function unlinkTarget(target: ChatTarget) {
-  const [old] = await db.delete(telegramChat).where(chatWhere(target)).returning({ chatId: telegramChat.chatId });
+  const [old] = await db
+    .delete(telegramChat)
+    .where(chatWhere(target))
+    .returning({ chatId: telegramChat.chatId });
   if (old) await leaveChat(old.chatId);
 }
 
@@ -127,7 +150,10 @@ export async function migrateChat(chatId: string, newChatId: string) {
 }
 
 /** Posts a new issue's title and link to its team's chat, if the team has one. */
-export async function notifyIssueCreated(workspaceId: string, created: { id: string; title: string; teamId: string }) {
+export async function notifyIssueCreated(
+  workspaceId: string,
+  created: { id: string; title: string; teamId: string },
+) {
   const [chat] = await db
     .select({ chatId: telegramChat.chatId })
     .from(telegramChat)

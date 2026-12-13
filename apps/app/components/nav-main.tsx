@@ -1,11 +1,7 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible"
+import Link from "next/link";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -15,26 +11,26 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from "@/components/ui/sidebar"
-import { ChevronRightIcon } from "lucide-react"
+} from "@/components/ui/sidebar";
+import { ChevronRightIcon } from "lucide-react";
 
 export function NavMain({
   label,
   items,
 }: {
-  label: string
+  label: string;
   items: {
-    title: string
-    url: string
-    icon?: React.ReactNode
-    isActive?: boolean
+    title: string;
+    url: string;
+    icon?: React.ReactNode;
+    isActive?: boolean;
     items?: {
-      title: string
-      url: string
-      icon?: React.ReactNode
-      badge?: number
-    }[]
-  }[]
+      title: string;
+      url: string;
+      icon?: React.ReactNode;
+      badge?: number;
+    }[];
+  }[];
 }) {
   return (
     <SidebarGroup>
@@ -47,9 +43,7 @@ export function NavMain({
             className="group/collapsible"
             render={<SidebarMenuItem />}
           >
-            <CollapsibleTrigger
-              render={<SidebarMenuButton tooltip={item.title} />}
-            >
+            <CollapsibleTrigger render={<SidebarMenuButton tooltip={item.title} />}>
               {item.icon}
               <span>{item.title}</span>
               <ChevronRightIcon className="ml-auto transition-transform duration-200 group-data-open/collapsible:rotate-90" />
@@ -62,7 +56,9 @@ export function NavMain({
                       {subItem.icon}
                       <span>{subItem.title}</span>
                       {subItem.badge ? (
-                        <span className="ml-auto text-xs tabular-nums text-muted-foreground">{subItem.badge}</span>
+                        <span className="ml-auto text-xs tabular-nums text-muted-foreground">
+                          {subItem.badge}
+                        </span>
                       ) : null}
                     </SidebarMenuSubButton>
                   </SidebarMenuSubItem>
@@ -73,5 +69,5 @@ export function NavMain({
         ))}
       </SidebarMenu>
     </SidebarGroup>
-  )
+  );
 }

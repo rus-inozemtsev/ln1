@@ -28,7 +28,9 @@ export const issue = sqliteTable(
     }),
     /** Order within the team's board columns; unique across all issues. */
     position: integer("position").notNull().default(0),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" })
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date())

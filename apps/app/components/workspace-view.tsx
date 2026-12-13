@@ -15,7 +15,9 @@ import { PageHeader } from "@/components/page-header";
 export function WorkspaceView({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = use(params);
   const t = useT();
-  const { data, error, notFound, mutate } = useApi<WorkspaceWithTeams>(`/api/workspace/${workspaceId}`);
+  const { data, error, notFound, mutate } = useApi<WorkspaceWithTeams>(
+    `/api/workspace/${workspaceId}`,
+  );
 
   if (notFound) return <PageStatus>{t("Workspace not found.")}</PageStatus>;
   if (error) return <PageStatus>{t("Could not load the workspace.")}</PageStatus>;
@@ -25,7 +27,10 @@ export function WorkspaceView({ params }: { params: Promise<{ workspaceId: strin
     <div className="flex flex-col gap-4">
       <PageHeader crumbs={[{ title: data.title }]}>
         <WorkspaceSettingsDialog workspace={data} onSaved={() => void mutate()} />
-        <Link href={`/${data.id}/settings/membership`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+        <Link
+          href={`/${data.id}/settings/membership`}
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
+        >
           <UsersIcon />
           {t("Members")}
         </Link>

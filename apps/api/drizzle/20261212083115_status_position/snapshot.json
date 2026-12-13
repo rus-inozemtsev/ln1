@@ -2,9 +2,7 @@
   "version": "7",
   "dialect": "sqlite",
   "id": "c6447c00-13ee-494c-843e-835eec72ed02",
-  "prevIds": [
-    "99783eea-aaff-4bca-a152-f4a0469243cd"
-  ],
+  "prevIds": ["99783eea-aaff-4bca-a152-f4a0469243cd"],
   "ddl": [
     {
       "name": "account",
@@ -2247,13 +2245,9 @@
     {
       "table": "account",
       "name": "fk_account_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2262,13 +2256,9 @@
     {
       "table": "comment",
       "name": "fk_comment_issue_id_issue_id_fk",
-      "columns": [
-        "issue_id"
-      ],
+      "columns": ["issue_id"],
       "tableTo": "issue",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2277,13 +2267,9 @@
     {
       "table": "comment",
       "name": "fk_comment_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2292,13 +2278,9 @@
     {
       "table": "issue",
       "name": "fk_issue_status_id_status_id_fk",
-      "columns": [
-        "status_id"
-      ],
+      "columns": ["status_id"],
       "tableTo": "status",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "nameExplicit": false,
@@ -2307,13 +2289,9 @@
     {
       "table": "issue",
       "name": "fk_issue_team_id_team_id_fk",
-      "columns": [
-        "team_id"
-      ],
+      "columns": ["team_id"],
       "tableTo": "team",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2322,13 +2300,9 @@
     {
       "table": "issue",
       "name": "fk_issue_creator_id_user_id_fk",
-      "columns": [
-        "creator_id"
-      ],
+      "columns": ["creator_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2337,13 +2311,9 @@
     {
       "table": "issue",
       "name": "fk_issue_assignee_id_user_id_fk",
-      "columns": [
-        "assignee_id"
-      ],
+      "columns": ["assignee_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "nameExplicit": false,
@@ -2352,13 +2322,9 @@
     {
       "table": "oauth_access_token",
       "name": "fk_oauth_access_token_client_id_oauth_client_client_id_fk",
-      "columns": [
-        "client_id"
-      ],
+      "columns": ["client_id"],
       "tableTo": "oauth_client",
-      "columnsTo": [
-        "client_id"
-      ],
+      "columnsTo": ["client_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2367,13 +2333,9 @@
     {
       "table": "oauth_access_token",
       "name": "fk_oauth_access_token_session_id_session_id_fk",
-      "columns": [
-        "session_id"
-      ],
+      "columns": ["session_id"],
       "tableTo": "session",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "nameExplicit": false,
@@ -2382,13 +2344,9 @@
     {
       "table": "oauth_access_token",
       "name": "fk_oauth_access_token_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2397,13 +2355,9 @@
     {
       "table": "oauth_access_token",
       "name": "fk_oauth_access_token_refresh_id_oauth_refresh_token_id_fk",
-      "columns": [
-        "refresh_id"
-      ],
+      "columns": ["refresh_id"],
       "tableTo": "oauth_refresh_token",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2412,13 +2366,9 @@
     {
       "table": "oauth_client_resource",
       "name": "fk_oauth_client_resource_client_id_oauth_client_client_id_fk",
-      "columns": [
-        "client_id"
-      ],
+      "columns": ["client_id"],
       "tableTo": "oauth_client",
-      "columnsTo": [
-        "client_id"
-      ],
+      "columnsTo": ["client_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2427,13 +2377,9 @@
     {
       "table": "oauth_client_resource",
       "name": "fk_oauth_client_resource_resource_id_oauth_resource_identifier_fk",
-      "columns": [
-        "resource_id"
-      ],
+      "columns": ["resource_id"],
       "tableTo": "oauth_resource",
-      "columnsTo": [
-        "identifier"
-      ],
+      "columnsTo": ["identifier"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2442,13 +2388,9 @@
     {
       "table": "oauth_client",
       "name": "fk_oauth_client_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2457,13 +2399,9 @@
     {
       "table": "oauth_consent",
       "name": "fk_oauth_consent_client_id_oauth_client_client_id_fk",
-      "columns": [
-        "client_id"
-      ],
+      "columns": ["client_id"],
       "tableTo": "oauth_client",
-      "columnsTo": [
-        "client_id"
-      ],
+      "columnsTo": ["client_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2472,13 +2410,9 @@
     {
       "table": "oauth_consent",
       "name": "fk_oauth_consent_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2487,13 +2421,9 @@
     {
       "table": "oauth_refresh_token",
       "name": "fk_oauth_refresh_token_client_id_oauth_client_client_id_fk",
-      "columns": [
-        "client_id"
-      ],
+      "columns": ["client_id"],
       "tableTo": "oauth_client",
-      "columnsTo": [
-        "client_id"
-      ],
+      "columnsTo": ["client_id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2502,13 +2432,9 @@
     {
       "table": "oauth_refresh_token",
       "name": "fk_oauth_refresh_token_session_id_session_id_fk",
-      "columns": [
-        "session_id"
-      ],
+      "columns": ["session_id"],
       "tableTo": "session",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "SET NULL",
       "nameExplicit": false,
@@ -2517,13 +2443,9 @@
     {
       "table": "oauth_refresh_token",
       "name": "fk_oauth_refresh_token_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2532,13 +2454,9 @@
     {
       "table": "session",
       "name": "fk_session_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2547,13 +2465,9 @@
     {
       "table": "status",
       "name": "fk_status_team_id_team_id_fk",
-      "columns": [
-        "team_id"
-      ],
+      "columns": ["team_id"],
       "tableTo": "team",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2562,13 +2476,9 @@
     {
       "table": "team",
       "name": "fk_team_workspace_id_workspace_id_fk",
-      "columns": [
-        "workspace_id"
-      ],
+      "columns": ["workspace_id"],
       "tableTo": "workspace",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2577,13 +2487,9 @@
     {
       "table": "workspace_membership",
       "name": "fk_workspace_membership_workspace_id_workspace_id_fk",
-      "columns": [
-        "workspace_id"
-      ],
+      "columns": ["workspace_id"],
       "tableTo": "workspace",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2592,13 +2498,9 @@
     {
       "table": "workspace_membership",
       "name": "fk_workspace_membership_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2607,13 +2509,9 @@
     {
       "table": "workspace",
       "name": "fk_workspace_user_id_user_id_fk",
-      "columns": [
-        "user_id"
-      ],
+      "columns": ["user_id"],
       "tableTo": "user",
-      "columnsTo": [
-        "id"
-      ],
+      "columnsTo": ["id"],
       "onUpdate": "NO ACTION",
       "onDelete": "CASCADE",
       "nameExplicit": false,
@@ -2622,216 +2520,168 @@
     {
       "table": "account",
       "name": "account_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "comment",
       "name": "comment_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "issue",
       "name": "issue_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "jwks",
       "name": "jwks_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "oauth_access_token",
       "name": "oauth_access_token_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "oauth_client_assertion",
       "name": "oauth_client_assertion_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "oauth_client_resource",
       "name": "oauth_client_resource_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "oauth_client",
       "name": "oauth_client_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "oauth_consent",
       "name": "oauth_consent_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "oauth_refresh_token",
       "name": "oauth_refresh_token_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "oauth_resource",
       "name": "oauth_resource_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "session",
       "name": "session_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "status",
       "name": "status_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "team",
       "name": "team_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "user",
       "name": "user_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "verification",
       "name": "verification_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "workspace_membership",
       "name": "workspace_membership_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "workspace",
       "name": "workspace_pk",
-      "columns": [
-        "id"
-      ],
+      "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
     },
     {
       "table": "oauth_access_token",
       "name": "oauth_access_token_token_unique",
-      "columns": [
-        "token"
-      ],
+      "columns": ["token"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "oauth_client",
       "name": "oauth_client_client_id_unique",
-      "columns": [
-        "client_id"
-      ],
+      "columns": ["client_id"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "oauth_refresh_token",
       "name": "oauth_refresh_token_token_unique",
-      "columns": [
-        "token"
-      ],
+      "columns": ["token"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "oauth_resource",
       "name": "oauth_resource_identifier_unique",
-      "columns": [
-        "identifier"
-      ],
+      "columns": ["identifier"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "session",
       "name": "session_token_unique",
-      "columns": [
-        "token"
-      ],
+      "columns": ["token"],
       "nameExplicit": false,
       "entityType": "uniques"
     },
     {
       "table": "user",
       "name": "user_email_unique",
-      "columns": [
-        "email"
-      ],
+      "columns": ["email"],
       "nameExplicit": false,
       "entityType": "uniques"
     }

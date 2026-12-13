@@ -3,10 +3,18 @@ import { NotificationsView } from "@/components/notifications-view";
 import { PageStatus } from "@/components/page-status";
 import { T } from "@/lib/i18n";
 
-export default function PersonalNotificationsPage({ params }: PageProps<"/[workspaceId]/personal/notification">) {
+export default function PersonalNotificationsPage({
+  params,
+}: PageProps<"/[workspaceId]/personal/notification">) {
   return (
     <main className="flex w-full flex-col p-4">
-      <Suspense fallback={<PageStatus><T>Loading…</T></PageStatus>}>
+      <Suspense
+        fallback={
+          <PageStatus>
+            <T>Loading…</T>
+          </PageStatus>
+        }
+      >
         <NotificationsView params={params} personal />
       </Suspense>
     </main>

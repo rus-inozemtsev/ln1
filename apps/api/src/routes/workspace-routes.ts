@@ -2,13 +2,31 @@ import { s3 } from "bun";
 import { Elysia, t } from "elysia";
 import { and, asc, count, desc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { comment, document, folder, issue, notification, project, projectTeam, status as statusTable, team, user as userTable, workspace, workspaceMembership } from "@/db/tables";
+import {
+  comment,
+  document,
+  folder,
+  issue,
+  notification,
+  project,
+  projectTeam,
+  status as statusTable,
+  team,
+  user as userTable,
+  workspace,
+  workspaceMembership,
+} from "@/db/tables";
 import { auth } from "@/lib/auth";
 import { internalUser } from "@/lib/internal-user";
-import { createLinkUrl, getLinkedChat, notifyIssueCreated, unlinkTarget, type ChatTarget } from "@/lib/telegram";
+import {
+  createLinkUrl,
+  getLinkedChat,
+  notifyIssueCreated,
+  unlinkTarget,
+  type ChatTarget,
+} from "@/lib/telegram";
 
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Kanban columns every new team starts with, in board order. */
 const DEFAULT_STATUSES = ["Backlog", "Todo", "In Progress", "Done", "Canceled"];
@@ -47,7 +65,9 @@ async function isWorkspaceMember(workspaceId: string, userId: string) {
   const [row] = await db
     .select({ userId: workspaceMembership.userId })
     .from(workspaceMembership)
-    .where(and(eq(workspaceMembership.workspaceId, workspaceId), eq(workspaceMembership.userId, userId)))
+    .where(
+      and(eq(workspaceMembership.workspaceId, workspaceId), eq(workspaceMembership.userId, userId)),
+    )
     .limit(1);
   return Boolean(row);
 }
@@ -75,17 +95,29 @@ async function isProjectTeam(projectId: string, teamId: string) {
 /** Projects of the workspace (all, or the one `projectId`) with their lead and teams. */
 async function listProjects(workspaceId: string, projectId?: string) {
   const projects = await db
-    .select({ id: project.id, title: project.title, leadId: project.leadId, leadName: userTable.name })
+    .select({
+      id: project.id,
+      title: project.title,
+      leadId: project.leadId,
+      leadName: userTable.name,
+    })
     .from(project)
     .leftJoin(userTable, eq(project.leadId, userTable.id))
-    .where(and(eq(project.workspaceId, workspaceId), projectId ? eq(project.id, projectId) : undefined))
+    .where(
+      and(eq(project.workspaceId, workspaceId), projectId ? eq(project.id, projectId) : undefined),
+    )
     .orderBy(asc(project.createdAt), asc(project.id));
   const links = projects.length
     ? await db
         .select({ projectId: projectTeam.projectId, id: team.id, title: team.title })
         .from(projectTeam)
         .innerJoin(team, eq(projectTeam.teamId, team.id))
-        .where(inArray(projectTeam.projectId, projects.map((p) => p.id)))
+        .where(
+          inArray(
+            projectTeam.projectId,
+            projects.map((p) => p.id),
+          ),
+        )
         .orderBy(asc(team.createdAt))
     : [];
   return projects.map((p) => ({
@@ -129,7 +161,7 @@ function inSpace(table: typeof folder | typeof document, space: Space) {
 async function folderPath(space: Space, folderId: string | null) {
   const path: { id: string; title: string }[] = [];
   // No route moves a folder, so parents never form a cycle.
-  for (let id = folderId; id; ) {
+  for (let id = folderId; id;) {
     if (!isUuid(id)) return null;
     const [row] = await db
       .select({ id: folder.id, title: folder.title, parentId: folder.parentId })
@@ -146,7 +178,12 @@ async function folderPath(space: Space, folderId: string | null) {
 async function findDocument(space: Space, documentId: string) {
   if (!isUuid(documentId)) return null;
   const [row] = await db
-    .select({ id: document.id, title: document.title, content: document.content, folderId: document.folderId })
+    .select({
+      id: document.id,
+      title: document.title,
+      content: document.content,
+      folderId: document.folderId,
+    })
     .from(document)
     .where(and(eq(document.id, documentId), inSpace(document, space)))
     .limit(1);
@@ -154,11 +191,7 @@ async function findDocument(space: Space, documentId: string) {
   return { ...row, path: (await folderPath(space, row.folderId))! };
 }
 
-async function findMemberTeam(
-  workspaceId: string,
-  teamId: string,
-  userId: string,
-) {
+async function findMemberTeam(workspaceId: string, teamId: string, userId: string) {
   if (!isUuid(workspaceId) || !isUuid(teamId)) return null;
   const [row] = await db
     .select({
@@ -202,7 +235,9 @@ async function notifyMembers(
     .select({ userId: workspaceMembership.userId })
     .from(workspaceMembership)
     .where(eq(workspaceMembership.workspaceId, workspaceId));
-  await db.insert(notification).values(members.map(({ userId }) => ({ userId, workspaceId, teamId, ...values })));
+  await db
+    .insert(notification)
+    .values(members.map(({ userId }) => ({ userId, workspaceId, teamId, ...values })));
 }
 
 /** The user's notifications: of one team, of one workspace (its teams' included), or all of them. */
@@ -214,7 +249,10 @@ function notificationScope(userId: string, scope: { workspaceId?: string; teamId
   );
 }
 
-const notificationScopeQuery = t.Object({ workspaceId: t.Optional(t.String()), teamId: t.Optional(t.String()) });
+const notificationScopeQuery = t.Object({
+  workspaceId: t.Optional(t.String()),
+  teamId: t.Optional(t.String()),
+});
 
 /**
  * The workspace or team whose Telegram chat the member works with, and whether they may change it
@@ -228,7 +266,9 @@ async function findTelegramTarget(workspaceId: string, teamId: string | null, us
   const [membership] = await db
     .select({ role: workspaceMembership.role })
     .from(workspaceMembership)
-    .where(and(eq(workspaceMembership.workspaceId, workspaceId), eq(workspaceMembership.userId, userId)))
+    .where(
+      and(eq(workspaceMembership.workspaceId, workspaceId), eq(workspaceMembership.userId, userId)),
+    )
     .limit(1);
   const target: ChatTarget = { workspaceId, teamId };
   return { target, canManage: membership?.role === "owner" || membership?.role === "admin" };
@@ -384,17 +424,16 @@ export const workspaceRoutes = new Elysia()
       const title = body.title.trim();
       if (!title) return status(422, "Title is required");
       return db.transaction(async (tx) => {
-        const [created] = await tx
-          .insert(team)
-          .values({ title, workspaceId: found.id })
-          .returning({
-            id: team.id,
-            title: team.title,
-            workspaceId: team.workspaceId,
-          });
+        const [created] = await tx.insert(team).values({ title, workspaceId: found.id }).returning({
+          id: team.id,
+          title: team.title,
+          workspaceId: team.workspaceId,
+        });
         await tx
           .insert(statusTable)
-          .values(DEFAULT_STATUSES.map((title, position) => ({ title, teamId: created!.id, position })));
+          .values(
+            DEFAULT_STATUSES.map((title, position) => ({ title, teamId: created!.id, position })),
+          );
         return created!;
       });
     },
@@ -403,11 +442,7 @@ export const workspaceRoutes = new Elysia()
   .get(
     "/workspace/:workspaceId/team/:teamId",
     async ({ user, params, status }) => {
-      const found = await findMemberTeam(
-        params.workspaceId,
-        params.teamId,
-        user.id,
-      );
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
       if (!found) return status(404, "Not Found");
       const issues = await db
         .select({
@@ -436,17 +471,26 @@ export const workspaceRoutes = new Elysia()
       // Only the fields in the body change (undefined = keep); an empty description clears it.
       const title = body.title?.trim();
       if (title === "") return status(422, "Title is required");
-      const description = body.description === undefined ? undefined : body.description.trim() || null;
+      const description =
+        body.description === undefined ? undefined : body.description.trim() || null;
       const [updated] = await db
         .update(team)
         .set({ title, description })
         .where(eq(team.id, found.id))
-        .returning({ id: team.id, title: team.title, description: team.description, workspaceId: team.workspaceId });
+        .returning({
+          id: team.id,
+          title: team.title,
+          description: team.description,
+          workspaceId: team.workspaceId,
+        });
       return updated!;
     },
     {
       auth: true,
-      body: t.Object({ title: t.Optional(t.String({ minLength: 1 })), description: t.Optional(t.String()) }),
+      body: t.Object({
+        title: t.Optional(t.String({ minLength: 1 })),
+        description: t.Optional(t.String()),
+      }),
     },
   )
   .delete(
@@ -464,11 +508,7 @@ export const workspaceRoutes = new Elysia()
   .post(
     "/workspace/:workspaceId/team/:teamId/issue",
     async ({ user, params, body, status }) => {
-      const found = await findMemberTeam(
-        params.workspaceId,
-        params.teamId,
-        user.id,
-      );
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
       if (!found) return status(404, "Not Found");
       const title = body.title.trim();
       if (!title) return status(422, "Title is required");
@@ -579,11 +619,7 @@ export const workspaceRoutes = new Elysia()
   .get(
     "/workspace/:workspaceId/team/:teamId/issue/:issueId",
     async ({ user, params, status }) => {
-      const found = await findMemberTeam(
-        params.workspaceId,
-        params.teamId,
-        user.id,
-      );
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
       if (!found || !isUuid(params.issueId)) return status(404, "Not Found");
       const [row] = await db
         .select({
@@ -606,7 +642,12 @@ export const workspaceRoutes = new Elysia()
   .get(
     "/workspace/:workspaceId/team/:teamId/issue/:issueId/comment",
     async ({ user, params, status }) => {
-      const found = await findMemberIssue(params.workspaceId, params.teamId, params.issueId, user.id);
+      const found = await findMemberIssue(
+        params.workspaceId,
+        params.teamId,
+        params.issueId,
+        user.id,
+      );
       if (!found) return status(404, "Not Found");
       return db
         .select({
@@ -626,7 +667,12 @@ export const workspaceRoutes = new Elysia()
   .post(
     "/workspace/:workspaceId/team/:teamId/issue/:issueId/comment",
     async ({ user, params, body, status }) => {
-      const found = await findMemberIssue(params.workspaceId, params.teamId, params.issueId, user.id);
+      const found = await findMemberIssue(
+        params.workspaceId,
+        params.teamId,
+        params.issueId,
+        user.id,
+      );
       if (!found) return status(404, "Not Found");
       const text = body.body.trim();
       if (!text) return status(422, "Comment is required");
@@ -652,16 +698,17 @@ export const workspaceRoutes = new Elysia()
   .patch(
     "/workspace/:workspaceId/team/:teamId/issue/:issueId",
     async ({ user, params, body, status }) => {
-      const found = await findMemberTeam(
-        params.workspaceId,
-        params.teamId,
-        user.id,
-      );
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
       if (!found || !isUuid(params.issueId)) return status(404, "Not Found");
       // Only the fields in the body change (undefined = keep); null clears.
       const title = body.title?.trim();
       if (title === "") return status(422, "Title is required");
-      const description = body.description === undefined ? undefined : body.description.trim() ? body.description : null;
+      const description =
+        body.description === undefined
+          ? undefined
+          : body.description.trim()
+            ? body.description
+            : null;
       const { statusId, assigneeId, projectId } = body;
       if (assigneeId != null && !(await isWorkspaceMember(params.workspaceId, assigneeId))) {
         return status(422, "Assignee is not a workspace member");
@@ -674,9 +721,7 @@ export const workspaceRoutes = new Elysia()
         const [owned] = await db
           .select({ id: statusTable.id })
           .from(statusTable)
-          .where(
-            and(eq(statusTable.id, statusId), eq(statusTable.teamId, found.id)),
-          )
+          .where(and(eq(statusTable.id, statusId), eq(statusTable.teamId, found.id)))
           .limit(1);
         if (!owned) return status(422, "Unknown status");
       }
@@ -704,7 +749,9 @@ export const workspaceRoutes = new Elysia()
       if (description === undefined) return updated;
       // shortcut: a file also linked from another issue or a comment is deleted too; track references in the DB if that matters.
       const kept = linkedFileIds(params.workspaceId, description);
-      const removed = [...linkedFileIds(params.workspaceId, before.description)].filter((id) => !kept.has(id));
+      const removed = [...linkedFileIds(params.workspaceId, before.description)].filter(
+        (id) => !kept.has(id),
+      );
       await Promise.all(removed.map((id) => s3.delete(`${params.workspaceId}/${id}`)));
       return updated;
     },
@@ -772,11 +819,7 @@ export const workspaceRoutes = new Elysia()
   .get(
     "/workspace/:workspaceId/team/:teamId/status",
     async ({ user, params, status }) => {
-      const found = await findMemberTeam(
-        params.workspaceId,
-        params.teamId,
-        user.id,
-      );
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
       if (!found) return status(404, "Not Found");
       return db
         .select({ id: statusTable.id, title: statusTable.title })
@@ -789,11 +832,7 @@ export const workspaceRoutes = new Elysia()
   .post(
     "/workspace/:workspaceId/team/:teamId/status",
     async ({ user, params, body, status }) => {
-      const found = await findMemberTeam(
-        params.workspaceId,
-        params.teamId,
-        user.id,
-      );
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
       if (!found) return status(404, "Not Found");
       const title = body.title.trim();
       if (!title) return status(422, "Title is required");
@@ -820,7 +859,11 @@ export const workspaceRoutes = new Elysia()
         .from(statusTable)
         .where(eq(statusTable.teamId, found.id));
       const ids = new Set(body.ids);
-      if (ids.size !== body.ids.length || ids.size !== current.length || current.some((s) => !ids.has(s.id))) {
+      if (
+        ids.size !== body.ids.length ||
+        ids.size !== current.length ||
+        current.some((s) => !ids.has(s.id))
+      ) {
         return status(422, "ids must list every status of the team once");
       }
       await db.transaction(async (tx) => {
@@ -835,23 +878,14 @@ export const workspaceRoutes = new Elysia()
   .patch(
     "/workspace/:workspaceId/team/:teamId/status/:statusId",
     async ({ user, params, body, status }) => {
-      const found = await findMemberTeam(
-        params.workspaceId,
-        params.teamId,
-        user.id,
-      );
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
       if (!found || !isUuid(params.statusId)) return status(404, "Not Found");
       const title = body.title.trim();
       if (!title) return status(422, "Title is required");
       const [updated] = await db
         .update(statusTable)
         .set({ title })
-        .where(
-          and(
-            eq(statusTable.id, params.statusId),
-            eq(statusTable.teamId, found.id),
-          ),
-        )
+        .where(and(eq(statusTable.id, params.statusId), eq(statusTable.teamId, found.id)))
         .returning({ id: statusTable.id, title: statusTable.title });
       if (!updated) return status(404, "Not Found");
       return updated;
@@ -861,20 +895,11 @@ export const workspaceRoutes = new Elysia()
   .delete(
     "/workspace/:workspaceId/team/:teamId/status/:statusId",
     async ({ user, params, status }) => {
-      const found = await findMemberTeam(
-        params.workspaceId,
-        params.teamId,
-        user.id,
-      );
+      const found = await findMemberTeam(params.workspaceId, params.teamId, user.id);
       if (!found || !isUuid(params.statusId)) return status(404, "Not Found");
       const [deleted] = await db
         .delete(statusTable)
-        .where(
-          and(
-            eq(statusTable.id, params.statusId),
-            eq(statusTable.teamId, found.id),
-          ),
-        )
+        .where(and(eq(statusTable.id, params.statusId), eq(statusTable.teamId, found.id)))
         .returning({ id: statusTable.id });
       if (!deleted) return status(404, "Not Found");
       return deleted;
@@ -908,7 +933,9 @@ export const workspaceRoutes = new Elysia()
           .insert(project)
           .values({ title, leadId, workspaceId: found.id })
           .returning({ id: project.id });
-        await tx.insert(projectTeam).values(body.teamIds.map((teamId) => ({ projectId: created!.id, teamId })));
+        await tx
+          .insert(projectTeam)
+          .values(body.teamIds.map((teamId) => ({ projectId: created!.id, teamId })));
         return created!.id;
       });
       return (await listProjects(found.id, id))[0];
@@ -961,15 +988,21 @@ export const workspaceRoutes = new Elysia()
       const title = body.title?.trim();
       if (title === "") return status(422, "Title is required");
       const { teamIds, leadId } = body;
-      if (teamIds && !(await areWorkspaceTeams(found.id, teamIds))) return status(422, "Unknown team");
+      if (teamIds && !(await areWorkspaceTeams(found.id, teamIds)))
+        return status(422, "Unknown team");
       if (leadId != null && !(await isWorkspaceMember(found.id, leadId))) {
         return status(422, "Lead is not a workspace member");
       }
       await db.transaction(async (tx) => {
-        await tx.update(project).set({ title, leadId, updatedAt: new Date() }).where(eq(project.id, row.id));
+        await tx
+          .update(project)
+          .set({ title, leadId, updatedAt: new Date() })
+          .where(eq(project.id, row.id));
         if (!teamIds) return;
         await tx.delete(projectTeam).where(eq(projectTeam.projectId, row.id));
-        await tx.insert(projectTeam).values(teamIds.map((teamId) => ({ projectId: row.id, teamId })));
+        await tx
+          .insert(projectTeam)
+          .values(teamIds.map((teamId) => ({ projectId: row.id, teamId })));
         // Issues of teams no longer in the project leave it.
         await tx
           .update(issue)
@@ -998,12 +1031,22 @@ export const workspaceRoutes = new Elysia()
       const folders = await db
         .select({ id: folder.id, title: folder.title })
         .from(folder)
-        .where(and(inSpace(folder, space), folderId ? eq(folder.parentId, folderId) : isNull(folder.parentId)))
+        .where(
+          and(
+            inSpace(folder, space),
+            folderId ? eq(folder.parentId, folderId) : isNull(folder.parentId),
+          ),
+        )
         .orderBy(asc(folder.title), asc(folder.id));
       const documents = await db
         .select({ id: document.id, title: document.title, updatedAt: document.updatedAt })
         .from(document)
-        .where(and(inSpace(document, space), folderId ? eq(document.folderId, folderId) : isNull(document.folderId)))
+        .where(
+          and(
+            inSpace(document, space),
+            folderId ? eq(document.folderId, folderId) : isNull(document.folderId),
+          ),
+        )
         .orderBy(asc(document.title), asc(document.id));
       return { path, folders, documents };
     },
@@ -1026,7 +1069,10 @@ export const workspaceRoutes = new Elysia()
     },
     {
       auth: true,
-      body: t.Object({ title: t.String({ minLength: 1 }), parentId: t.Optional(t.Nullable(t.String())) }),
+      body: t.Object({
+        title: t.String({ minLength: 1 }),
+        parentId: t.Optional(t.Nullable(t.String())),
+      }),
     },
   )
   .patch(
@@ -1076,7 +1122,10 @@ export const workspaceRoutes = new Elysia()
     },
     {
       auth: true,
-      body: t.Object({ title: t.String({ minLength: 1 }), folderId: t.Optional(t.Nullable(t.String())) }),
+      body: t.Object({
+        title: t.String({ minLength: 1 }),
+        folderId: t.Optional(t.Nullable(t.String())),
+      }),
     },
   )
   .get(
@@ -1098,13 +1147,20 @@ export const workspaceRoutes = new Elysia()
       // Only the fields in the body change (undefined = keep).
       const title = body.title?.trim();
       if (title === "") return status(422, "Title is required");
-      const content = body.content === undefined ? undefined : body.content.trim() ? body.content : null;
-      await db.update(document).set({ title, content, updatedAt: new Date() }).where(eq(document.id, found.id));
+      const content =
+        body.content === undefined ? undefined : body.content.trim() ? body.content : null;
+      await db
+        .update(document)
+        .set({ title, content, updatedAt: new Date() })
+        .where(eq(document.id, found.id));
       return (await findDocument(space, found.id))!;
     },
     {
       auth: true,
-      body: t.Object({ title: t.Optional(t.String({ minLength: 1 })), content: t.Optional(t.String()) }),
+      body: t.Object({
+        title: t.Optional(t.String({ minLength: 1 })),
+        content: t.Optional(t.String()),
+      }),
     },
   )
   .delete(
@@ -1148,7 +1204,11 @@ export const workspaceRoutes = new Elysia()
     // Unread counts per workspace and team; the app sums them for each list.
     ({ user }) =>
       db
-        .select({ workspaceId: notification.workspaceId, teamId: notification.teamId, count: count() })
+        .select({
+          workspaceId: notification.workspaceId,
+          teamId: notification.teamId,
+          count: count(),
+        })
         .from(notification)
         .where(and(eq(notification.userId, user.id), isNull(notification.readAt)))
         .groupBy(notification.workspaceId, notification.teamId),

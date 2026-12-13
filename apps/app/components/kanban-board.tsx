@@ -16,7 +16,13 @@ import {
   type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { PlusIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
@@ -110,7 +116,14 @@ export function KanbanBoard({
     const to = list.findIndex((i) => i.id === over.id);
     if (to >= 0 && to !== from) list = arrayMove(list, from, to);
     const statusId = column === NONE ? null : column;
-    const final = { ...cols, [column]: list.map((i) => ({ ...i, statusId, statusTitle: statuses.find((s) => s.id === statusId)?.title ?? null })) };
+    const final = {
+      ...cols,
+      [column]: list.map((i) => ({
+        ...i,
+        statusId,
+        statusTitle: statuses.find((s) => s.id === statusId)?.title ?? null,
+      })),
+    };
     onChange([NONE, ...statuses.map((s) => s.id)].flatMap((key) => final[key] ?? []));
     const res = await fetch(`/api/workspace/${workspaceId}/team/${teamId}/issue/order`, {
       method: "PUT",
@@ -126,7 +139,9 @@ export function KanbanBoard({
   const active = activeId ? issues.find((i) => i.id === activeId) : undefined;
   const visible = [
     // Decided from the saved issues, so the column doesn't vanish mid-drag.
-    ...(issues.some((i) => !i.statusId || !statuses.some((s) => s.id === i.statusId)) ? [{ id: NONE, title: t("No status") }] : []),
+    ...(issues.some((i) => !i.statusId || !statuses.some((s) => s.id === i.statusId))
+      ? [{ id: NONE, title: t("No status") }]
+      : []),
     ...statuses,
   ];
 
@@ -184,7 +199,11 @@ function Column({
       <h2 className="flex items-center gap-2 px-1 text-sm font-medium">
         {title}
         <span className="text-muted-foreground">{issues.length}</span>
-        <Link href={newHref} aria-label={t("New issue")} className={buttonVariants({ variant: "ghost", size: "icon-xs", className: "ml-auto" })}>
+        <Link
+          href={newHref}
+          aria-label={t("New issue")}
+          className={buttonVariants({ variant: "ghost", size: "icon-xs", className: "ml-auto" })}
+        >
           <PlusIcon />
         </Link>
       </h2>
@@ -200,7 +219,9 @@ function Column({
 }
 
 function SortableCard({ issue, href }: { issue: IssueSummary; href: string }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: issue.id });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: issue.id,
+  });
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}>
       <Link href={href} {...attributes} {...listeners} role={undefined} className="block">
@@ -213,7 +234,12 @@ function SortableCard({ issue, href }: { issue: IssueSummary; href: string }) {
 function Card({ issue, className }: { issue: IssueSummary; className?: string }) {
   const t = useT();
   return (
-    <div className={cn("flex flex-col gap-1 rounded-md border bg-background px-3 py-2 text-sm hover:bg-muted", className)}>
+    <div
+      className={cn(
+        "flex flex-col gap-1 rounded-md border bg-background px-3 py-2 text-sm hover:bg-muted",
+        className,
+      )}
+    >
       <span className="font-medium">{issue.title}</span>
       <span className="text-xs text-muted-foreground">{issue.assigneeName ?? t("Unassigned")}</span>
     </div>

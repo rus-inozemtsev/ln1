@@ -13,5 +13,8 @@ export const projectTeam = sqliteTable(
       .notNull()
       .references(() => team.id, { onDelete: "cascade" }),
   },
-  (table) => [primaryKey({ columns: [table.projectId, table.teamId] }), index("project_team_teamId_idx").on(table.teamId)],
+  (table) => [
+    primaryKey({ columns: [table.projectId, table.teamId] }),
+    index("project_team_teamId_idx").on(table.teamId),
+  ],
 );

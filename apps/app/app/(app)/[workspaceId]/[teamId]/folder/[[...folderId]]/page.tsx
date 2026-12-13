@@ -6,7 +6,13 @@ import { T } from "@/lib/i18n";
 export default function TeamFolderPage() {
   return (
     <main className="flex w-full flex-col p-4">
-      <Suspense fallback={<PageStatus><T>Loading…</T></PageStatus>}>
+      <Suspense
+        fallback={
+          <PageStatus>
+            <T>Loading…</T>
+          </PageStatus>
+        }
+      >
         <DriveView />
       </Suspense>
     </main>

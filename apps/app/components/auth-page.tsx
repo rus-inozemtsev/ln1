@@ -1,4 +1,4 @@
-import { LoginForm } from "@/components/login-form"
+import { LoginForm } from "@/components/login-form";
 
 /** The `login-03` page shell around the sign-in or sign-up form. */
 export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
@@ -12,5 +12,5 @@ export function AuthPage({ mode }: { mode: "signin" | "signup" }) {
         <LoginForm mode={mode} />
       </div>
     </div>
-  )
+  );
 }

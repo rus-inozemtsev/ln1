@@ -6,7 +6,13 @@ import { T } from "@/lib/i18n";
 export default function AllIssuesPage({ params }: PageProps<"/[workspaceId]/issue">) {
   return (
     <main className="flex w-full flex-col p-4">
-      <Suspense fallback={<PageStatus><T>Loading…</T></PageStatus>}>
+      <Suspense
+        fallback={
+          <PageStatus>
+            <T>Loading…</T>
+          </PageStatus>
+        }
+      >
         <AllIssuesView params={params} />
       </Suspense>
     </main>

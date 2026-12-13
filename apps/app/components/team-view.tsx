@@ -11,15 +11,15 @@ import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { PageHeader } from "@/components/page-header";
 
-export function TeamView({
-  params,
-}: {
-  params: Promise<{ workspaceId: string; teamId: string }>;
-}) {
+export function TeamView({ params }: { params: Promise<{ workspaceId: string; teamId: string }> }) {
   const { workspaceId, teamId } = use(params);
   const t = useT();
-  const { data, error, notFound, mutate } = useApi<TeamWithIssues>(`/api/workspace/${workspaceId}/team/${teamId}`);
-  const { data: statuses, error: statusesError } = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
+  const { data, error, notFound, mutate } = useApi<TeamWithIssues>(
+    `/api/workspace/${workspaceId}/team/${teamId}`,
+  );
+  const { data: statuses, error: statusesError } = useApi<Status[]>(
+    `/api/workspace/${workspaceId}/team/${teamId}/status`,
+  );
 
   if (notFound) return <PageStatus>{t("Team not found.")}</PageStatus>;
   if (error) return <PageStatus>{t("Could not load the team.")}</PageStatus>;
@@ -29,7 +29,10 @@ export function TeamView({
   return (
     <div className="flex flex-col gap-4">
       <PageHeader crumbs={[{ title: data.title }, { title: t("Issues") }]}>
-        <Link href={`/${data.workspaceId}/${data.id}/new`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+        <Link
+          href={`/${data.workspaceId}/${data.id}/new`}
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
+        >
           <PlusIcon />
           {t("New issue")}
         </Link>

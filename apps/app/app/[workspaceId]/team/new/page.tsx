@@ -1,5 +1,5 @@
-import { Suspense } from "react"
-import { NewTeamForm } from "@/components/new-team-form"
+import { Suspense } from "react";
+import { NewTeamForm } from "@/components/new-team-form";
 
 /** Outside the `(app)` group, so there is no sidebar. */
 export default function NewTeamPage() {
@@ -11,5 +11,5 @@ export default function NewTeamPage() {
         </Suspense>
       </div>
     </div>
-  )
+  );
 }

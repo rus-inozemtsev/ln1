@@ -25,7 +25,11 @@ import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
 /** Team settings › General: title and description, and a danger zone to delete the team, like GitHub's repository settings. */
-export function TeamGeneralView({ params }: { params: Promise<{ workspaceId: string; teamId: string }> }) {
+export function TeamGeneralView({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; teamId: string }>;
+}) {
   const { workspaceId, teamId } = use(params);
   const t = useT();
   const router = useRouter();
@@ -59,11 +63,34 @@ export function TeamGeneralView({ params }: { params: Promise<{ workspaceId: str
   }
 
   const header = (
-    <PageHeader crumbs={[{ title: t("Settings"), href: `/${workspaceId}/${teamId}/settings` }, { title: t("General") }]} />
+    <PageHeader
+      crumbs={[
+        { title: t("Settings"), href: `/${workspaceId}/${teamId}/settings` },
+        { title: t("General") },
+      ]}
+    />
   );
-  if (notFound) return <div className="flex flex-col gap-4">{header}<PageStatus>{t("Team not found.")}</PageStatus></div>;
-  if (error) return <div className="flex flex-col gap-4">{header}<PageStatus>{t("Could not load team.")}</PageStatus></div>;
-  if (!team) return <div className="flex flex-col gap-4">{header}<PageStatus>{t("Loading…")}</PageStatus></div>;
+  if (notFound)
+    return (
+      <div className="flex flex-col gap-4">
+        {header}
+        <PageStatus>{t("Team not found.")}</PageStatus>
+      </div>
+    );
+  if (error)
+    return (
+      <div className="flex flex-col gap-4">
+        {header}
+        <PageStatus>{t("Could not load team.")}</PageStatus>
+      </div>
+    );
+  if (!team)
+    return (
+      <div className="flex flex-col gap-4">
+        {header}
+        <PageStatus>{t("Loading…")}</PageStatus>
+      </div>
+    );
 
   return (
     <div className="flex flex-col gap-8">
@@ -76,7 +103,12 @@ export function TeamGeneralView({ params }: { params: Promise<{ workspaceId: str
           </Field>
           <Field>
             <FieldLabel htmlFor="team-description">{t("Description")}</FieldLabel>
-            <Textarea id="team-description" name="description" rows={3} defaultValue={team.description ?? ""} />
+            <Textarea
+              id="team-description"
+              name="description"
+              rows={3}
+              defaultValue={team.description ?? ""}
+            />
             <FieldDescription>{t("What the team works on.")}</FieldDescription>
           </Field>
         </FieldGroup>
@@ -113,7 +145,15 @@ export function TeamGeneralView({ params }: { params: Promise<{ workspaceId: str
 }
 
 /** Asks to type the team's title before deleting it, so a slip of the mouse cannot. */
-function DeleteTeamDialog({ team, url, onDeleted }: { team: Team; url: string; onDeleted: () => void }) {
+function DeleteTeamDialog({
+  team,
+  url,
+  onDeleted,
+}: {
+  team: Team;
+  url: string;
+  onDeleted: () => void;
+}) {
   const t = useT();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -148,14 +188,18 @@ function DeleteTeamDialog({ team, url, onDeleted }: { team: Team; url: string; o
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button variant="ghost" className="text-destructive hover:text-destructive" />}>
+      <DialogTrigger
+        render={<Button variant="ghost" className="text-destructive hover:text-destructive" />}
+      >
         <Trash2Icon />
         {t("Delete team")}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={onConfirm} className="flex flex-col gap-4">
           <DialogHeader>
-            <DialogTitle>{t("Delete team")} {team.title}</DialogTitle>
+            <DialogTitle>
+              {t("Delete team")} {team.title}
+            </DialogTitle>
             <DialogDescription>
               {t("Its issues, statuses and documents are deleted for good. This cannot be undone.")}
             </DialogDescription>
@@ -164,11 +208,19 @@ function DeleteTeamDialog({ team, url, onDeleted }: { team: Team; url: string; o
             <FieldLabel htmlFor="confirm-team-title">
               {t("To confirm, type the team's title:")} <b>{team.title}</b>
             </FieldLabel>
-            <Input id="confirm-team-title" autoComplete="off" autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} />
+            <Input
+              id="confirm-team-title"
+              autoComplete="off"
+              autoFocus
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+            />
           </Field>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
+            <DialogClose render={<Button variant="outline" type="button" />}>
+              {t("Cancel")}
+            </DialogClose>
             <Button type="submit" variant="destructive" disabled={typed !== team.title || pending}>
               <Trash2Icon />
               {pending ? t("Deleting…") : t("Delete team")}

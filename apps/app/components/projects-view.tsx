@@ -48,7 +48,9 @@ export function ProjectsView({ params }: { params: Promise<{ workspaceId: string
                       {project.leadName ? project.leadName.slice(0, 2).toUpperCase() : "–"}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="hidden truncate sm:inline">{project.leadName ?? t("No lead")}</span>
+                  <span className="hidden truncate sm:inline">
+                    {project.leadName ?? t("No lead")}
+                  </span>
                 </span>
               </Link>
             </li>

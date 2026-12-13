@@ -1,55 +1,49 @@
-"use client"
+"use client";
 
-import { useState, type FormEvent } from "react"
-import { useRouter } from "next/navigation"
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
-import type { Workspace } from "@/lib/api-types"
-import { useT } from "@/lib/i18n"
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import type { Workspace } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
 
 /** Creates a workspace and opens it. Copy matches docs/pages/new-workspace.md. */
 export function NewWorkspaceForm() {
-  const router = useRouter()
-  const t = useT()
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const router = useRouter();
+  const t = useT();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const title = String(new FormData(e.currentTarget).get("title") ?? "").trim()
+    e.preventDefault();
+    const title = String(new FormData(e.currentTarget).get("title") ?? "").trim();
     if (!title) {
-      setError(t("Title is required"))
-      return
+      setError(t("Title is required"));
+      return;
     }
-    setPending(true)
-    setError(null)
+    setPending(true);
+    setError(null);
 
     const res = await fetch("/api/workspace", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title }),
-    }).catch(() => null)
+    }).catch(() => null);
 
     if (res?.status === 401) {
-      router.replace("/signin")
-      return
+      router.replace("/signin");
+      return;
     }
     if (!res?.ok) {
-      setError(t("Could not create workspace"))
-      setPending(false)
-      return
+      setError(t("Could not create workspace"));
+      setPending(false);
+      return;
     }
-    const workspace: Workspace = await res.json()
-    router.replace(`/${workspace.id}`)
+    const workspace: Workspace = await res.json();
+    router.replace(`/${workspace.id}`);
   }
 
   return (
@@ -57,7 +51,9 @@ export function NewWorkspaceForm() {
       <CardHeader className="text-center">
         <CardTitle className="text-xl">{t("Create a workspace")}</CardTitle>
         <CardDescription>
-          {t("A workspace is your company or organization. It holds your teams and their issues. Everyone you add to it sees the same teams and issues.")}
+          {t(
+            "A workspace is your company or organization. It holds your teams and their issues. Everyone you add to it sees the same teams and issues.",
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -77,5 +73,5 @@ export function NewWorkspaceForm() {
         </form>
       </CardContent>
     </Card>
-  )
+  );
 }

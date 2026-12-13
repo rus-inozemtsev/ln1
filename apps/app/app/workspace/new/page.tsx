@@ -1,4 +1,4 @@
-import { NewWorkspaceForm } from "@/components/new-workspace-form"
+import { NewWorkspaceForm } from "@/components/new-workspace-form";
 
 /** Outside the `(app)` group, so there is no sidebar. */
 export default function NewWorkspacePage() {
@@ -8,5 +8,5 @@ export default function NewWorkspacePage() {
         <NewWorkspaceForm />
       </div>
     </div>
-  )
+  );
 }

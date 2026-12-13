@@ -23,7 +23,9 @@ export function IssueView({
   const t = useT();
   const issueUrl = `/api/workspace/${workspaceId}/team/${teamId}/issue/${issueId}`;
   const { data, error, notFound, mutate } = useApi<Issue>(issueUrl);
-  const { data: statuses } = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
+  const { data: statuses } = useApi<Status[]>(
+    `/api/workspace/${workspaceId}/team/${teamId}/status`,
+  );
   const [saveError, setSaveError] = useState<string | null>(null);
   // Unsaved editor Markdown; null when nothing is pending, so an untouched description is never rewritten.
   const description = useRef<string | null>(null);
@@ -35,7 +37,9 @@ export function IssueView({
   const issue = data;
 
   // PATCH changes only the fields sent.
-  async function save(change: Partial<Pick<Issue, "title" | "description" | "statusId" | "assigneeId" | "projectId">>) {
+  async function save(
+    change: Partial<Pick<Issue, "title" | "description" | "statusId" | "assigneeId" | "projectId">>,
+  ) {
     setSaveError(null);
     const res = await fetch(issueUrl, {
       method: "PATCH",
@@ -47,7 +51,9 @@ export function IssueView({
       return;
     }
     if (!res?.ok) {
-      setSaveError(res?.status === 422 ? (await res.text()) || t("Invalid value") : t("Could not save issue"));
+      setSaveError(
+        res?.status === 422 ? (await res.text()) || t("Invalid value") : t("Could not save issue"),
+      );
       return;
     }
     void mutate();
@@ -62,7 +68,9 @@ export function IssueView({
 
   return (
     <div className="flex flex-col gap-2">
-      <PageHeader crumbs={[{ title: t("Issues"), href: `/${workspaceId}/${teamId}` }, { title: t("Issue") }]} />
+      <PageHeader
+        crumbs={[{ title: t("Issues"), href: `/${workspaceId}/${teamId}` }, { title: t("Issue") }]}
+      />
       <input
         aria-label={t("Title")}
         defaultValue={issue.title}

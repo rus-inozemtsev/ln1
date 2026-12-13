@@ -93,11 +93,19 @@ export function WorkspaceSettingsDialog({
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
             {t("Title")}
-            <input name="title" required autoFocus defaultValue={workspace.title} className={inputClass} />
+            <input
+              name="title"
+              required
+              autoFocus
+              defaultValue={workspace.title}
+              className={inputClass}
+            />
           </label>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
+            <DialogClose render={<Button variant="outline" type="button" />}>
+              {t("Cancel")}
+            </DialogClose>
             <Button type="submit" disabled={pending}>
               {pending ? t("Saving…") : t("Save")}
             </Button>

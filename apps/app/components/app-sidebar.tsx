@@ -1,21 +1,21 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { useParams } from "next/navigation"
+import * as React from "react";
+import { useParams } from "next/navigation";
 
-import { NavMain } from "@/components/nav-main"
-import { NavUser } from "@/components/nav-user"
-import { WorkspaceSwitcher } from "@/components/workspace-switcher"
+import { NavMain } from "@/components/nav-main";
+import { NavUser } from "@/components/nav-user";
+import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarHeader,
   SidebarRail,
-} from "@/components/ui/sidebar"
-import type { UnreadCount, Workspace, WorkspaceWithTeams } from "@/lib/api-types"
-import { useT } from "@/lib/i18n"
-import { useApi } from "@/lib/use-api"
+} from "@/components/ui/sidebar";
+import type { UnreadCount, Workspace, WorkspaceWithTeams } from "@/lib/api-types";
+import { useT } from "@/lib/i18n";
+import { useApi } from "@/lib/use-api";
 import {
   BellIcon,
   FileTextIcon,
@@ -25,20 +25,22 @@ import {
   SettingsIcon,
   UserIcon,
   UsersIcon,
-} from "lucide-react"
+} from "lucide-react";
 
-type Params = { workspaceId?: string }
+type Params = { workspaceId?: string };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { workspaceId } = useParams<Params>()
-  const t = useT()
-  const { data: workspaces } = useApi<Workspace[]>("/api/workspace")
+  const { workspaceId } = useParams<Params>();
+  const t = useT();
+  const { data: workspaces } = useApi<Workspace[]>("/api/workspace");
   const { data: workspace } = useApi<WorkspaceWithTeams>(
-    workspaceId ? `/api/workspace/${workspaceId}` : null
-  )
-  const { data: unread = [] } = useApi<UnreadCount[]>("/api/notification/unread", { refreshInterval: 30000 })
+    workspaceId ? `/api/workspace/${workspaceId}` : null,
+  );
+  const { data: unread = [] } = useApi<UnreadCount[]>("/api/notification/unread", {
+    refreshInterval: 30000,
+  });
   const unreadWhere = (match: (u: UnreadCount) => boolean) =>
-    unread.filter(match).reduce((sum, u) => sum + u.count, 0)
+    unread.filter(match).reduce((sum, u) => sum + u.count, 0);
 
   const navMain = workspaceId
     ? [
@@ -60,7 +62,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           ],
         },
       ]
-    : []
+    : [];
 
   const teams = (workspace?.teams ?? []).map((team) => ({
     title: team.title,
@@ -79,7 +81,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       { title: t("Documents"), url: `/${workspaceId}/${team.id}/folder`, icon: <FileTextIcon /> },
       { title: t("Settings"), url: `/${workspaceId}/${team.id}/settings`, icon: <SettingsIcon /> },
     ],
-  }))
+  }));
 
   // The user's own things; the same in every workspace, so only the URL prefix changes.
   const personal = workspaceId
@@ -96,11 +98,15 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               icon: <BellIcon />,
               badge: unreadWhere(() => true),
             },
-            { title: t("Documents"), url: `/${workspaceId}/personal/folder`, icon: <FileTextIcon /> },
+            {
+              title: t("Documents"),
+              url: `/${workspaceId}/personal/folder`,
+              icon: <FileTextIcon />,
+            },
           ],
         },
       ]
-    : []
+    : [];
 
   return (
     <Sidebar variant="inset" collapsible="icon" {...props}>
@@ -117,5 +123,5 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
-  )
+  );
 }

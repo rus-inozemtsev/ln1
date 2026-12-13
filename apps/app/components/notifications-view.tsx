@@ -31,7 +31,9 @@ export function NotificationsView({
   const locale = useLocale();
   const scope: Record<string, string> = personal ? {} : teamId ? { teamId } : { workspaceId };
   const query = new URLSearchParams(scope).toString();
-  const { data, error } = useApi<Notification[]>(`/api/notification?${query}`, { revalidateOnFocus: false });
+  const { data, error } = useApi<Notification[]>(`/api/notification?${query}`, {
+    revalidateOnFocus: false,
+  });
   const loaded = data !== undefined;
 
   useEffect(() => {
@@ -52,12 +54,17 @@ export function NotificationsView({
     body = (
       <ul className="flex flex-col">
         {data.map((n) => {
-          const where = [personal && n.workspaceTitle, !teamId && n.teamTitle].filter(Boolean).join(" · ");
+          const where = [personal && n.workspaceTitle, !teamId && n.teamTitle]
+            .filter(Boolean)
+            .join(" · ");
           const content = (
             <>
               <span
                 aria-label={n.readAt ? undefined : t("Unread")}
-                className={cn("size-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-orange-500")}
+                className={cn(
+                  "size-2 shrink-0 rounded-full",
+                  n.readAt ? "bg-transparent" : "bg-orange-500",
+                )}
               />
               <span className="flex-1 truncate">{t(LABELS[n.type], { title: n.title })}</span>
               <span className="flex shrink-0 gap-3 text-xs text-muted-foreground">

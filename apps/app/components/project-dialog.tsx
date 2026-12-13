@@ -99,7 +99,13 @@ export function ProjectDialog({
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
             {t("Title")}
-            <input name="title" required autoFocus defaultValue={project?.title} className={inputClass} />
+            <input
+              name="title"
+              required
+              autoFocus
+              defaultValue={project?.title}
+              className={inputClass}
+            />
           </label>
           <div className="flex flex-col gap-1.5 text-sm">
             {t("Lead")}
@@ -127,9 +133,17 @@ export function ProjectDialog({
           </fieldset>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
+            <DialogClose render={<Button variant="outline" type="button" />}>
+              {t("Cancel")}
+            </DialogClose>
             <Button type="submit" disabled={pending}>
-              {isEdit ? (pending ? t("Saving…") : t("Save")) : pending ? t("Creating…") : t("Create")}
+              {isEdit
+                ? pending
+                  ? t("Saving…")
+                  : t("Save")
+                : pending
+                  ? t("Creating…")
+                  : t("Create")}
             </Button>
           </DialogFooter>
         </form>

@@ -8,7 +8,13 @@ export default function WorkspaceMembersPage({
 }: PageProps<"/[workspaceId]/settings/membership">) {
   return (
     <main className="flex w-full flex-col p-4">
-      <Suspense fallback={<PageStatus><T>Loading…</T></PageStatus>}>
+      <Suspense
+        fallback={
+          <PageStatus>
+            <T>Loading…</T>
+          </PageStatus>
+        }
+      >
         <MembershipView params={params} />
       </Suspense>
     </main>

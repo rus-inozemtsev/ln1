@@ -6,7 +6,13 @@ import { TeamView } from "@/components/team-view";
 export default function TeamPage({ params }: PageProps<"/[workspaceId]/[teamId]">) {
   return (
     <main className="flex w-full flex-col p-4">
-      <Suspense fallback={<PageStatus><T>Loading…</T></PageStatus>}>
+      <Suspense
+        fallback={
+          <PageStatus>
+            <T>Loading…</T>
+          </PageStatus>
+        }
+      >
         <TeamView params={params} />
       </Suspense>
     </main>

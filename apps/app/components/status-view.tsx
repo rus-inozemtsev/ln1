@@ -38,7 +38,12 @@ export function StatusView({
   }
 
   const header = (
-    <PageHeader crumbs={[{ title: t("Settings"), href: `/${workspaceId}/${teamId}/settings` }, { title: t("Status") }]}>
+    <PageHeader
+      crumbs={[
+        { title: t("Settings"), href: `/${workspaceId}/${teamId}/settings` },
+        { title: t("Status") },
+      ]}
+    >
       {data && <StatusDialog workspaceId={workspaceId} teamId={teamId} onSaved={refresh} />}
     </PageHeader>
   );
@@ -55,8 +60,18 @@ export function StatusView({
           <div className="flex items-center justify-between gap-4 py-1 pr-3 pl-2">
             <span className="truncate">{status.title}</span>
             <div className="flex shrink-0 items-center gap-2">
-              <StatusDialog workspaceId={workspaceId} teamId={teamId} status={status} onSaved={refresh} />
-              <DeleteStatusDialog workspaceId={workspaceId} teamId={teamId} status={status} onDeleted={refresh} />
+              <StatusDialog
+                workspaceId={workspaceId}
+                teamId={teamId}
+                status={status}
+                onSaved={refresh}
+              />
+              <DeleteStatusDialog
+                workspaceId={workspaceId}
+                teamId={teamId}
+                status={status}
+                onDeleted={refresh}
+              />
             </div>
           </div>
         )}

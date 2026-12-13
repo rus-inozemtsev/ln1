@@ -45,13 +45,18 @@ export function ConsentForm() {
         <h1 className="text-2xl font-semibold">{t("Allow access?")}</h1>
         <p className="text-sm">
           {t("An application wants to access your LN1 account. After you allow it, it is sent to")}{" "}
-          <span className="font-medium">{redirectTarget(params.get("redirect_uri")) ?? t("unknown")}</span>.
+          <span className="font-medium">
+            {redirectTarget(params.get("redirect_uri")) ?? t("unknown")}
+          </span>
+          .
         </p>
         <p className="text-sm text-muted-foreground break-all">
           {t("Client ID: {id}", { id: params.get("client_id") ?? "" })}
         </p>
         {scopes.length > 0 && (
-          <p className="text-sm text-muted-foreground">{t("Requested scopes: {scopes}", { scopes: scopes.join(", ") })}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("Requested scopes: {scopes}", { scopes: scopes.join(", ") })}
+          </p>
         )}
         {error && <p className="text-sm text-destructive">{error}</p>}
         <div className="flex gap-2">

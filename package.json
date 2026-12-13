@@ -5,19 +5,22 @@
     "apps/*",
     "packages/*"
   ],
-  "packageManager": "bun@1.4.5",
-  "trustedDependencies": [
-    "sharp",
-    "unrs-resolver"
-  ],
-  "devDependencies": {
-    "oxlint": "^1.97.0",
-    "turbo": "^2.11.13"
-  },
   "scripts": {
     "dev": "git pull && turbo run dev",
     "build": "turbo run build",
     "lint": "oxlint",
-    "lint:fix": "oxlint --fix"
-  }
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "turbo": "^2.11.13"
+  },
+  "packageManager": "bun@1.4.5",
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ]
 }

@@ -26,7 +26,13 @@ async function hasSession(request: NextRequest) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === "/landing" || pathname === "/docs" || pathname.startsWith("/docs/") || pathname === "/blog" || pathname.startsWith("/blog/")) {
+  if (
+    pathname === "/landing" ||
+    pathname === "/docs" ||
+    pathname.startsWith("/docs/") ||
+    pathname === "/blog" ||
+    pathname.startsWith("/blog/")
+  ) {
     return NextResponse.next();
   }
   const isAuthPage = AUTH_PAGES.includes(pathname);

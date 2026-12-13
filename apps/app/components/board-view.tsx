@@ -19,7 +19,9 @@ export function BoardView({
 }) {
   const { workspaceId, teamId } = use(params);
   const t = useT();
-  const { data, error, notFound, mutate } = useApi<TeamWithIssues>(`/api/workspace/${workspaceId}/team/${teamId}`);
+  const { data, error, notFound, mutate } = useApi<TeamWithIssues>(
+    `/api/workspace/${workspaceId}/team/${teamId}`,
+  );
   const statuses = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
 
   if (notFound) return <PageStatus>{t("Team not found.")}</PageStatus>;
@@ -28,8 +30,16 @@ export function BoardView({
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader crumbs={[{ title: data.title, href: `/${data.workspaceId}/${data.id}` }, { title: t("Board") }]}>
-        <Link href={`/${data.workspaceId}/${data.id}/new`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+      <PageHeader
+        crumbs={[
+          { title: data.title, href: `/${data.workspaceId}/${data.id}` },
+          { title: t("Board") },
+        ]}
+      >
+        <Link
+          href={`/${data.workspaceId}/${data.id}/new`}
+          className={buttonVariants({ variant: "ghost", size: "sm" })}
+        >
           <PlusIcon />
           {t("New issue")}
         </Link>

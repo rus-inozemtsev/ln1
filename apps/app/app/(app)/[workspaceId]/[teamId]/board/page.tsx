@@ -6,7 +6,13 @@ import { T } from "@/lib/i18n";
 export default function TeamBoardPage({ params }: PageProps<"/[workspaceId]/[teamId]/board">) {
   return (
     <main className="flex w-full min-w-0 flex-col p-6">
-      <Suspense fallback={<PageStatus><T>Loading…</T></PageStatus>}>
+      <Suspense
+        fallback={
+          <PageStatus>
+            <T>Loading…</T>
+          </PageStatus>
+        }
+      >
         <BoardView params={params} />
       </Suspense>
     </main>

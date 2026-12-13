@@ -74,7 +74,11 @@ export function DeleteStatusDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" />}>
+      <DialogTrigger
+        render={
+          <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" />
+        }
+      >
         <Trash2Icon />
         {t("Delete")}
       </DialogTrigger>
@@ -82,12 +86,16 @@ export function DeleteStatusDialog({
         <DialogHeader>
           <DialogTitle>{t("Delete status")}</DialogTitle>
           <DialogDescription>
-            {t("Delete “{title}”? Issues with this status will be left without a status.", { title: status.title })}
+            {t("Delete “{title}”? Issues with this status will be left without a status.", {
+              title: status.title,
+            })}
           </DialogDescription>
         </DialogHeader>
         {error && <p className="text-sm text-destructive">{error}</p>}
         <DialogFooter>
-          <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
+          <DialogClose render={<Button variant="outline" type="button" />}>
+            {t("Cancel")}
+          </DialogClose>
           <Button variant="destructive" onClick={onConfirm} disabled={pending}>
             {pending ? t("Deleting…") : t("Delete")}
           </Button>

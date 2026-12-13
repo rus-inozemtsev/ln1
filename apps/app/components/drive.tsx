@@ -15,8 +15,14 @@ import { useT } from "@/lib/i18n";
 
 /** The API space, page URL base and top-level title of the workspace's, a team's or the user's personal documents. */
 export function driveSpace(workspaceId: string, personal: boolean, teamId?: string) {
-  if (personal) return { space: "personal", base: `/${workspaceId}/personal`, rootTitle: "Personal documents" };
-  if (teamId) return { space: `team-${teamId}`, base: `/${workspaceId}/${teamId}`, rootTitle: "Team documents" };
+  if (personal)
+    return { space: "personal", base: `/${workspaceId}/personal`, rootTitle: "Personal documents" };
+  if (teamId)
+    return {
+      space: `team-${teamId}`,
+      base: `/${workspaceId}/${teamId}`,
+      rootTitle: "Team documents",
+    };
   return { space: workspaceId, base: `/${workspaceId}`, rootTitle: "Documents" };
 }
 
@@ -33,7 +39,10 @@ export function DriveBreadcrumbs({
   current?: string;
 }) {
   const t = useT();
-  const items = [{ title: t(rootTitle), href: `${base}/folder` }, ...path.map((f) => ({ title: f.title, href: `${base}/folder/${f.id}` }))];
+  const items = [
+    { title: t(rootTitle), href: `${base}/folder` },
+    ...path.map((f) => ({ title: f.title, href: `${base}/folder/${f.id}` })),
+  ];
   if (current !== undefined) items.push({ title: current, href: "" });
   return (
     <Breadcrumb>

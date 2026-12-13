@@ -107,7 +107,12 @@ export function ProfileView({ params }: { params: Promise<{ workspaceId: string 
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader crumbs={[{ title: t("Settings"), href: `/${workspaceId}/settings` }, { title: t("Profile settings") }]} />
+      <PageHeader
+        crumbs={[
+          { title: t("Settings"), href: `/${workspaceId}/settings` },
+          { title: t("Profile settings") },
+        ]}
+      />
       {body}
     </div>
   );

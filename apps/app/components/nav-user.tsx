@@ -1,12 +1,8 @@
-"use client"
+"use client";
 
-import Link from "next/link"
-import { useParams, useRouter } from "next/navigation"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar"
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,18 +11,18 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   useSidebar,
-} from "@/components/ui/sidebar"
-import { useT } from "@/lib/i18n"
-import { useApi } from "@/lib/use-api"
-import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon } from "lucide-react"
+} from "@/components/ui/sidebar";
+import { useT } from "@/lib/i18n";
+import { useApi } from "@/lib/use-api";
+import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon } from "lucide-react";
 
-type Session = { user: { name: string; email: string; image?: string | null } } | null
+type Session = { user: { name: string; email: string; image?: string | null } } | null;
 
 function initials(name: string) {
   return name
@@ -34,33 +30,31 @@ function initials(name: string) {
     .map((part) => part[0])
     .join("")
     .slice(0, 2)
-    .toUpperCase()
+    .toUpperCase();
 }
 
 export function NavUser() {
-  const router = useRouter()
-  const { isMobile } = useSidebar()
-  const { data } = useApi<Session>("/api/auth/get-session")
-  const t = useT()
-  const { workspaceId } = useParams<{ workspaceId?: string }>()
-  const user = data?.user
+  const router = useRouter();
+  const { isMobile } = useSidebar();
+  const { data } = useApi<Session>("/api/auth/get-session");
+  const t = useT();
+  const { workspaceId } = useParams<{ workspaceId?: string }>();
+  const user = data?.user;
 
   async function signOut() {
-    await fetch("/api/auth/sign-out", { method: "POST" })
-    router.replace("/")
-    router.refresh()
+    await fetch("/api/auth/sign-out", { method: "POST" });
+    router.replace("/");
+    router.refresh();
   }
 
-  if (!user) return null
+  if (!user) return null;
 
   return (
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger
-            render={
-              <SidebarMenuButton size="lg" className="aria-expanded:bg-muted" />
-            }
+            render={<SidebarMenuButton size="lg" className="aria-expanded:bg-muted" />}
           >
             <Avatar>
               <AvatarImage src={user.image ?? undefined} alt={user.name} />
@@ -107,5 +101,5 @@ export function NavUser() {
         </DropdownMenu>
       </SidebarMenuItem>
     </SidebarMenu>
-  )
+  );
 }

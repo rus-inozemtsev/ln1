@@ -67,7 +67,13 @@ export function MembershipView({ params }: { params: Promise<{ workspaceId: stri
       <>
         <form onSubmit={onSubmit} className="flex flex-col gap-2">
           <div className="flex gap-2">
-            <input name="email" type="email" required placeholder={t("Email")} className={inputClass} />
+            <input
+              name="email"
+              type="email"
+              required
+              placeholder={t("Email")}
+              className={inputClass}
+            />
             <Button type="submit" disabled={pending}>
               {pending ? t("Adding…") : t("Add member")}
             </Button>
@@ -93,7 +99,12 @@ export function MembershipView({ params }: { params: Promise<{ workspaceId: stri
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader crumbs={[{ title: t("Settings"), href: `/${workspaceId}/settings` }, { title: t("Members") }]} />
+      <PageHeader
+        crumbs={[
+          { title: t("Settings"), href: `/${workspaceId}/settings` },
+          { title: t("Members") },
+        ]}
+      />
       {body}
     </div>
   );

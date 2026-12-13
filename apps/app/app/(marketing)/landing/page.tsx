@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { CheckIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { PostList } from "@/components/post-list";
 import { getPosts } from "@/lib/blog";
 import { T } from "@/lib/i18n";
@@ -9,14 +16,42 @@ import { cn } from "@/lib/utils";
 
 // Inner dividers only (3 columns from sm, 2 below): each cell draws its right (before) and bottom (after) line, each with its own neon glint running along it.
 const features = [
-  ["Workspaces", "One place for all of your company's work", "before:via-rose-400 after:via-orange-400"],
-  ["Teams", "Each team with its own statuses and board", "before:via-orange-400 after:via-amber-400"],
+  [
+    "Workspaces",
+    "One place for all of your company's work",
+    "before:via-rose-400 after:via-orange-400",
+  ],
+  [
+    "Teams",
+    "Each team with its own statuses and board",
+    "before:via-orange-400 after:via-amber-400",
+  ],
   ["Issues", "A list and a kanban board of tasks", "before:via-amber-400 after:via-pink-400"],
-  ["Documents", "Specs and notes right next to the issues", "before:via-lime-400 after:via-yellow-400"],
-  ["Image annotations", "Mark up screenshots right in the issue", "before:via-pink-400 after:via-rose-400"],
-  ["MCP", "Claude and other agents work with your issues", "before:via-fuchsia-400 after:via-lime-400"],
-  ["Telegram & Slack", "Issue updates in your team chat", "before:via-yellow-400 after:via-fuchsia-400"],
-  ["AI agent", "Picks up issues and does them on its own", "before:via-orange-400 after:via-fuchsia-400"],
+  [
+    "Documents",
+    "Specs and notes right next to the issues",
+    "before:via-lime-400 after:via-yellow-400",
+  ],
+  [
+    "Image annotations",
+    "Mark up screenshots right in the issue",
+    "before:via-pink-400 after:via-rose-400",
+  ],
+  [
+    "MCP",
+    "Claude and other agents work with your issues",
+    "before:via-fuchsia-400 after:via-lime-400",
+  ],
+  [
+    "Telegram & Slack",
+    "Issue updates in your team chat",
+    "before:via-yellow-400 after:via-fuchsia-400",
+  ],
+  [
+    "AI agent",
+    "Picks up issues and does them on its own",
+    "before:via-orange-400 after:via-fuchsia-400",
+  ],
   ["BYOT", "Bring your own AI provider token", "before:via-rose-400 after:via-amber-400"],
 ];
 
@@ -29,12 +64,13 @@ const line =
 const random = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
 
 // Each line gets its own 4-11s period and phase: with no common rhythm the glints never visibly repeat.
-const glint = (i: number) => ({
-  "--dur-y": `${4 + random(i) * 7}s`,
-  "--dur-x": `${4 + random(i + 50) * 7}s`,
-  "--delay-y": `-${random(i + 100) * 11}s`,
-  "--delay-x": `-${random(i + 150) * 11}s`,
-}) as React.CSSProperties;
+const glint = (i: number) =>
+  ({
+    "--dur-y": `${4 + random(i) * 7}s`,
+    "--dur-x": `${4 + random(i + 50) * 7}s`,
+    "--delay-y": `-${random(i + 100) * 11}s`,
+    "--delay-x": `-${random(i + 150) * 11}s`,
+  }) as React.CSSProperties;
 
 // Which inner lines a cell draws: no right line at a row's end, no bottom line in the last row.
 function dividers(i: number) {
@@ -48,12 +84,41 @@ function dividers(i: number) {
   );
 }
 
-const unlimited = ["Unlimited workspaces", "Unlimited teams", "Unlimited issues", "Unlimited documents"];
+const unlimited = [
+  "Unlimited workspaces",
+  "Unlimited teams",
+  "Unlimited issues",
+  "Unlimited documents",
+];
 
 const plans = [
-  { name: "Cloud", price: "$5", period: "/month", note: "We host it, you just work", perks: [...unlimited, "5 GB storage"], cta: "Get started", href: "/signup" },
-  { name: "Enterprise", price: "$20", period: "/month", note: "Everything in Cloud, with more room and help", perks: [...unlimited, "80 GB storage", "Priority support in Telegram"], cta: "Get started", href: "/signup", featured: true },
-  { name: "Self-hosted", price: "Free", note: "Everything in Cloud, on your own servers", perks: [...unlimited, "Storage limited only by your server", "Community support"], cta: "Get the code", href: "https://github.com/rus-inozemtsev/ln1" },
+  {
+    name: "Cloud",
+    price: "$5",
+    period: "/month",
+    note: "We host it, you just work",
+    perks: [...unlimited, "5 GB storage"],
+    cta: "Get started",
+    href: "/signup",
+  },
+  {
+    name: "Enterprise",
+    price: "$20",
+    period: "/month",
+    note: "Everything in Cloud, with more room and help",
+    perks: [...unlimited, "80 GB storage", "Priority support in Telegram"],
+    cta: "Get started",
+    href: "/signup",
+    featured: true,
+  },
+  {
+    name: "Self-hosted",
+    price: "Free",
+    note: "Everything in Cloud, on your own servers",
+    perks: [...unlimited, "Storage limited only by your server", "Community support"],
+    cta: "Get the code",
+    href: "https://github.com/rus-inozemtsev/ln1",
+  },
 ];
 
 /** What a signed-out visitor sees at `/` (proxy.ts rewrites to it). */
@@ -68,33 +133,56 @@ export default function LandingPage() {
           {features.map(([feature, description, colors], i) => (
             <li
               key={feature}
-              className={cn("relative flex flex-col gap-1 p-4 text-left", line, colors, dividers(i))}
+              className={cn(
+                "relative flex flex-col gap-1 p-4 text-left",
+                line,
+                colors,
+                dividers(i),
+              )}
               style={glint(i)}
             >
               <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-stone-800">
                 <T>{feature}</T>
                 {comingSoon.includes(feature) && (
-                  <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800"><T>Coming soon</T></span>
+                  <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800">
+                    <T>Coming soon</T>
+                  </span>
                 )}
               </span>
-              <span className="text-xs text-stone-500"><T>{description}</T></span>
+              <span className="text-xs text-stone-500">
+                <T>{description}</T>
+              </span>
             </li>
           ))}
         </ul>
       </div>
-      <section id="pricing" className="mx-auto flex w-full max-w-4xl scroll-mt-4 flex-col items-center gap-8 px-6 py-16">
-        <h2 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl"><T>Pricing</T></h2>
+      <section
+        id="pricing"
+        className="mx-auto flex w-full max-w-4xl scroll-mt-4 flex-col items-center gap-8 px-6 py-16"
+      >
+        <h2 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
+          <T>Pricing</T>
+        </h2>
         <div className="grid w-full gap-4 md:grid-cols-3">
           {plans.map((plan) => (
-            <Card key={plan.name} className={cn("bg-stone-50/70 text-left", plan.featured && "ring-2 ring-orange-300")}>
+            <Card
+              key={plan.name}
+              className={cn("bg-stone-50/70 text-left", plan.featured && "ring-2 ring-orange-300")}
+            >
               <CardHeader>
                 <CardTitle className="text-base">{plan.name}</CardTitle>
-                <CardDescription><T>{plan.note}</T></CardDescription>
+                <CardDescription>
+                  <T>{plan.note}</T>
+                </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-1 flex-col gap-4">
                 <p className="text-3xl font-semibold text-stone-900">
                   <T>{plan.price}</T>
-                  {plan.period && <span className="text-sm font-normal text-stone-500"><T>{plan.period}</T></span>}
+                  {plan.period && (
+                    <span className="text-sm font-normal text-stone-500">
+                      <T>{plan.period}</T>
+                    </span>
+                  )}
                 </p>
                 <ul className="flex flex-col gap-2">
                   {plan.perks.map((perk) => (
@@ -106,7 +194,13 @@ export default function LandingPage() {
                 </ul>
               </CardContent>
               <CardFooter className="border-stone-200 bg-transparent">
-                <a href={plan.href} className={cn(buttonVariants({ variant: plan.featured ? "default" : "outline" }), "w-full")}>
+                <a
+                  href={plan.href}
+                  className={cn(
+                    buttonVariants({ variant: plan.featured ? "default" : "outline" }),
+                    "w-full",
+                  )}
+                >
                   <T>{plan.cta}</T>
                 </a>
               </CardFooter>
@@ -116,7 +210,9 @@ export default function LandingPage() {
       </section>
       <section className="mx-auto flex w-full max-w-4xl flex-col items-center gap-8 px-6 pb-16">
         <h2 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
-          <Link href="/blog"><T>Blog</T></Link>
+          <Link href="/blog">
+            <T>Blog</T>
+          </Link>
         </h2>
         <PostList posts={getPosts().slice(0, 3)} />
       </section>

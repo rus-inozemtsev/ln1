@@ -15,7 +15,7 @@ const app = new Elysia()
         info: { title: "LN1 Documentation", version: "1.0.0" },
         ...authOpenAPI,
       },
-    })
+    }),
   )
   .use(
     cors({
@@ -24,7 +24,7 @@ const app = new Elysia()
       credentials: true,
       allowedHeaders: ["Content-Type", "Authorization", "Mcp-Protocol-Version", "Mcp-Session-Id"],
       exposeHeaders: ["WWW-Authenticate", "Mcp-Session-Id"],
-    })
+    }),
   )
   .mount(auth.handler)
   .use(workspaceRoutes)
@@ -33,6 +33,4 @@ const app = new Elysia()
   .get("/", () => "Hello Elysia")
   .listen(env.port);
 
-console.log(
-  `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
-);
+console.log(`🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`);

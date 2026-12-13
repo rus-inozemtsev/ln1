@@ -8,7 +8,13 @@ export default function TeamStatusesPage({
 }: PageProps<"/[workspaceId]/[teamId]/settings/status">) {
   return (
     <main className="flex w-full flex-col p-4">
-      <Suspense fallback={<PageStatus><T>Loading…</T></PageStatus>}>
+      <Suspense
+        fallback={
+          <PageStatus>
+            <T>Loading…</T>
+          </PageStatus>
+        }
+      >
         <StatusView params={params} />
       </Suspense>
     </main>

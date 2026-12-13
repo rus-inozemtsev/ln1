@@ -29,7 +29,9 @@ export const oauthClient = sqliteTable(
     redirectUris: text("redirect_uris").notNull(),
     postLogoutRedirectUris: text("post_logout_redirect_uris"),
     backchannelLogoutUri: text("backchannel_logout_uri"),
-    backchannelLogoutSessionRequired: integer("backchannel_logout_session_required", { mode: "boolean" }),
+    backchannelLogoutSessionRequired: integer("backchannel_logout_session_required", {
+      mode: "boolean",
+    }),
     tokenEndpointAuthMethod: text("token_endpoint_auth_method"),
     applicationType: text("application_type"),
     jwks: text("jwks"),

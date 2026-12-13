@@ -6,7 +6,13 @@ import { WorkspaceView } from "@/components/workspace-view";
 export default function WorkspacePage({ params }: PageProps<"/[workspaceId]">) {
   return (
     <main className="flex w-full flex-col p-4">
-      <Suspense fallback={<PageStatus><T>Loading…</T></PageStatus>}>
+      <Suspense
+        fallback={
+          <PageStatus>
+            <T>Loading…</T>
+          </PageStatus>
+        }
+      >
         <WorkspaceView params={params} />
       </Suspense>
     </main>

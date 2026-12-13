@@ -13,7 +13,9 @@ export const status = sqliteTable(
       .references(() => team.id, { onDelete: "cascade" }),
     /** Board order within the team, 0-based. */
     position: integer("position").notNull().default(0),
-    createdAt: integer("created_at", { mode: "timestamp_ms" }).$defaultFn(() => new Date()).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
+      .notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" })
       .$defaultFn(() => new Date())
       .$onUpdate(() => new Date())

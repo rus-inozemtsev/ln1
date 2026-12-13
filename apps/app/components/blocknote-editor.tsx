@@ -32,7 +32,8 @@ export function BlockNoteEditor({
       const body = new FormData();
       body.append("file", file);
       const res = await fetch(`/api/workspace/${workspaceId}/file`, { method: "POST", body });
-      if (!res.ok) throw new ApiError(res.status, (await res.text().catch(() => "")) || res.statusText);
+      if (!res.ok)
+        throw new ApiError(res.status, (await res.text().catch(() => "")) || res.statusText);
       return ((await res.json()) as { url: string }).url;
     },
   });

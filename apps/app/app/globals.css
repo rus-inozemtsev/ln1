@@ -27,10 +27,15 @@
 }
 
 @theme inline {
-  --animate-border-glint: border-glint var(--glint-duration, 5s) linear var(--glint-delay, 0s) infinite;
+  --animate-border-glint: border-glint var(--glint-duration, 5s) linear var(--glint-delay, 0s)
+    infinite;
   @keyframes border-glint {
-    from { background-position: 0% 0%; }
-    to { background-position: 100% 100%; }
+    from {
+      background-position: 0% 0%;
+    }
+    to {
+      background-position: 100% 100%;
+    }
   }
   --color-background: var(--background);
   --color-foreground: var(--foreground);

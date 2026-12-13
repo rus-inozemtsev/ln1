@@ -10,7 +10,11 @@ import { useApi } from "@/lib/use-api";
 import { PageHeader } from "@/components/page-header";
 
 /** A project: its lead, teams and issues. */
-export function ProjectView({ params }: { params: Promise<{ workspaceId: string; projectId: string }> }) {
+export function ProjectView({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; projectId: string }>;
+}) {
   const { workspaceId, projectId } = use(params);
   const t = useT();
   const { data, error, notFound, mutate } = useApi<ProjectWithIssues>(
@@ -23,7 +27,9 @@ export function ProjectView({ params }: { params: Promise<{ workspaceId: string;
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader crumbs={[{ title: t("Projects"), href: `/${workspaceId}/project` }, { title: data.title }]}>
+      <PageHeader
+        crumbs={[{ title: t("Projects"), href: `/${workspaceId}/project` }, { title: data.title }]}
+      >
         {/* Remounted after a save so the form starts from the saved project. */}
         <ProjectDialog
           key={JSON.stringify([data.title, data.leadId, data.teams])}

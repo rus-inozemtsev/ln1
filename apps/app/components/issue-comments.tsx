@@ -71,7 +71,9 @@ export function IssueComments({ url }: { url: string }) {
           >
             <div className="mb-1 flex items-center gap-2 text-muted-foreground">
               <span className="font-medium text-foreground">{comment.userName}</span>
-              <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleString(locale)}</time>
+              <time dateTime={comment.createdAt}>
+                {new Date(comment.createdAt).toLocaleString(locale)}
+              </time>
             </div>
             <MarkdownEditor markdown={comment.body} editable={false} />
           </li>

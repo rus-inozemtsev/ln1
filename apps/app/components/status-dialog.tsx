@@ -79,7 +79,9 @@ export function StatusDialog({
       return;
     }
     if (!res.ok) {
-      setError(res.status === 404 ? (isEdit ? t("Status not found") : t("Team not found")) : failMessage);
+      setError(
+        res.status === 404 ? (isEdit ? t("Status not found") : t("Team not found")) : failMessage,
+      );
       setPending(false);
       return;
     }
@@ -100,13 +102,27 @@ export function StatusDialog({
           </DialogHeader>
           <label className="flex flex-col gap-1.5 text-sm">
             {t("Title")}
-            <input name="title" required autoFocus defaultValue={status?.title} className={inputClass} />
+            <input
+              name="title"
+              required
+              autoFocus
+              defaultValue={status?.title}
+              className={inputClass}
+            />
           </label>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
+            <DialogClose render={<Button variant="outline" type="button" />}>
+              {t("Cancel")}
+            </DialogClose>
             <Button type="submit" disabled={pending}>
-              {isEdit ? (pending ? t("Saving…") : t("Save")) : pending ? t("Creating…") : t("Create")}
+              {isEdit
+                ? pending
+                  ? t("Saving…")
+                  : t("Save")
+                : pending
+                  ? t("Creating…")
+                  : t("Create")}
             </Button>
           </DialogFooter>
         </form>

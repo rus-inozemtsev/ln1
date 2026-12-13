@@ -16,7 +16,11 @@ import { useApi } from "@/lib/use-api";
 /** A folder (or the top level) of the workspace's, a team's (under its URL) or the user's personal documents: its folders, then its documents. */
 export function DriveView({ personal = false }: { personal?: boolean }) {
   // From the router, not the page's `params`: moving between folders keeps this optional catch-all page mounted and it did not re-render.
-  const { workspaceId, teamId, folderId: segments } = useParams<{ workspaceId: string; teamId?: string; folderId?: string[] }>();
+  const {
+    workspaceId,
+    teamId,
+    folderId: segments,
+  } = useParams<{ workspaceId: string; teamId?: string; folderId?: string[] }>();
   const folderId = segments?.[0] ?? null;
   const { space, base, rootTitle } = driveSpace(workspaceId, personal, teamId);
   const router = useRouter();
@@ -71,13 +75,27 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
           </thead>
           <tbody>
             {[
-              ...data.folders.map((f) => ({ ...f, kind: "folder" as const, href: `${base}/folder/${f.id}`, icon: FolderIcon, updatedAt: null })),
-              ...data.documents.map((d) => ({ ...d, kind: "document" as const, href: `${base}/document/${d.id}`, icon: FileTextIcon })),
+              ...data.folders.map((f) => ({
+                ...f,
+                kind: "folder" as const,
+                href: `${base}/folder/${f.id}`,
+                icon: FolderIcon,
+                updatedAt: null,
+              })),
+              ...data.documents.map((d) => ({
+                ...d,
+                kind: "document" as const,
+                href: `${base}/document/${d.id}`,
+                icon: FileTextIcon,
+              })),
             ].map((row) => (
               // The name link stretches over the whole row, so the row is the click target.
               <tr key={row.id} className="group relative">
                 <td className="rounded-l-lg px-3 py-2 group-hover:bg-muted">
-                  <Link href={row.href} className="flex items-center gap-3 font-medium after:absolute after:inset-0">
+                  <Link
+                    href={row.href}
+                    className="flex items-center gap-3 font-medium after:absolute after:inset-0"
+                  >
                     <row.icon className="size-4 shrink-0 text-muted-foreground" />
                     <span className="truncate">{row.title}</span>
                   </Link>

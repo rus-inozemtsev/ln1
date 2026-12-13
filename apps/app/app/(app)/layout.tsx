@@ -1,12 +1,8 @@
-import { Suspense } from "react"
-import { AppSidebar } from "@/components/app-sidebar"
-import { RequireWorkspace } from "@/components/require-workspace"
-import { Separator } from "@/components/ui/separator"
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar"
+import { Suspense } from "react";
+import { AppSidebar } from "@/components/app-sidebar";
+import { RequireWorkspace } from "@/components/require-workspace";
+import { Separator } from "@/components/ui/separator";
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -28,5 +24,5 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
       </SidebarInset>
     </SidebarProvider>
-  )
+  );
 }

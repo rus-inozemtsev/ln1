@@ -21,7 +21,11 @@ import { useApi } from "@/lib/use-api";
 import { PageHeader } from "@/components/page-header";
 
 /** Links and unlinks the Telegram chat of a workspace (no `teamId`) or of a team. */
-export function TelegramChatView({ params }: { params: Promise<{ workspaceId: string; teamId?: string }> }) {
+export function TelegramChatView({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; teamId?: string }>;
+}) {
   const { workspaceId, teamId } = use(params);
   const router = useRouter();
   const t = useT();
@@ -96,7 +100,15 @@ export function TelegramChatView({ params }: { params: Promise<{ workspaceId: st
       <div className="flex items-center justify-between gap-4 rounded-lg px-3 py-1 text-sm hover:bg-muted">
         <span className="truncate font-medium">{data.chat.title}</span>
         <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-          <DialogTrigger render={<Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" />}>
+          <DialogTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:text-destructive"
+              />
+            }
+          >
             <UnlinkIcon />
             {t("Unlink")}
           </DialogTrigger>
@@ -109,7 +121,9 @@ export function TelegramChatView({ params }: { params: Promise<{ workspaceId: st
             </DialogHeader>
             {actionError && <p className="text-sm text-destructive">{actionError}</p>}
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
+              <DialogClose render={<Button variant="outline" type="button" />}>
+                {t("Cancel")}
+              </DialogClose>
               <Button variant="destructive" onClick={onUnlink} disabled={pending}>
                 {t("Unlink")}
               </Button>
@@ -122,7 +136,9 @@ export function TelegramChatView({ params }: { params: Promise<{ workspaceId: st
     body = (
       <div className="flex flex-col items-start gap-3 text-sm">
         <p className="text-muted-foreground">
-          {t("Link a Telegram group so the ln1 bot can work in it. Telegram will ask which group to add the bot to.")}
+          {t(
+            "Link a Telegram group so the ln1 bot can work in it. Telegram will ask which group to add the bot to.",
+          )}
         </p>
         <Button onClick={onLink} disabled={pending}>
           {t("Link Telegram chat")}

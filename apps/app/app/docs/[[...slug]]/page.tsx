@@ -17,7 +17,9 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   return (
     <article className="mx-auto flex w-full max-w-3xl flex-col gap-2 py-6">
       <h1 className="text-3xl font-semibold tracking-tight">{page.data.title}</h1>
-      {page.data.description && <p className="text-lg text-muted-foreground">{page.data.description}</p>}
+      {page.data.description && (
+        <p className="text-lg text-muted-foreground">{page.data.description}</p>
+      )}
       <div className="prose mt-6 max-w-none">
         <MDX components={defaultMdxComponents} />
       </div>

@@ -74,7 +74,11 @@ export function DriveItemMenu({
     if (!title) return setError(t("Name is required"));
     if (title === item.title) return close();
     const ok = await send(
-      { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title }) },
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      },
       t("Could not rename"),
     );
     if (ok) onRenamed();
@@ -87,7 +91,15 @@ export function DriveItemMenu({
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t("Actions for {title}", { title: item.title })} />}>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t("Actions for {title}", { title: item.title })}
+            />
+          }
+        >
           <MoreHorizontalIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
@@ -105,11 +117,19 @@ export function DriveItemMenu({
             </DialogHeader>
             <label className="flex flex-col gap-1.5 text-sm">
               {t("Name")}
-              <input name="title" required autoFocus defaultValue={item.title} className={inputClass} />
+              <input
+                name="title"
+                required
+                autoFocus
+                defaultValue={item.title}
+                className={inputClass}
+              />
             </label>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <DialogFooter>
-              <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
+              <DialogClose render={<Button variant="outline" type="button" />}>
+                {t("Cancel")}
+              </DialogClose>
               <Button type="submit" disabled={pending}>
                 {pending ? t("Saving…") : t("Save")}
               </Button>
@@ -120,16 +140,23 @@ export function DriveItemMenu({
       <Dialog open={dialog === "delete"} onOpenChange={(open) => !open && close()}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{kind === "folder" ? t("Delete folder") : t("Delete document")}</DialogTitle>
+            <DialogTitle>
+              {kind === "folder" ? t("Delete folder") : t("Delete document")}
+            </DialogTitle>
             <DialogDescription>
               {kind === "folder"
-                ? t("Delete “{title}”? Everything inside it is deleted too. This cannot be undone.", { title: item.title })
+                ? t(
+                    "Delete “{title}”? Everything inside it is deleted too. This cannot be undone.",
+                    { title: item.title },
+                  )
                 : t("Delete “{title}”? This cannot be undone.", { title: item.title })}
             </DialogDescription>
           </DialogHeader>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" type="button" />}>{t("Cancel")}</DialogClose>
+            <DialogClose render={<Button variant="outline" type="button" />}>
+              {t("Cancel")}
+            </DialogClose>
             <Button variant="destructive" onClick={() => void onDelete()} disabled={pending}>
               {pending ? t("Deleting…") : t("Delete")}
             </Button>

@@ -11,11 +11,19 @@ export const telegramRoutes = new Elysia({ prefix: "/internal/telegram", detail:
   .post("/link", ({ body }) => linkChat(body.code, body.chatId, body.title), {
     body: t.Object({ code: t.String({ minLength: 1 }), chatId, title: t.String() }),
   })
-  .post("/unlink", async ({ body }) => {
-    await unlinkChat(body.chatId);
-    return { ok: true };
-  }, { body: t.Object({ chatId }) })
-  .post("/migrate", async ({ body }) => {
-    await migrateChat(body.chatId, body.newChatId);
-    return { ok: true };
-  }, { body: t.Object({ chatId, newChatId: chatId }) });
+  .post(
+    "/unlink",
+    async ({ body }) => {
+      await unlinkChat(body.chatId);
+      return { ok: true };
+    },
+    { body: t.Object({ chatId }) },
+  )
+  .post(
+    "/migrate",
+    async ({ body }) => {
+      await migrateChat(body.chatId, body.newChatId);
+      return { ok: true };
+    },
+    { body: t.Object({ chatId, newChatId: chatId }) },
+  );

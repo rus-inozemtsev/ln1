@@ -18,7 +18,8 @@ const geistMono = Geist_Mono({
 });
 
 const title = "LN1 - Issue Tracker For AI Era";
-const description = "Issue tracker for the AI era: your team and your agents work on the same issues.";
+const description =
+  "Issue tracker for the AI era: your team and your agents work on the same issues.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ln1.one"),
@@ -26,7 +27,14 @@ export const metadata: Metadata = {
   description,
   appleWebApp: { title: "LN1", statusBarStyle: "default" },
   // Link previews in Telegram, Slack and the like.
-  openGraph: { type: "website", siteName: "LN1", title, description, url: "/", images: ["/icon-512.png"] },
+  openGraph: {
+    type: "website",
+    siteName: "LN1",
+    title,
+    description,
+    url: "/",
+    images: ["/icon-512.png"],
+  },
   twitter: { card: "summary", title, description, images: ["/icon-512.png"] },
 };
 
@@ -34,10 +42,7 @@ export const viewport: Viewport = { themeColor: "#fafaf9" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {/* Reading the cookie makes pages dynamic, so the locale is right in the first HTML. */}
         <Suspense>

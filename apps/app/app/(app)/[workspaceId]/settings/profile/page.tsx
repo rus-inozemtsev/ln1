@@ -8,7 +8,13 @@ export default function ProfileSettingsPage({
 }: PageProps<"/[workspaceId]/settings/profile">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col p-6">
-      <Suspense fallback={<PageStatus><T>Loading…</T></PageStatus>}>
+      <Suspense
+        fallback={
+          <PageStatus>
+            <T>Loading…</T>
+          </PageStatus>
+        }
+      >
         <ProfileView params={params} />
       </Suspense>
     </main>

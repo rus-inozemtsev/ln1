@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { PostList } from "@/components/post-list";
 import { getPosts } from "@/lib/blog";
 
-export const metadata: Metadata = { title: "Blog", description: "News and notes from the LN1 team." };
+export const metadata: Metadata = {
+  title: "Blog",
+  description: "News and notes from the LN1 team.",
+};
 
 export default function BlogPage() {
   return (

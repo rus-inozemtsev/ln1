@@ -31,7 +31,9 @@ const issueId = z.string().describe("Issue id");
 const projectId = z.string().describe("Project id");
 const space = z
   .string()
-  .describe('Whose documents: a workspace id (its shared ones), "team-<teamId>" (a team\'s) or "personal" (your own)');
+  .describe(
+    'Whose documents: a workspace id (its shared ones), "team-<teamId>" (a team\'s) or "personal" (your own)',
+  );
 const folderId = z.string().describe("Folder id");
 const documentId = z.string().describe("Document id");
 const projectBody = {
@@ -41,13 +43,10 @@ const projectBody = {
 
 function createServer(userId: string) {
   const server = new McpServer({ name: "ln1", version: "1.0.0" });
-  const api = (method: Method, path: string, body?: unknown) =>
-    callApi(userId, method, path, body);
+  const api = (method: Method, path: string, body?: unknown) => callApi(userId, method, path, body);
 
-  server.registerTool(
-    "list_workspaces",
-    { description: "List the user's workspaces" },
-    () => api("GET", "/workspace"),
+  server.registerTool("list_workspaces", { description: "List the user's workspaces" }, () =>
+    api("GET", "/workspace"),
   );
   server.registerTool(
     "get_workspace",
@@ -56,17 +55,26 @@ function createServer(userId: string) {
   );
   server.registerTool(
     "list_members",
-    { description: "List a workspace's members (userId, name, email, role)", inputSchema: z.object({ workspaceId }) },
+    {
+      description: "List a workspace's members (userId, name, email, role)",
+      inputSchema: z.object({ workspaceId }),
+    },
     (a) => api("GET", `/workspace/${a.workspaceId}/membership`),
   );
   server.registerTool(
     "list_projects",
-    { description: "List a workspace's projects with their lead and teams", inputSchema: z.object({ workspaceId }) },
+    {
+      description: "List a workspace's projects with their lead and teams",
+      inputSchema: z.object({ workspaceId }),
+    },
     (a) => api("GET", `/workspace/${a.workspaceId}/project`),
   );
   server.registerTool(
     "get_project",
-    { description: "Get a project with its lead, teams and issues", inputSchema: z.object({ workspaceId, projectId }) },
+    {
+      description: "Get a project with its lead, teams and issues",
+      inputSchema: z.object({ workspaceId, projectId }),
+    },
     (a) => api("GET", `/workspace/${a.workspaceId}/project/${a.projectId}`),
   );
   server.registerTool(
@@ -76,7 +84,11 @@ function createServer(userId: string) {
       inputSchema: z.object({
         workspaceId,
         ...projectBody,
-        leadId: z.string().nullable().optional().describe("Member userId from list_members; defaults to you, null = no lead"),
+        leadId: z
+          .string()
+          .nullable()
+          .optional()
+          .describe("Member userId from list_members; defaults to you, null = no lead"),
       }),
     },
     ({ workspaceId, ...body }) => api("POST", `/workspace/${workspaceId}/project`, body),
@@ -91,10 +103,15 @@ function createServer(userId: string) {
         projectId,
         title: projectBody.title.optional(),
         teamIds: projectBody.teamIds.optional(),
-        leadId: z.string().nullable().optional().describe("Member userId from list_members; null = no lead"),
+        leadId: z
+          .string()
+          .nullable()
+          .optional()
+          .describe("Member userId from list_members; null = no lead"),
       }),
     },
-    ({ workspaceId, projectId, ...body }) => api("PATCH", `/workspace/${workspaceId}/project/${projectId}`, body),
+    ({ workspaceId, projectId, ...body }) =>
+      api("PATCH", `/workspace/${workspaceId}/project/${projectId}`, body),
   );
   server.registerTool(
     "create_team",
@@ -107,10 +124,17 @@ function createServer(userId: string) {
   server.registerTool(
     "update_team",
     {
-      description: "Update a team's title or description. Only the fields given change; an empty description clears it.",
-      inputSchema: z.object({ workspaceId, teamId, title: z.string().min(1).optional(), description: z.string().optional() }),
+      description:
+        "Update a team's title or description. Only the fields given change; an empty description clears it.",
+      inputSchema: z.object({
+        workspaceId,
+        teamId,
+        title: z.string().min(1).optional(),
+        description: z.string().optional(),
+      }),
     },
-    ({ workspaceId, teamId, ...body }) => api("PATCH", `/workspace/${workspaceId}/team/${teamId}`, body),
+    ({ workspaceId, teamId, ...body }) =>
+      api("PATCH", `/workspace/${workspaceId}/team/${teamId}`, body),
   );
   server.registerTool(
     "delete_team",
@@ -146,8 +170,16 @@ function createServer(userId: string) {
           .nullable()
           .optional()
           .describe("Member userId from list_members; defaults to you, null = unassigned"),
-        projectId: z.string().nullable().optional().describe("Project id from list_projects; it must include the team"),
-        statusId: z.string().nullable().optional().describe("Status id from list_statuses; defaults to no status"),
+        projectId: z
+          .string()
+          .nullable()
+          .optional()
+          .describe("Project id from list_projects; it must include the team"),
+        statusId: z
+          .string()
+          .nullable()
+          .optional()
+          .describe("Status id from list_statuses; defaults to no status"),
       }),
     },
     ({ workspaceId, teamId, ...body }) =>
@@ -166,7 +198,11 @@ function createServer(userId: string) {
         description: z.string().optional(),
         statusId: z.string().nullable().optional().describe("Status id from list_statuses"),
         assigneeId: z.string().nullable().optional().describe("Member userId from list_members"),
-        projectId: z.string().nullable().optional().describe("Project id from list_projects; it must include the team"),
+        projectId: z
+          .string()
+          .nullable()
+          .optional()
+          .describe("Project id from list_projects; it must include the team"),
       }),
     },
     ({ workspaceId, teamId, issueId, ...body }) =>
@@ -179,7 +215,10 @@ function createServer(userId: string) {
   );
   server.registerTool(
     "list_comments",
-    { description: "List an issue's comments, oldest first", inputSchema: z.object({ workspaceId, teamId, issueId }) },
+    {
+      description: "List an issue's comments, oldest first",
+      inputSchema: z.object({ workspaceId, teamId, issueId }),
+    },
     (a) => api("GET", `/workspace/${a.workspaceId}/team/${a.teamId}/issue/${a.issueId}/comment`),
   );
   server.registerTool(
@@ -194,7 +233,8 @@ function createServer(userId: string) {
   server.registerTool(
     "list_folder",
     {
-      description: "List a folder's subfolders and documents, with the path from the top; no folderId = the top level",
+      description:
+        "List a folder's subfolders and documents, with the path from the top; no folderId = the top level",
       inputSchema: z.object({ space, folderId: folderId.optional() }),
     },
     (a) => api("GET", `/drive/${a.space}/folder${a.folderId ? `/${a.folderId}` : ""}`),
@@ -206,20 +246,28 @@ function createServer(userId: string) {
       inputSchema: z.object({
         space,
         title: z.string().min(1),
-        parentId: z.string().nullable().optional().describe("Parent folder id; none = the top level"),
+        parentId: z
+          .string()
+          .nullable()
+          .optional()
+          .describe("Parent folder id; none = the top level"),
       }),
     },
     ({ space, ...body }) => api("POST", `/drive/${space}/folder`, body),
   );
   server.registerTool(
     "rename_folder",
-    { description: "Rename a folder", inputSchema: z.object({ space, folderId, title: z.string().min(1) }) },
+    {
+      description: "Rename a folder",
+      inputSchema: z.object({ space, folderId, title: z.string().min(1) }),
+    },
     ({ space, folderId, ...body }) => api("PATCH", `/drive/${space}/folder/${folderId}`, body),
   );
   server.registerTool(
     "delete_folder",
     {
-      description: "Delete a folder with all its subfolders and documents. Confirm with the user first: it cannot be undone.",
+      description:
+        "Delete a folder with all its subfolders and documents. Confirm with the user first: it cannot be undone.",
       inputSchema: z.object({ space, folderId }),
       annotations: { destructiveHint: true },
     },
@@ -227,7 +275,10 @@ function createServer(userId: string) {
   );
   server.registerTool(
     "get_document",
-    { description: "Get a document with its Markdown content", inputSchema: z.object({ space, documentId }) },
+    {
+      description: "Get a document with its Markdown content",
+      inputSchema: z.object({ space, documentId }),
+    },
     (a) => api("GET", `/drive/${a.space}/document/${a.documentId}`),
   );
   server.registerTool(
@@ -252,10 +303,17 @@ function createServer(userId: string) {
   server.registerTool(
     "update_document",
     {
-      description: "Update a document. Only the fields given change; content replaces the whole Markdown, empty clears it.",
-      inputSchema: z.object({ space, documentId, title: z.string().min(1).optional(), content: z.string().optional().describe("Markdown") }),
+      description:
+        "Update a document. Only the fields given change; content replaces the whole Markdown, empty clears it.",
+      inputSchema: z.object({
+        space,
+        documentId,
+        title: z.string().min(1).optional(),
+        content: z.string().optional().describe("Markdown"),
+      }),
     },
-    ({ space, documentId, ...body }) => api("PATCH", `/drive/${space}/document/${documentId}`, body),
+    ({ space, documentId, ...body }) =>
+      api("PATCH", `/drive/${space}/document/${documentId}`, body),
   );
   server.registerTool(
     "delete_document",
