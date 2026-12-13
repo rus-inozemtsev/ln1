@@ -56,7 +56,7 @@ export function NotificationsView({
             <>
               <span
                 aria-label={n.readAt ? undefined : t("Unread")}
-                className={cn("size-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-blue-500")}
+                className={cn("size-2 shrink-0 rounded-full", n.readAt ? "bg-transparent" : "bg-orange-500")}
               />
               <span className="flex-1 truncate">{t(LABELS[n.type], { title: n.title })}</span>
               <span className="flex shrink-0 gap-3 text-muted-foreground">

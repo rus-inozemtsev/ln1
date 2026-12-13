@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   appleWebApp: { title: "LN1", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#171717" };
+export const viewport: Viewport = { themeColor: "#fafaf9" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

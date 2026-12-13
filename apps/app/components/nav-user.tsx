@@ -47,7 +47,7 @@ export function NavUser() {
 
   async function signOut() {
     await fetch("/api/auth/sign-out", { method: "POST" })
-    router.replace("/signin")
+    router.replace("/")
     router.refresh()
   }
 
