@@ -3,26 +3,29 @@
 import { useState } from "react";
 import Link from "next/link";
 import { SortableList } from "@/components/sortable-list";
-import type { IssueSummary } from "@/lib/api-types";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import type { IssueSummary, Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 
 type Row = IssueSummary & { teamTitle?: string };
 
 /**
- * Issues as rows linking to each issue. With `onChange` (one team's issues only, since the order is
- * per team) rows are reorderable: `onChange(next)` applies the new order locally, `onRevert` reloads
- * after a failed save.
+ * Issues grouped by status, one dense row each, linking to the issue. Groups follow `statuses` when
+ * given, else the order they first appear in. With `onChange` (one team's issues only, since the
+ * order is per team) rows are reorderable within their group: `onChange(next)` applies the new order
+ * locally, `onRevert` reloads after a failed save.
  */
 export function IssueList<T extends Row>({
   workspaceId,
   issues,
+  statuses,
   showTeam = false,
   onChange,
   onRevert,
 }: {
   workspaceId: string;
   issues: T[];
+  statuses?: Status[];
   showTeam?: boolean;
   onChange?: (next: T[]) => void;
   onRevert?: () => void;
@@ -30,34 +33,32 @@ export function IssueList<T extends Row>({
   const [error, setError] = useState<string | null>(null);
   const t = useT();
 
-  const row = (issue: Row, sortable: boolean) => (
+  // Grouped by title so the same status of different teams shares a group.
+  const groups = new Map<string, T[]>(statuses?.map((s) => [s.title, []]));
+  for (const issue of issues) {
+    const key = issue.statusTitle ?? "";
+    groups.set(key, [...(groups.get(key) ?? []), issue]);
+  }
+
+  const row = (issue: Row) => (
     <Link
       href={`/${workspaceId}/${issue.teamId}/${issue.id}`}
-      className={cn(
-        "flex min-w-0 flex-col gap-1 py-3 pr-4 text-sm font-medium hover:bg-muted",
-        sortable ? "pl-2" : "rounded-lg border pl-4",
-      )}
+      className="flex min-w-0 items-center gap-3 rounded-lg py-2 pr-3 pl-2 text-sm hover:bg-muted"
     >
-      <span className="truncate">{issue.title}</span>
-      <span className="flex flex-wrap gap-x-3 text-xs font-normal text-muted-foreground">
-        {showTeam && <span>{issue.teamTitle}</span>}
-        <span>{issue.assigneeName ?? t("Unassigned")}</span>
-        <span>{issue.statusTitle ?? t("No status")}</span>
-      </span>
+      {showTeam && <span className="w-24 shrink-0 truncate text-xs text-muted-foreground">{issue.teamTitle}</span>}
+      <span className="min-w-0 flex-1 truncate font-medium">{issue.title}</span>
+      <Avatar size="sm" title={issue.assigneeName ?? t("Unassigned")}>
+        <AvatarFallback className="text-[0.625rem]">
+          {issue.assigneeName ? issue.assigneeName.slice(0, 2).toUpperCase() : "–"}
+        </AvatarFallback>
+      </Avatar>
     </Link>
   );
 
-  if (!onChange)
-    return (
-      <ul className="flex flex-col gap-2">
-        {issues.map((issue) => (
-          <li key={issue.id}>{row(issue, false)}</li>
-        ))}
-      </ul>
-    );
-
-  async function reorder(next: T[]) {
+  async function reorder(status: string, group: T[]) {
     setError(null);
+    // The server keeps one order per team: put the reordered group back among the others.
+    const next = [...groups].flatMap(([key, items]) => (key === status ? group : items));
     onChange!(next);
     const res = await fetch(`/api/workspace/${workspaceId}/team/${next[0]!.teamId}/issue/order`, {
       method: "PUT",
@@ -71,10 +72,26 @@ export function IssueList<T extends Row>({
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <SortableList items={issues} onReorder={reorder} label={(issue) => issue.title}>
-        {(issue) => row(issue, true)}
-      </SortableList>
+    <div className="flex flex-col gap-4">
+      {[...groups].filter(([, items]) => items.length > 0).map(([status, items]) => (
+        <section key={status} className="flex flex-col gap-1">
+          <h2 className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-medium">
+            {status || t("No status")}
+            <span className="font-normal text-muted-foreground">{items.length}</span>
+          </h2>
+          {onChange ? (
+            <SortableList items={items} onReorder={(group) => reorder(status, group)} label={(issue) => issue.title} flat>
+              {row}
+            </SortableList>
+          ) : (
+            <ul className="flex flex-col">
+              {items.map((issue) => (
+                <li key={issue.id}>{row(issue)}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>
   );

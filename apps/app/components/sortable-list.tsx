@@ -15,12 +15,15 @@ export function SortableList<T extends { id: string }>({
   items,
   onReorder,
   label,
+  flat = false,
   children,
 }: {
   items: T[];
   onReorder: (next: T[]) => void;
   /** Accessible name of an item, for its handle. */
   label: (item: T) => string;
+  /** Borderless rows with no gap, for dense lists. */
+  flat?: boolean;
   /** Row content, right of the handle. */
   children: (item: T) => React.ReactNode;
 }) {
@@ -43,9 +46,9 @@ export function SortableList<T extends { id: string }>({
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
       <SortableContext items={items} strategy={verticalListSortingStrategy}>
-        <ul className="flex flex-col gap-2">
+        <ul className={cn("flex flex-col", !flat && "gap-2")}>
           {items.map((item) => (
-            <SortableRow key={item.id} id={item.id} label={label(item)}>
+            <SortableRow key={item.id} id={item.id} label={label(item)} flat={flat}>
               {children(item)}
             </SortableRow>
           ))}
@@ -55,7 +58,7 @@ export function SortableList<T extends { id: string }>({
   );
 }
 
-function SortableRow({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
+function SortableRow({ id, label, flat, children }: { id: string; label: string; flat: boolean; children: React.ReactNode }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id });
   const t = useT();
@@ -64,7 +67,8 @@ function SortableRow({ id, label, children }: { id: string; label: string; child
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
-        "relative flex items-center overflow-hidden rounded-lg border bg-background text-sm font-medium",
+        "relative flex items-center overflow-hidden rounded-lg bg-background text-sm font-medium",
+        !flat && "border",
         isDragging && "z-10 shadow-md",
       )}
     >
