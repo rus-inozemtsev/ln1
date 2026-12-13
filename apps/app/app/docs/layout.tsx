@@ -2,6 +2,7 @@ import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { i18nProvider } from "fumadocs-ui/i18n";
 import { RootProvider } from "fumadocs-ui/provider/next";
 import { source, translations } from "@/lib/docs";
+import { NoNavTitle } from "@/components/no-nav-title";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getLocale } from "@/lib/get-locale";
@@ -17,8 +18,7 @@ export default async function Layout({ children }: LayoutProps<"/docs">) {
       <SiteHeader />
       <DocsLayout
         tree={source.getPageTree(locale)}
-        nav={{ title: "LN1", url: "/" }}
-        githubUrl="https://github.com/rus-inozemtsev/ln1"
+        slots={{ navTitle: NoNavTitle }}
         // Dark theme is off for now (RootProvider theme disabled).
         themeSwitch={{ enabled: false }}
       >
