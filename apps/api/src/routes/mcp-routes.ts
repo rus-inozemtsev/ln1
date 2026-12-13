@@ -7,7 +7,7 @@ import { env } from "@/lib/env";
 import { internalUser } from "@/lib/internal-user";
 import { workspaceRoutes } from "@/routes/workspace-routes";
 
-type Method = "GET" | "POST" | "PATCH";
+type Method = "GET" | "POST" | "PATCH" | "DELETE";
 
 /** Runs a REST route in-process as `userId` and turns its response into a tool result. */
 async function callApi(userId: string, method: Method, path: string, body?: unknown) {
@@ -29,6 +29,11 @@ const workspaceId = z.string().describe("Workspace id");
 const teamId = z.string().describe("Team id");
 const issueId = z.string().describe("Issue id");
 const projectId = z.string().describe("Project id");
+const space = z
+  .string()
+  .describe('Whose documents: a workspace id (its shared ones), "team-<teamId>" (a team\'s) or "personal" (your own)');
+const folderId = z.string().describe("Folder id");
+const documentId = z.string().describe("Document id");
 const projectBody = {
   title: z.string().min(1),
   teamIds: z.array(z.string()).min(1).describe("Ids of the workspace teams working on the project"),
@@ -90,6 +95,32 @@ function createServer(userId: string) {
       }),
     },
     ({ workspaceId, projectId, ...body }) => api("PATCH", `/workspace/${workspaceId}/project/${projectId}`, body),
+  );
+  server.registerTool(
+    "create_team",
+    {
+      description: "Create a team in a workspace; it starts with the default statuses",
+      inputSchema: z.object({ workspaceId, title: z.string().min(1) }),
+    },
+    ({ workspaceId, ...body }) => api("POST", `/workspace/${workspaceId}/team`, body),
+  );
+  server.registerTool(
+    "update_team",
+    {
+      description: "Update a team's title or description. Only the fields given change; an empty description clears it.",
+      inputSchema: z.object({ workspaceId, teamId, title: z.string().min(1).optional(), description: z.string().optional() }),
+    },
+    ({ workspaceId, teamId, ...body }) => api("PATCH", `/workspace/${workspaceId}/team/${teamId}`, body),
+  );
+  server.registerTool(
+    "delete_team",
+    {
+      description:
+        "Delete a team for good, with its issues, statuses, documents and folders. Confirm with the user first: it cannot be undone.",
+      inputSchema: z.object({ workspaceId, teamId }),
+      annotations: { destructiveHint: true },
+    },
+    (a) => api("DELETE", `/workspace/${a.workspaceId}/team/${a.teamId}`),
   );
   server.registerTool(
     "list_issues",
@@ -159,6 +190,81 @@ function createServer(userId: string) {
     },
     ({ workspaceId, teamId, issueId, ...body }) =>
       api("POST", `/workspace/${workspaceId}/team/${teamId}/issue/${issueId}/comment`, body),
+  );
+  server.registerTool(
+    "list_folder",
+    {
+      description: "List a folder's subfolders and documents, with the path from the top; no folderId = the top level",
+      inputSchema: z.object({ space, folderId: folderId.optional() }),
+    },
+    (a) => api("GET", `/drive/${a.space}/folder${a.folderId ? `/${a.folderId}` : ""}`),
+  );
+  server.registerTool(
+    "create_folder",
+    {
+      description: "Create a folder",
+      inputSchema: z.object({
+        space,
+        title: z.string().min(1),
+        parentId: z.string().nullable().optional().describe("Parent folder id; none = the top level"),
+      }),
+    },
+    ({ space, ...body }) => api("POST", `/drive/${space}/folder`, body),
+  );
+  server.registerTool(
+    "rename_folder",
+    { description: "Rename a folder", inputSchema: z.object({ space, folderId, title: z.string().min(1) }) },
+    ({ space, folderId, ...body }) => api("PATCH", `/drive/${space}/folder/${folderId}`, body),
+  );
+  server.registerTool(
+    "delete_folder",
+    {
+      description: "Delete a folder with all its subfolders and documents. Confirm with the user first: it cannot be undone.",
+      inputSchema: z.object({ space, folderId }),
+      annotations: { destructiveHint: true },
+    },
+    (a) => api("DELETE", `/drive/${a.space}/folder/${a.folderId}`),
+  );
+  server.registerTool(
+    "get_document",
+    { description: "Get a document with its Markdown content", inputSchema: z.object({ space, documentId }) },
+    (a) => api("GET", `/drive/${a.space}/document/${a.documentId}`),
+  );
+  server.registerTool(
+    "create_document",
+    {
+      description: "Create a document, optionally with Markdown content",
+      inputSchema: z.object({
+        space,
+        title: z.string().min(1),
+        content: z.string().optional().describe("Markdown"),
+        folderId: z.string().nullable().optional().describe("Folder id; none = the top level"),
+      }),
+    },
+    async ({ space, content, ...body }) => {
+      // The create route takes no content: create, then write it.
+      const created = await api("POST", `/drive/${space}/document`, body);
+      if (created.isError || !content) return created;
+      const { id } = JSON.parse(created.content[0]!.text) as { id: string };
+      return api("PATCH", `/drive/${space}/document/${id}`, { content });
+    },
+  );
+  server.registerTool(
+    "update_document",
+    {
+      description: "Update a document. Only the fields given change; content replaces the whole Markdown, empty clears it.",
+      inputSchema: z.object({ space, documentId, title: z.string().min(1).optional(), content: z.string().optional().describe("Markdown") }),
+    },
+    ({ space, documentId, ...body }) => api("PATCH", `/drive/${space}/document/${documentId}`, body),
+  );
+  server.registerTool(
+    "delete_document",
+    {
+      description: "Delete a document. Confirm with the user first: it cannot be undone.",
+      inputSchema: z.object({ space, documentId }),
+      annotations: { destructiveHint: true },
+    },
+    (a) => api("DELETE", `/drive/${a.space}/document/${a.documentId}`),
   );
   return server;
 }
