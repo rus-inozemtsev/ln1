@@ -33,7 +33,7 @@ export default function LandingPage() {
   return (
     <div className="flex flex-1 flex-col bg-linear-to-br from-stone-50 via-orange-50/40 to-stone-100">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 p-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
+        <Link href="/" className="flex items-center gap-2 font-bold">
           <img src="/icon-192.png" alt="" className="size-6 rounded-md" />
           LN1
         </Link>
