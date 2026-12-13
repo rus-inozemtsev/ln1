@@ -1,18 +1,8 @@
 "use client";
 
 import { Trash2Icon } from "lucide-react";
-import { useCallback, useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { useCallback } from "react";
+import { FormDialog } from "@/components/form-dialog";
 import type { Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
@@ -31,72 +21,36 @@ export function DeleteStatusDialog({
 }) {
   const send = useSend();
   const t = useT();
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
 
-  const onOpenChange = useCallback((next: boolean) => {
-    setOpen(next);
-    if (!next) {
-      setError(null);
-      setPending(false);
-    }
-  }, []);
-
-  const onConfirm = useCallback(async () => {
-    setPending(true);
-    setError(null);
-
+  const onSubmit = useCallback(async () => {
     const res = await send(
       "DELETE",
       `/api/workspace/${workspaceId}/team/${teamId}/status/${status.id}`
     );
     // 404 means it is already gone: treat as done.
     if (!res || (!res.ok && res.status !== 404)) {
-      setError(t("Could not delete status"));
-      setPending(false);
-      return;
+      return t("Could not delete status");
     }
-    onOpenChange(false);
     onDeleted();
-  }, [onDeleted, onOpenChange, send, status.id, t, teamId, workspaceId]);
+  }, [onDeleted, send, status.id, t, teamId, workspaceId]);
 
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogTrigger
-        render={
-          <Button
-            className="text-destructive hover:text-destructive"
-            size="sm"
-            variant="ghost"
-          />
-        }
-      >
-        <Trash2Icon />
-        {t("Delete")}
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{t("Delete status")}</DialogTitle>
-          <DialogDescription>
-            {t(
-              "Delete “{title}”? Issues with this status will be left without a status.",
-              {
-                title: status.title,
-              }
-            )}
-          </DialogDescription>
-        </DialogHeader>
-        {error ? <p className="text-destructive text-sm">{error}</p> : null}
-        <DialogFooter>
-          <DialogClose render={<Button type="button" variant="outline" />}>
-            {t("Cancel")}
-          </DialogClose>
-          <Button disabled={pending} onClick={onConfirm} variant="destructive">
-            {pending ? t("Deleting…") : t("Delete")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      description={t(
+        "Delete “{title}”? Issues with this status will be left without a status.",
+        { title: status.title }
+      )}
+      destructive
+      onSubmit={onSubmit}
+      pendingLabel={t("Deleting…")}
+      submitLabel={t("Delete")}
+      title={t("Delete status")}
+      trigger={
+        <>
+          <Trash2Icon />
+          {t("Delete")}
+        </>
+      }
+    />
   );
 }

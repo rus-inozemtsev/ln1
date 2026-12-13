@@ -6,6 +6,7 @@ import { use, useCallback } from "react";
 import { CreateTeamDialog } from "@/components/create-team-dialog";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
 import { buttonVariants } from "@/components/ui/button";
 import { WorkspaceSettingsDialog } from "@/components/workspace-settings-dialog";
 import type { WorkspaceWithTeams } from "@/lib/api-types";
@@ -19,20 +20,20 @@ export function WorkspaceView({
 }) {
   const { workspaceId } = use(params);
   const t = useT();
-  const { data, error, notFound, mutate } = useApi<WorkspaceWithTeams>(
+  const { data, error, mutate } = useApi<WorkspaceWithTeams>(
     `/api/workspace/${workspaceId}`
   );
 
   const onSaved = useCallback(() => void mutate(), [mutate]);
 
-  if (notFound) {
-    return <PageStatus>{t("Workspace not found.")}</PageStatus>;
-  }
-  if (error) {
-    return <PageStatus>{t("Could not load the workspace.")}</PageStatus>;
-  }
-  if (!data) {
-    return <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || !data) {
+    return (
+      <QueryStatus
+        error={error}
+        failed="Could not load the workspace."
+        notFound="Workspace not found."
+      />
+    );
   }
 
   return (

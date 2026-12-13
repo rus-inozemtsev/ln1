@@ -7,6 +7,7 @@ import { use, useCallback } from "react";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { ProjectDialog } from "@/components/project-dialog";
+import { QueryStatus } from "@/components/query-status";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { Project } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
@@ -21,7 +22,7 @@ export function ProjectsView({
   const { workspaceId } = use(params);
   const router = useRouter();
   const t = useT();
-  const { data, error, notFound } = useApi<Project[]>(
+  const { data, error } = useApi<Project[]>(
     `/api/workspace/${workspaceId}/project`
   );
 
@@ -31,12 +32,14 @@ export function ProjectsView({
   );
 
   let body: ReactNode;
-  if (notFound) {
-    body = <PageStatus>{t("Workspace not found.")}</PageStatus>;
-  } else if (error) {
-    body = <PageStatus>{t("Could not load projects.")}</PageStatus>;
-  } else if (!data) {
-    body = <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || !data) {
+    body = (
+      <QueryStatus
+        error={error}
+        failed="Could not load projects."
+        notFound="Workspace not found."
+      />
+    );
   } else if (data.length === 0) {
     body = <PageStatus>{t("No projects yet.")}</PageStatus>;
   } else {

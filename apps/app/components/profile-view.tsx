@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import { use, useCallback, useState } from "react";
 import { PageHeader } from "@/components/page-header";
-import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
 import { formValue } from "@/lib/form-value";
 import { setLocaleCookie, useLocale, useT } from "@/lib/i18n";
@@ -67,9 +67,9 @@ export function ProfileView({
   const clearSaved = useCallback(() => setSaved(false), []);
 
   let body: ReactNode;
-  if (error) {
-    body = <PageStatus>{t("Could not load the profile.")}</PageStatus>;
-  } else if (data) {
+  if (error || !data) {
+    body = <QueryStatus error={error} failed="Could not load the profile." />;
+  } else {
     body = (
       <div className="flex flex-col gap-6">
         <form className="flex flex-col gap-2" onSubmit={onSubmit}>
@@ -111,8 +111,6 @@ export function ProfileView({
         </label>
       </div>
     );
-  } else {
-    body = <PageStatus>{t("Loading…")}</PageStatus>;
   }
 
   return (

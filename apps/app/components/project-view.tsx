@@ -5,6 +5,7 @@ import { IssueList } from "@/components/issue-list";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { ProjectDialog } from "@/components/project-dialog";
+import { QueryStatus } from "@/components/query-status";
 import type { ProjectWithIssues } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -17,19 +18,19 @@ export function ProjectView({
 }) {
   const { workspaceId, projectId } = use(params);
   const t = useT();
-  const { data, error, notFound, mutate } = useApi<ProjectWithIssues>(
+  const { data, error, mutate } = useApi<ProjectWithIssues>(
     `/api/workspace/${workspaceId}/project/${projectId}`
   );
   const onSaved = useCallback(() => void mutate(), [mutate]);
 
-  if (notFound) {
-    return <PageStatus>{t("Project not found.")}</PageStatus>;
-  }
-  if (error) {
-    return <PageStatus>{t("Could not load the project.")}</PageStatus>;
-  }
-  if (!data) {
-    return <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || !data) {
+    return (
+      <QueryStatus
+        error={error}
+        failed="Could not load the project."
+        notFound="Project not found."
+      />
+    );
   }
 
   return (

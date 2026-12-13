@@ -6,6 +6,7 @@ import { use, useCallback } from "react";
 import { IssueList } from "@/components/issue-list";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
 import { buttonVariants } from "@/components/ui/button";
 import type { Status, TeamWithIssues } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
@@ -18,7 +19,7 @@ export function TeamView({
 }) {
   const { workspaceId, teamId } = use(params);
   const t = useT();
-  const { data, error, notFound, mutate } = useApi<TeamWithIssues>(
+  const { data, error, mutate } = useApi<TeamWithIssues>(
     `/api/workspace/${workspaceId}/team/${teamId}`
   );
   const { data: statuses, error: statusesError } = useApi<Status[]>(
@@ -34,15 +35,15 @@ export function TeamView({
   );
   const onRevert = useCallback(() => void mutate(), [mutate]);
 
-  if (notFound) {
-    return <PageStatus>{t("Team not found.")}</PageStatus>;
-  }
-  if (error) {
-    return <PageStatus>{t("Could not load the team.")}</PageStatus>;
-  }
   // Without statuses the list would render flat and unsortable, so wait for them.
-  if (!(data && (statuses || statusesError))) {
-    return <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || !(data && (statuses || statusesError))) {
+    return (
+      <QueryStatus
+        error={error}
+        failed="Could not load the team."
+        notFound="Team not found."
+      />
+    );
   }
 
   return (

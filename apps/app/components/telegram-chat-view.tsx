@@ -3,19 +3,10 @@
 import { UnlinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { use, useCallback, useState } from "react";
+import { FormDialog } from "@/components/form-dialog";
 import { PageHeader } from "@/components/page-header";
-import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import type { TelegramSettings } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -38,12 +29,11 @@ export function TelegramChatView({
     : `/${workspaceId}/settings`;
   // After "Link" is clicked, poll until the bot reports the chat.
   const [waiting, setWaiting] = useState(false);
-  const { data, error, notFound, mutate } = useApi<TelegramSettings>(url, {
+  const { data, error, mutate } = useApi<TelegramSettings>(url, {
     refreshInterval: (latest) => (waiting && !latest?.chat ? 3000 : 0),
   });
   const [actionError, setActionError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const onLink = useCallback(async () => {
     // Opened before the request, so the browser does not block it as a popup.
@@ -71,30 +61,23 @@ export function TelegramChatView({
   }, [send, t, url]);
 
   const onUnlink = useCallback(async () => {
-    setPending(true);
-    setActionError(null);
-    try {
-      const res = await send("DELETE", url);
-      if (!res?.ok) {
-        throw new Error(`Unlink request failed: ${res?.status}`);
-      }
-      setWaiting(false);
-      setConfirmOpen(false);
-      await mutate();
-    } catch {
-      setActionError(t("Could not unlink the chat"));
-    } finally {
-      setPending(false);
+    const res = await send("DELETE", url);
+    if (!res?.ok) {
+      return t("Could not unlink the chat");
     }
+    setWaiting(false);
+    void mutate();
   }, [mutate, send, t, url]);
 
   let body: ReactNode;
-  if (notFound) {
-    body = <PageStatus>{t("Not found.")}</PageStatus>;
-  } else if (error) {
-    body = <PageStatus>{t("Could not load the Telegram chat.")}</PageStatus>;
-  } else if (!data) {
-    body = <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || !data) {
+    body = (
+      <QueryStatus
+        error={error}
+        failed="Could not load the Telegram chat."
+        notFound="Not found."
+      />
+    );
   } else if (!data.canManage) {
     body = (
       <div className="flex flex-col gap-2 text-sm">
@@ -108,45 +91,22 @@ export function TelegramChatView({
     body = (
       <div className="hover:bg-muted flex items-center justify-between gap-4 rounded-lg px-3 py-1 text-sm">
         <span className="truncate font-medium">{data.chat.title}</span>
-        <Dialog onOpenChange={setConfirmOpen} open={confirmOpen}>
-          <DialogTrigger
-            render={
-              <Button
-                className="text-destructive hover:text-destructive"
-                size="sm"
-                variant="ghost"
-              />
-            }
-          >
-            <UnlinkIcon />
-            {t("Unlink")}
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>{t("Unlink chat")}</DialogTitle>
-              <DialogDescription>
-                {t("Unlink “{title}”? The bot will leave the group.", {
-                  title: data.chat.title,
-                })}
-              </DialogDescription>
-            </DialogHeader>
-            {actionError ? (
-              <p className="text-destructive text-sm">{actionError}</p>
-            ) : null}
-            <DialogFooter>
-              <DialogClose render={<Button type="button" variant="outline" />}>
-                {t("Cancel")}
-              </DialogClose>
-              <Button
-                disabled={pending}
-                onClick={onUnlink}
-                variant="destructive"
-              >
-                {t("Unlink")}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <FormDialog
+          description={t("Unlink “{title}”? The bot will leave the group.", {
+            title: data.chat.title,
+          })}
+          destructive
+          onSubmit={onUnlink}
+          pendingLabel={t("Unlink")}
+          submitLabel={t("Unlink")}
+          title={t("Unlink chat")}
+          trigger={
+            <>
+              <UnlinkIcon />
+              {t("Unlink")}
+            </>
+          }
+        />
       </div>
     );
   } else {

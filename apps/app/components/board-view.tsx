@@ -5,7 +5,7 @@ import Link from "next/link";
 import { use, useCallback } from "react";
 import { KanbanBoard } from "@/components/kanban-board";
 import { PageHeader } from "@/components/page-header";
-import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
 import { buttonVariants } from "@/components/ui/button";
 import type { IssueSummary, Status, TeamWithIssues } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
@@ -19,7 +19,7 @@ export function BoardView({
 }) {
   const { workspaceId, teamId } = use(params);
   const t = useT();
-  const { data, error, notFound, mutate } = useApi<TeamWithIssues>(
+  const { data, error, mutate } = useApi<TeamWithIssues>(
     `/api/workspace/${workspaceId}/team/${teamId}`
   );
   const statuses = useApi<Status[]>(
@@ -35,14 +35,14 @@ export function BoardView({
   );
   const onRevert = useCallback(() => void mutate(), [mutate]);
 
-  if (notFound) {
-    return <PageStatus>{t("Team not found.")}</PageStatus>;
-  }
-  if (error || statuses.error) {
-    return <PageStatus>{t("Could not load the team.")}</PageStatus>;
-  }
-  if (!(data && statuses.data)) {
-    return <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || statuses.error || !(data && statuses.data)) {
+    return (
+      <QueryStatus
+        error={error ?? statuses.error}
+        failed="Could not load the team."
+        notFound="Team not found."
+      />
+    );
   }
 
   return (

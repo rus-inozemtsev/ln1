@@ -5,6 +5,7 @@ import { use } from "react";
 import { IssueList } from "@/components/issue-list";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
 import type { WorkspaceIssue } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -17,17 +18,19 @@ export function AllIssuesView({
 }) {
   const { workspaceId } = use(params);
   const t = useT();
-  const { data, error, notFound } = useApi<WorkspaceIssue[]>(
+  const { data, error } = useApi<WorkspaceIssue[]>(
     `/api/workspace/${workspaceId}/issue`
   );
 
   let body: ReactNode;
-  if (notFound) {
-    body = <PageStatus>{t("Workspace not found.")}</PageStatus>;
-  } else if (error) {
-    body = <PageStatus>{t("Could not load issues.")}</PageStatus>;
-  } else if (!data) {
-    body = <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || !data) {
+    body = (
+      <QueryStatus
+        error={error}
+        failed="Could not load issues."
+        notFound="Workspace not found."
+      />
+    );
   } else if (data.length === 0) {
     body = <PageStatus>{t("No issues yet.")}</PageStatus>;
   } else {

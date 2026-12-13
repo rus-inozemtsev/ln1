@@ -1,15 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import type { KeyboardEvent, FocusEvent as ReactFocusEvent } from "react";
-import { use, useCallback, useEffect, useRef, useState } from "react";
+import { use, useCallback, useState } from "react";
 import { DriveBreadcrumbs, driveSpace } from "@/components/drive";
 import { DriveItemMenu } from "@/components/drive-item-menu";
 import { MarkdownEditor } from "@/components/markdown-editor";
-import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
+import { TitleInput } from "@/components/title-input";
 import type { Document } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useAutosave } from "@/lib/use-autosave";
 import { useSend } from "@/lib/use-send";
 
 /** A document of the workspace, a team or the user's personal one. Title and content are saved on blur / while typing. */
@@ -22,18 +23,17 @@ export function DocumentView({
 }) {
   const { workspaceId, teamId, documentId } = use(params);
   const { space, base, rootTitle } = driveSpace(workspaceId, personal, teamId);
-  const t = useT();
   const url = `/api/drive/${space}/document/${documentId}`;
-  const { data, error, notFound, mutate } = useApi<Document>(url);
+  const { data, error, mutate } = useApi<Document>(url);
 
-  if (notFound) {
-    return <PageStatus>{t("Document not found.")}</PageStatus>;
-  }
-  if (error) {
-    return <PageStatus>{t("Could not load the document.")}</PageStatus>;
-  }
-  if (!data) {
-    return <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || !data) {
+    return (
+      <QueryStatus
+        error={error}
+        failed="Could not load the document."
+        notFound="Document not found."
+      />
+    );
   }
   return (
     <DocumentEditor
@@ -45,12 +45,6 @@ export function DocumentView({
       url={url}
     />
   );
-}
-
-function blurOnEnter(e: KeyboardEvent<HTMLInputElement>) {
-  if (e.key === "Enter") {
-    e.currentTarget.blur();
-  }
 }
 
 function DocumentEditor({
@@ -72,10 +66,6 @@ function DocumentEditor({
   const send = useSend();
   const t = useT();
   const [saveError, setSaveError] = useState<string | null>(null);
-  // Unsaved editor Markdown; null when nothing is pending, so untouched content is never rewritten.
-  const content = useRef<string | null>(null);
-  const autosave = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const editorBox = useRef<HTMLDivElement>(null);
 
   // PATCH changes only the fields sent.
   const save = useCallback(
@@ -90,29 +80,13 @@ function DocumentEditor({
     [mutate, send, t, url]
   );
 
-  const saveContent = useCallback(() => {
-    clearTimeout(autosave.current);
-    const markdown = content.current;
-    content.current = null;
-    if (markdown !== null) {
-      void save({ content: markdown });
-    }
-  }, [save]);
-
-  // Save when focus leaves the editor; a listener, since the wrapper div is not interactive itself.
-  useEffect(() => {
-    const box = editorBox.current;
-    if (!box) {
-      return;
-    }
-    const onFocusOut = (e: FocusEvent) => {
-      if (!(e.relatedTarget instanceof Node && box.contains(e.relatedTarget))) {
-        saveContent();
-      }
-    };
-    box.addEventListener("focusout", onFocusOut);
-    return () => box.removeEventListener("focusout", onFocusOut);
-  }, [saveContent]);
+  const saveTitle = useCallback(
+    (title: string) => void save({ title }),
+    [save]
+  );
+  const content = useAutosave(
+    useCallback((markdown: string) => void save({ content: markdown }), [save])
+  );
 
   // Back to the folder it was in.
   const onDeleted = useCallback(
@@ -121,27 +95,6 @@ function DocumentEditor({
     [base, doc.folderId, router]
   );
   const onRenamed = useCallback(() => void mutate(), [mutate]);
-
-  const onTitleBlur = useCallback(
-    (e: ReactFocusEvent<HTMLInputElement>) => {
-      const title = e.currentTarget.value.trim();
-      if (!title) {
-        e.currentTarget.value = doc.title;
-      } else if (title !== doc.title) {
-        void save({ title });
-      }
-    },
-    [doc.title, save]
-  );
-
-  const onContentChange = useCallback(
-    (markdown: string) => {
-      content.current = markdown;
-      clearTimeout(autosave.current);
-      autosave.current = setTimeout(saveContent, 1000);
-    },
-    [saveContent]
-  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -160,20 +113,13 @@ function DocumentEditor({
           space={space}
         />
       </div>
-      <input
-        aria-label={t("Title")}
-        className="hover:bg-muted focus-visible:ring-ring -mx-1 rounded-md bg-transparent px-1 text-2xl font-semibold outline-none focus-visible:ring-2"
-        defaultValue={doc.title}
-        // Remounted after a rename from the menu, so it shows the new title.
-        key={doc.title}
-        onBlur={onTitleBlur}
-        onKeyDown={blurOnEnter}
-      />
+      {/* Remounted after a rename from the menu, so it shows the new title. */}
+      <TitleInput key={doc.title} onSave={saveTitle} value={doc.title} />
       {/* shortcut: closing the tab within the debounce loses the last edit, add a beforeunload flush if that bites */}
-      <div className="min-h-48 rounded-md py-2 text-sm" ref={editorBox}>
+      <div className="min-h-48 rounded-md py-2 text-sm" ref={content.ref}>
         <MarkdownEditor
           markdown={doc.content ?? ""}
-          onChange={onContentChange}
+          onChange={content.onChange}
         />
       </div>
       {saveError ? (

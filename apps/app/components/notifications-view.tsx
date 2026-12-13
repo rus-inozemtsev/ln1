@@ -6,6 +6,7 @@ import { use, useEffect, useMemo } from "react";
 import { mutate } from "swr";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
 import type { Notification } from "@/lib/api-types";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -54,10 +55,8 @@ export function NotificationsView({
   }, [loaded, scope, send]);
 
   let body: ReactNode;
-  if (error) {
-    body = <PageStatus>{t("Could not load notifications.")}</PageStatus>;
-  } else if (!data) {
-    body = <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || !data) {
+    body = <QueryStatus error={error} failed="Could not load notifications." />;
   } else if (data.length === 0) {
     body = <PageStatus>{t("No notifications yet.")}</PageStatus>;
   } else {

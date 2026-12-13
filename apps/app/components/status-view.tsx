@@ -5,6 +5,7 @@ import { use, useCallback, useState } from "react";
 import { DeleteStatusDialog } from "@/components/delete-status-dialog";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
 import { SortableList } from "@/components/sortable-list";
 import { StatusDialog } from "@/components/status-dialog";
 import type { Status } from "@/lib/api-types";
@@ -24,7 +25,7 @@ export function StatusView({
   const { workspaceId, teamId } = use(params);
   const t = useT();
   const send = useSend();
-  const { data, error, notFound, mutate } = useApi<Status[]>(
+  const { data, error, mutate } = useApi<Status[]>(
     `/api/workspace/${workspaceId}/team/${teamId}/status`
   );
   const refresh = useCallback(() => void mutate(), [mutate]);
@@ -65,12 +66,14 @@ export function StatusView({
   );
 
   let body: ReactNode;
-  if (notFound) {
-    body = <PageStatus>{t("Team not found.")}</PageStatus>;
-  } else if (error) {
-    body = <PageStatus>{t("Could not load statuses.")}</PageStatus>;
-  } else if (!data) {
-    body = <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || !data) {
+    body = (
+      <QueryStatus
+        error={error}
+        failed="Could not load statuses."
+        notFound="Team not found."
+      />
+    );
   } else if (data.length === 0) {
     body = <PageStatus>{t("No statuses yet.")}</PageStatus>;
   } else {

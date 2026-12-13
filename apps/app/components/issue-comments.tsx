@@ -4,6 +4,7 @@ import type { FormEvent, ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
 import type { Comment } from "@/lib/api-types";
 import { useLocale, useT } from "@/lib/i18n";
@@ -56,10 +57,8 @@ export function IssueComments({ url }: { url: string }) {
   }, [loaded]);
 
   let list: ReactNode;
-  if (error) {
-    list = <PageStatus>{t("Could not load comments.")}</PageStatus>;
-  } else if (!data) {
-    list = <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || !data) {
+    list = <QueryStatus error={error} failed="Could not load comments." />;
   } else if (data.length === 0) {
     list = <PageStatus>{t("No comments yet.")}</PageStatus>;
   } else {

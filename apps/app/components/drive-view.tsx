@@ -8,6 +8,7 @@ import { DriveBreadcrumbs, driveSpace } from "@/components/drive";
 import { DriveItemMenu } from "@/components/drive-item-menu";
 import { NewFolderDialog } from "@/components/new-folder-dialog";
 import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
 import type { Document, FolderContents } from "@/lib/api-types";
 import { useLocale, useT } from "@/lib/i18n";
@@ -33,7 +34,7 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
   const t = useT();
   const locale = useLocale();
   const [createError, setCreateError] = useState<string | null>(null);
-  const { data, error, notFound, mutate } = useApi<FolderContents>(
+  const { data, error, mutate } = useApi<FolderContents>(
     `/api/drive/${space}/folder${folderId ? `/${folderId}` : ""}`
   );
 
@@ -53,14 +54,14 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
 
   const refresh = useCallback(() => void mutate(), [mutate]);
 
-  if (notFound) {
-    return <PageStatus>{t("Folder not found.")}</PageStatus>;
-  }
-  if (error) {
-    return <PageStatus>{t("Could not load the folder.")}</PageStatus>;
-  }
-  if (!data) {
-    return <PageStatus>{t("Loading…")}</PageStatus>;
+  if (error || !data) {
+    return (
+      <QueryStatus
+        error={error}
+        failed="Could not load the folder."
+        notFound="Folder not found."
+      />
+    );
   }
 
   return (

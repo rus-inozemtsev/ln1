@@ -1,30 +1,19 @@
 "use client";
 
 import { MoreHorizontalIcon } from "lucide-react";
-import type { FormEvent } from "react";
 import { useCallback, useState } from "react";
+import { FormDialog } from "@/components/form-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
-
-const inputClass =
-  "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** "⋯" menu of a folder or document with Rename and Delete, each confirmed in a modal. */
 export function DriveItemMenu({
@@ -43,64 +32,41 @@ export function DriveItemMenu({
   const send = useSend();
   const t = useT();
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
   const url = `/api/drive/${space}/${kind}/${item.id}`;
 
-  const close = useCallback(() => {
-    setDialog(null);
-    setError(null);
-    setPending(false);
+  const onOpenChange = useCallback((open: boolean) => {
+    if (!open) {
+      setDialog(null);
+    }
   }, []);
-  const onOpenChange = useCallback(
-    (open: boolean) => {
-      if (!open) {
-        close();
-      }
-    },
-    [close]
-  );
   const openRename = useCallback(() => setDialog("rename"), []);
   const openDelete = useCallback(() => setDialog("delete"), []);
 
-  const run = useCallback(
-    async (failure: string, method: "PATCH" | "DELETE", body?: unknown) => {
-      setPending(true);
-      setError(null);
-      const res = await send(method, url, body);
-      if (!res?.ok) {
-        setError(failure);
-        setPending(false);
-        return false;
-      }
-      close();
-      return true;
-    },
-    [close, send, url]
-  );
-
   const onRename = useCallback(
-    async (e: FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
-      const title = formValue(e.currentTarget, "title");
+    async (form: HTMLFormElement) => {
+      const title = formValue(form, "title");
       if (!title) {
-        return setError(t("Name is required"));
+        return t("Name is required");
       }
       if (title === item.title) {
-        return close();
+        return;
       }
-      if (await run(t("Could not rename"), "PATCH", { title })) {
-        onRenamed();
+      const res = await send("PATCH", url, { title });
+      if (!res?.ok) {
+        return t("Could not rename");
       }
+      onRenamed();
     },
-    [close, item.title, onRenamed, run, t]
+    [item.title, onRenamed, send, t, url]
   );
 
   const onDelete = useCallback(async () => {
-    if (await run(t("Could not delete"), "DELETE")) {
-      onDeleted();
+    const res = await send("DELETE", url);
+    if (!res?.ok) {
+      return t("Could not delete");
     }
-  }, [onDeleted, run, t]);
+    onDeleted();
+  }, [onDeleted, send, t, url]);
 
   return (
     <>
@@ -125,62 +91,38 @@ export function DriveItemMenu({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Dialog onOpenChange={onOpenChange} open={dialog === "rename"}>
-        <DialogContent>
-          <form className="flex flex-col gap-4" onSubmit={onRename}>
-            <DialogHeader>
-              <DialogTitle>{t("Rename")}</DialogTitle>
-            </DialogHeader>
-            <label className="flex flex-col gap-1.5 text-sm">
-              {t("Name")}
-              <input
-                autoFocus
-                className={inputClass}
-                defaultValue={item.title}
-                name="title"
-                required
-              />
-            </label>
-            {error ? <p className="text-destructive text-sm">{error}</p> : null}
-            <DialogFooter>
-              <DialogClose render={<Button type="button" variant="outline" />}>
-                {t("Cancel")}
-              </DialogClose>
-              <Button disabled={pending} type="submit">
-                {pending ? t("Saving…") : t("Save")}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-      <Dialog onOpenChange={onOpenChange} open={dialog === "delete"}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {kind === "folder" ? t("Delete folder") : t("Delete document")}
-            </DialogTitle>
-            <DialogDescription>
-              {kind === "folder"
-                ? t(
-                    "Delete “{title}”? Everything inside it is deleted too. This cannot be undone.",
-                    { title: item.title }
-                  )
-                : t("Delete “{title}”? This cannot be undone.", {
-                    title: item.title,
-                  })}
-            </DialogDescription>
-          </DialogHeader>
-          {error ? <p className="text-destructive text-sm">{error}</p> : null}
-          <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>
-              {t("Cancel")}
-            </DialogClose>
-            <Button disabled={pending} onClick={onDelete} variant="destructive">
-              {pending ? t("Deleting…") : t("Delete")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <FormDialog
+        onOpenChange={onOpenChange}
+        onSubmit={onRename}
+        open={dialog === "rename"}
+        pendingLabel={t("Saving…")}
+        submitLabel={t("Save")}
+        title={t("Rename")}
+      >
+        <label className="flex flex-col gap-1.5 text-sm">
+          {t("Name")}
+          <Input autoFocus defaultValue={item.title} name="title" required />
+        </label>
+      </FormDialog>
+      <FormDialog
+        description={
+          kind === "folder"
+            ? t(
+                "Delete “{title}”? Everything inside it is deleted too. This cannot be undone.",
+                { title: item.title }
+              )
+            : t("Delete “{title}”? This cannot be undone.", {
+                title: item.title,
+              })
+        }
+        destructive
+        onOpenChange={onOpenChange}
+        onSubmit={onDelete}
+        open={dialog === "delete"}
+        pendingLabel={t("Deleting…")}
+        submitLabel={t("Delete")}
+        title={kind === "folder" ? t("Delete folder") : t("Delete document")}
+      />
     </>
   );
 }

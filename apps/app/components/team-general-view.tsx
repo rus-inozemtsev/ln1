@@ -5,19 +5,10 @@ import { useRouter } from "next/navigation";
 import type { ChangeEvent, FormEvent } from "react";
 import { use, useCallback, useState } from "react";
 import { useSWRConfig } from "swr";
+import { FormDialog } from "@/components/form-dialog";
 import { PageHeader } from "@/components/page-header";
-import { PageStatus } from "@/components/page-status";
+import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import {
   Field,
   FieldDescription,
@@ -44,7 +35,7 @@ export function TeamGeneralView({
   const send = useSend();
   const { mutate: mutateKey } = useSWRConfig();
   const url = `/api/workspace/${workspaceId}/team/${teamId}`;
-  const { data: team, error, notFound, mutate } = useApi<Team>(url);
+  const { data: team, error, mutate } = useApi<Team>(url);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
@@ -89,27 +80,15 @@ export function TeamGeneralView({
       ]}
     />
   );
-  if (notFound) {
+  if (error || !team) {
     return (
       <div className="flex flex-col gap-4">
         {header}
-        <PageStatus>{t("Team not found.")}</PageStatus>
-      </div>
-    );
-  }
-  if (error) {
-    return (
-      <div className="flex flex-col gap-4">
-        {header}
-        <PageStatus>{t("Could not load team.")}</PageStatus>
-      </div>
-    );
-  }
-  if (!team) {
-    return (
-      <div className="flex flex-col gap-4">
-        {header}
-        <PageStatus>{t("Loading…")}</PageStatus>
+        <QueryStatus
+          error={error}
+          failed="Could not load team."
+          notFound="Team not found."
+        />
       </div>
     );
   }
@@ -184,96 +163,54 @@ function DeleteTeamDialog({
 }) {
   const t = useT();
   const send = useSend();
-  const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
 
-  const onOpenChange = useCallback((next: boolean) => {
-    setOpen(next);
-    if (!next) {
-      setTyped("");
-      setError(null);
-      setPending(false);
+  const onSubmit = useCallback(async () => {
+    const res = await send("DELETE", url);
+    // 404 means it is already gone: treat as done.
+    if (!res || (!res.ok && res.status !== 404)) {
+      return t("Could not delete team");
     }
-  }, []);
+    onDeleted();
+  }, [onDeleted, send, t, url]);
 
-  const onConfirm = useCallback(
-    async (e: FormEvent<HTMLFormElement>) => {
-      e.preventDefault();
-      setPending(true);
-      setError(null);
-      const res = await send("DELETE", url);
-      // 404 means it is already gone: treat as done.
-      if (!res || (!res.ok && res.status !== 404)) {
-        setError(t("Could not delete team"));
-        setPending(false);
-        return;
-      }
-      setOpen(false);
-      onDeleted();
-    },
-    [onDeleted, send, t, url]
-  );
-
+  const onClose = useCallback(() => setTyped(""), []);
   const onTypedChange = useCallback(
     (e: ChangeEvent<HTMLInputElement>) => setTyped(e.target.value),
     []
   );
 
   return (
-    <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogTrigger
-        render={
-          <Button
-            className="text-destructive hover:text-destructive"
-            variant="ghost"
-          />
-        }
-      >
-        <Trash2Icon />
-        {t("Delete team")}
-      </DialogTrigger>
-      <DialogContent>
-        <form className="flex flex-col gap-4" onSubmit={onConfirm}>
-          <DialogHeader>
-            <DialogTitle>
-              {t("Delete team")} {team.title}
-            </DialogTitle>
-            <DialogDescription>
-              {t(
-                "Its issues, statuses and documents are deleted for good. This cannot be undone."
-              )}
-            </DialogDescription>
-          </DialogHeader>
-          <Field>
-            <FieldLabel htmlFor="confirm-team-title">
-              {t("To confirm, type the team's title:")} <b>{team.title}</b>
-            </FieldLabel>
-            <Input
-              autoComplete="off"
-              autoFocus
-              id="confirm-team-title"
-              onChange={onTypedChange}
-              value={typed}
-            />
-          </Field>
-          {error ? <p className="text-destructive text-sm">{error}</p> : null}
-          <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>
-              {t("Cancel")}
-            </DialogClose>
-            <Button
-              disabled={typed !== team.title || pending}
-              type="submit"
-              variant="destructive"
-            >
-              <Trash2Icon />
-              {pending ? t("Deleting…") : t("Delete team")}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <FormDialog
+      description={t(
+        "Its issues, statuses and documents are deleted for good. This cannot be undone."
+      )}
+      destructive
+      disabled={typed !== team.title}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      pendingLabel={t("Deleting…")}
+      submitLabel={t("Delete team")}
+      title={`${t("Delete team")} ${team.title}`}
+      trigger={
+        <>
+          <Trash2Icon />
+          {t("Delete team")}
+        </>
+      }
+    >
+      <Field>
+        <FieldLabel htmlFor="confirm-team-title">
+          {t("To confirm, type the team's title:")} <b>{team.title}</b>
+        </FieldLabel>
+        <Input
+          autoComplete="off"
+          autoFocus
+          id="confirm-team-title"
+          onChange={onTypedChange}
+          value={typed}
+        />
+      </Field>
+    </FormDialog>
   );
 }
