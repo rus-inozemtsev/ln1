@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { MenuIcon } from "lucide-react";
+import { CheckIcon, MenuIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { T } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +31,14 @@ function dividers(i: number) {
   );
 }
 
+const unlimited = ["Unlimited workspaces", "Unlimited teams", "Unlimited issues", "Unlimited documents"];
+
+const plans = [
+  { name: "Cloud", price: "$5", period: "/month", note: "We host it, you just work", perks: [...unlimited, "5 GB storage"], cta: "Get started", href: "/signup" },
+  { name: "Enterprise", price: "$20", period: "/month", note: "Everything in Cloud, with more room and help", perks: [...unlimited, "80 GB storage", "Priority support in Telegram"], cta: "Get started", href: "/signup", featured: true },
+  { name: "Self-hosted", price: "Free", note: "Everything in Cloud, on your own servers", perks: [...unlimited, "Storage limited only by your server", "Community support"], cta: "Get the code", href: "https://github.com/rus-inozemtsev/ln1" },
+];
+
 const links = (
   <>
     <Link href="/docs" className={buttonVariants({ variant: "ghost" })}><T>Docs</T></Link>
@@ -48,19 +57,28 @@ export default function LandingPage() {
           <img src="/icon-192.png" alt="" className="size-6 rounded-md" />
           LN1
         </Link>
-        <nav className="hidden items-center gap-2 sm:flex">{links}</nav>
+        <nav className="hidden items-center gap-2 sm:flex">
+          <a href="/#pricing" className={buttonVariants({ variant: "ghost" })}><T>Pricing</T></a>
+          {links}
+        </nav>
         <Sheet>
           <SheetTrigger className={buttonVariants({ variant: "ghost", size: "icon", className: "sm:hidden" })} aria-label="Menu">
             <MenuIcon />
           </SheetTrigger>
           <SheetContent className="p-6">
             <SheetTitle>LN1</SheetTitle>
-            <nav className="flex flex-col gap-2">{links}</nav>
+            <nav className="flex flex-col gap-2">
+              {/* An in-page anchor doesn't unmount the page, so close the sheet by hand. */}
+              <SheetClose nativeButton={false} render={<a href="/#pricing" />} className={buttonVariants({ variant: "ghost" })}>
+                <T>Pricing</T>
+              </SheetClose>
+              {links}
+            </nav>
           </SheetContent>
         </Sheet>
       </header>
-      <main className="flex flex-1">
-        <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8 p-6 text-center">
+      <main className="flex flex-1 flex-col">
+        <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8 px-6 pt-16 text-center">
           <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance text-stone-900 sm:text-4xl">
             <T>Issue tracker for the AI era: your team and your agents work on the same issues.</T>
           </h1>
@@ -82,10 +100,43 @@ export default function LandingPage() {
             ))}
           </ul>
         </div>
+        <section id="pricing" className="mx-auto flex w-full max-w-4xl scroll-mt-4 flex-col items-center gap-8 px-6 py-16">
+          <h2 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl"><T>Pricing</T></h2>
+          <div className="grid w-full gap-4 md:grid-cols-3">
+            {plans.map((plan) => (
+              <Card key={plan.name} className={cn("bg-stone-50/70 text-left", plan.featured && "ring-2 ring-orange-300")}>
+                <CardHeader>
+                  <CardTitle className="text-base">{plan.name}</CardTitle>
+                  <CardDescription><T>{plan.note}</T></CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-1 flex-col gap-4">
+                  <p className="text-3xl font-semibold text-stone-900">
+                    <T>{plan.price}</T>
+                    {plan.period && <span className="text-sm font-normal text-stone-500"><T>{plan.period}</T></span>}
+                  </p>
+                  <ul className="flex flex-col gap-2">
+                    {plan.perks.map((perk) => (
+                      <li key={perk} className="flex items-center gap-2 text-stone-700">
+                        <CheckIcon className="size-4 shrink-0 text-orange-500" />
+                        <T>{perk}</T>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+                <CardFooter className="border-stone-200 bg-transparent">
+                  <a href={plan.href} className={cn(buttonVariants({ variant: plan.featured ? "default" : "outline" }), "w-full")}>
+                    <T>{plan.cta}</T>
+                  </a>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        </section>
       </main>
       <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 p-4 text-sm text-stone-500">
         <span>© LN1</span>
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 [&_a]:hover:text-stone-900">
+          <a href="/#pricing"><T>Pricing</T></a>
           <Link href="/docs"><T>Docs</T></Link>
           <a href="https://github.com/rus-inozemtsev/ln1">GitHub</a>
           <Link href="/signin"><T>Sign in</T></Link>
