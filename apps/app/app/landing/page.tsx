@@ -50,11 +50,10 @@ export default function LandingPage() {
       </header>
       <main className="flex flex-1">
         <div className="mx-auto flex w-full max-w-2xl flex-col items-center justify-center gap-6 p-6 text-center">
-          <h1 className="text-6xl font-black tracking-tight">LN1</h1>
-          <p className="text-lg text-muted-foreground">
+          <h1 className="text-3xl font-semibold tracking-tight text-balance text-stone-900 sm:text-4xl">
             <T>Issue tracker for the AI era: your team and your agents work on the same issues.</T>
-          </p>
-          <ul className="grid w-full grid-cols-2 sm:grid-cols-3">
+          </h1>
+          <ul className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3">
             {features.map(([feature, description, border]) => (
               <li key={feature} className={cn(cell, border)}>
                 <span className="text-sm font-medium text-stone-800"><T>{feature}</T></span>
