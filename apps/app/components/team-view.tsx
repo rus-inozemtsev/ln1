@@ -2,7 +2,7 @@
 
 import { use } from "react";
 import Link from "next/link";
-import { PlusIcon, SettingsIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { IssueList } from "@/components/issue-list";
 import { PageStatus } from "@/components/page-status";
 import {
@@ -45,13 +45,6 @@ export function TeamView({
           </BreadcrumbList>
         </Breadcrumb>
         <div className="flex items-center gap-1">
-          <Link
-            href={`/${data.workspaceId}/${data.id}/settings`}
-            className={buttonVariants({ variant: "ghost", size: "icon" })}
-            aria-label={t("Settings")}
-          >
-            <SettingsIcon />
-          </Link>
           <Link href={`/${data.workspaceId}/${data.id}/new`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
             <PlusIcon />
             {t("New issue")}

@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { PlusIcon } from "lucide-react";
 import { SortableList } from "@/components/sortable-list";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { buttonVariants } from "@/components/ui/button";
 import type { IssueSummary, Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 
@@ -57,6 +59,9 @@ export function IssueList<T extends Row>({
     </Link>
   );
 
+  const newIssueHref = (teamId: string, statusId?: string) =>
+    `/${workspaceId}/${teamId}/new${statusId ? `?status=${statusId}` : ""}`;
+
   async function reorder(status: string, group: T[]) {
     setError(null);
     // The server keeps one order per team: put the reordered group back among the others.
@@ -89,6 +94,13 @@ export function IssueList<T extends Row>({
           <h2 className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-medium">
             {status || t("No status")}
             <span className="font-normal text-muted-foreground">{items.length}</span>
+            <Link
+              href={newIssueHref(items[0]!.teamId, statuses.find((s) => s.title === status)?.id)}
+              aria-label={t("New issue")}
+              className={buttonVariants({ variant: "ghost", size: "icon-xs", className: "ml-auto" })}
+            >
+              <PlusIcon />
+            </Link>
           </h2>
           {onChange ? (
             <SortableList items={items} onReorder={(group) => reorder(status, group)} label={(issue) => issue.title} flat>

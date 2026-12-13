@@ -2,12 +2,12 @@
 
 import { use, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { MemberPicker } from "@/components/member-picker";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { ProjectSelect } from "@/components/project-select";
 import { Button, buttonVariants } from "@/components/ui/button";
-import type { Issue } from "@/lib/api-types";
+import type { Issue, Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
@@ -27,6 +27,9 @@ export function CreateIssueForm({
   // undefined until picked: the API then assigns the creator, so show the signed-in user.
   const [assigneeId, setAssigneeId] = useState<string | null | undefined>(undefined);
   const [projectId, setProjectId] = useState<string | null>(null);
+  // `?status=` comes from a board column's or status group's "+".
+  const [statusId, setStatusId] = useState<string | null>(useSearchParams().get("status"));
+  const { data: statuses } = useApi<Status[]>(`/api/workspace/${workspaceId}/team/${teamId}/status`);
   const { data: session } = useApi<{ user: { id: string } } | null>("/api/auth/get-session");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -47,7 +50,7 @@ export function CreateIssueForm({
       res = await fetch(`/api/workspace/${workspaceId}/team/${teamId}/issue`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, description, assigneeId, projectId }),
+        body: JSON.stringify({ title, description, assigneeId, projectId, statusId }),
       });
     } catch {
       setError(t("Could not create issue"));
@@ -79,6 +82,17 @@ export function CreateIssueForm({
       <label className="flex flex-col gap-1.5 text-sm">
         {t("Title")}
         <input name="title" required autoFocus className={inputClass} />
+      </label>
+      <label className="flex flex-col gap-1.5 text-sm">
+        {t("Status")}
+        <select value={statusId ?? ""} onChange={(e) => setStatusId(e.target.value || null)} className={inputClass}>
+          <option value="">{t("No status")}</option>
+          {statuses?.map((status) => (
+            <option key={status.id} value={status.id}>
+              {status.title}
+            </option>
+          ))}
+        </select>
       </label>
       <div className="flex flex-col gap-1.5 text-sm">
         {t("Assignee")}

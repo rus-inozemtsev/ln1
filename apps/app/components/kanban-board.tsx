@@ -18,6 +18,8 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { PlusIcon } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import type { IssueSummary, Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -149,6 +151,7 @@ export function KanbanBoard({
               title={column.title}
               issues={columns[column.id] ?? []}
               href={(issue) => `/${workspaceId}/${teamId}/${issue.id}`}
+              newHref={`/${workspaceId}/${teamId}/new${column.id === NONE ? "" : `?status=${column.id}`}`}
             />
           ))}
         </div>
@@ -164,19 +167,26 @@ function Column({
   title,
   issues,
   href,
+  newHref,
 }: {
   id: string;
   title: string;
   issues: IssueSummary[];
   href: (issue: IssueSummary) => string;
+  /** Creates an issue already in this column's status. */
+  newHref: string;
 }) {
+  const t = useT();
   // Lets an empty column accept a card.
   const { setNodeRef } = useDroppable({ id });
   return (
     <section className="flex w-64 shrink-0 flex-col gap-2 rounded-lg bg-muted/50 p-2">
-      <h2 className="flex items-center justify-between px-1 text-sm font-medium">
+      <h2 className="flex items-center gap-2 px-1 text-sm font-medium">
         {title}
         <span className="text-muted-foreground">{issues.length}</span>
+        <Link href={newHref} aria-label={t("New issue")} className={buttonVariants({ variant: "ghost", size: "icon-xs", className: "ml-auto" })}>
+          <PlusIcon />
+        </Link>
       </h2>
       <SortableContext id={id} items={issues} strategy={verticalListSortingStrategy}>
         <ul ref={setNodeRef} className="flex min-h-16 flex-col gap-2">

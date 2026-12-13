@@ -432,6 +432,17 @@ export const workspaceRoutes = new Elysia()
       if (projectId !== null && !(await isProjectTeam(projectId, found.id))) {
         return status(422, "Project does not include this team");
       }
+      const statusId = body.statusId ?? null;
+      if (statusId !== null) {
+        const [owned] = isUuid(statusId)
+          ? await db
+              .select({ id: statusTable.id })
+              .from(statusTable)
+              .where(and(eq(statusTable.id, statusId), eq(statusTable.teamId, found.id)))
+              .limit(1)
+          : [];
+        if (!owned) return status(422, "Unknown status");
+      }
       const [created] = await db
         .insert(issue)
         .values({
@@ -441,6 +452,7 @@ export const workspaceRoutes = new Elysia()
           creatorId: user.id,
           assigneeId,
           projectId,
+          statusId,
           // New issues go last.
           position: sql`(SELECT coalesce(max(${issue.position}), -1) + 1 FROM ${issue})`,
         })
@@ -471,6 +483,7 @@ export const workspaceRoutes = new Elysia()
         description: t.Optional(t.String()),
         assigneeId: t.Optional(t.Nullable(t.String())),
         projectId: t.Optional(t.Nullable(t.String())),
+        statusId: t.Optional(t.Nullable(t.String())),
       }),
     },
   )
