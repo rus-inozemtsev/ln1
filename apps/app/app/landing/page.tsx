@@ -3,6 +3,8 @@ import { CheckIcon, MenuIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { PostList } from "@/components/post-list";
+import { getPosts } from "@/lib/blog";
 import { T } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +49,7 @@ const plans = [
 const links = (
   <>
     <Link href="/docs" className={buttonVariants({ variant: "ghost" })}><T>Docs</T></Link>
+    <Link href="/blog" className={buttonVariants({ variant: "ghost" })}><T>Blog</T></Link>
     <a href="https://github.com/rus-inozemtsev/ln1" className={buttonVariants({ variant: "ghost" })}>GitHub</a>
     <Link href="/signin" className={buttonVariants({ variant: "outline" })}><T>Sign in</T></Link>
     <Link href="/signup" className={buttonVariants()}><T>Sign up</T></Link>
@@ -137,12 +140,19 @@ export default function LandingPage() {
             ))}
           </div>
         </section>
+        <section className="mx-auto flex w-full max-w-4xl flex-col items-center gap-8 px-6 pb-16">
+          <h2 className="text-2xl font-semibold tracking-tight text-stone-900 sm:text-3xl">
+            <Link href="/blog"><T>Blog</T></Link>
+          </h2>
+          <PostList posts={getPosts().slice(0, 3)} />
+        </section>
       </main>
       <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 p-4 text-sm text-stone-500">
         <span>© LN1</span>
         <nav className="flex flex-wrap items-center gap-x-4 gap-y-1 [&_a]:hover:text-stone-900">
           <a href="/#pricing"><T>Pricing</T></a>
           <Link href="/docs"><T>Docs</T></Link>
+          <Link href="/blog"><T>Blog</T></Link>
           <a href="https://github.com/rus-inozemtsev/ln1">GitHub</a>
           <Link href="/signin"><T>Sign in</T></Link>
           <Link href="/signup"><T>Sign up</T></Link>
