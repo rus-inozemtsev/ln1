@@ -23,7 +23,18 @@ const features = [
 const comingSoon = ["AI agent", "BYOT"];
 
 const line =
-  "before:absolute before:inset-y-0 before:right-0 before:w-px before:bg-linear-to-b before:bg-size-[100%_400%] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:bg-size-[400%_100%] before:bg-stone-300/50 after:bg-stone-300/50 before:from-transparent before:from-45% before:to-transparent before:to-55% after:from-transparent after:from-45% after:to-transparent after:to-55% motion-safe:before:animate-border-glint motion-safe:after:animate-border-glint before:[animation-delay:var(--delay)] after:[animation-delay:calc(var(--delay)-2.5s)]";
+  "before:absolute before:inset-y-0 before:right-0 before:w-px before:bg-linear-to-b before:bg-size-[100%_400%] after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-linear-to-r after:bg-size-[400%_100%] before:bg-stone-300/50 after:bg-stone-300/50 before:from-transparent before:from-45% before:to-transparent before:to-55% after:from-transparent after:from-45% after:to-transparent after:to-55% motion-safe:before:animate-border-glint motion-safe:after:animate-border-glint before:[--glint-duration:var(--dur-y)] before:[--glint-delay:var(--delay-y)] after:[--glint-duration:var(--dur-x)] after:[--glint-delay:var(--delay-x)]";
+
+// Deterministic pseudo-random 0..1, so the page stays static.
+const random = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+
+// Each line gets its own 4-11s period and phase: with no common rhythm the glints never visibly repeat.
+const glint = (i: number) => ({
+  "--dur-y": `${4 + random(i) * 7}s`,
+  "--dur-x": `${4 + random(i + 50) * 7}s`,
+  "--delay-y": `-${random(i + 100) * 11}s`,
+  "--delay-x": `-${random(i + 150) * 11}s`,
+}) as React.CSSProperties;
 
 // Which inner lines a cell draws: no right line at a row's end, no bottom line in the last row.
 function dividers(i: number) {
@@ -58,7 +69,7 @@ export default function LandingPage() {
             <li
               key={feature}
               className={cn("relative flex flex-col gap-1 p-4 text-left", line, colors, dividers(i))}
-              style={{ "--delay": `-${i * 1.7}s` } as React.CSSProperties}
+              style={glint(i)}
             >
               <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-stone-800">
                 <T>{feature}</T>
