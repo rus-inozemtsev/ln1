@@ -8,3 +8,5 @@ Bun + Turborepo monorepo: `apps/api` (Elysia), `apps/app` (Next.js), `apps/bot` 
 - No relative imports, use `@/`. No `export *`, re-export by name.
 - A file with one export is named after it in kebab-case; otherwise after its domain.
 - Commit and push changes right when you finished
+
+@AGENTS.md
