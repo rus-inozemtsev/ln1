@@ -3,16 +3,21 @@ import { MenuIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { T } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
+// Each cell gets its own faint, lopsided gradient border.
 const features = [
-  ["Workspaces", "One place for all of your company's work"],
-  ["Teams", "Each team with its own statuses and board"],
-  ["Issues", "A list and a kanban board of tasks"],
-  ["Documents", "Specs and notes right next to the issues"],
-  ["Image annotations", "Mark up screenshots right in the issue"],
-  ["MCP", "Claude and other agents work with your issues"],
-  ["Telegram & Slack", "Issue updates in your team chat"],
+  ["Workspaces", "One place for all of your company's work", "before:bg-linear-to-br before:from-stone-300 before:via-transparent before:to-stone-200"],
+  ["Teams", "Each team with its own statuses and board", "before:bg-linear-65 before:from-transparent before:via-stone-300 before:to-transparent"],
+  ["Issues", "A list and a kanban board of tasks", "before:bg-linear-to-bl before:from-amber-200 before:via-transparent before:to-stone-300"],
+  ["Documents", "Specs and notes right next to the issues", "before:bg-linear-160 before:from-stone-200 before:via-stone-300/40 before:to-transparent"],
+  ["Image annotations", "Mark up screenshots right in the issue", "before:bg-linear-to-tr before:from-transparent before:via-amber-200 before:to-stone-200"],
+  ["MCP", "Claude and other agents work with your issues", "before:bg-linear-200 before:from-stone-300 before:to-transparent"],
+  ["Telegram & Slack", "Issue updates in your team chat", "before:bg-linear-to-r before:from-stone-200 before:via-transparent before:to-amber-200"],
 ];
+
+const cell =
+  "relative flex flex-col gap-1 px-4 py-4 text-left before:pointer-events-none before:absolute before:inset-0 before:p-px before:[mask:linear-gradient(black,black)_content-box_exclude,linear-gradient(black,black)]";
 
 const links = (
   <>
@@ -49,14 +54,14 @@ export default function LandingPage() {
           <p className="text-lg text-muted-foreground">
             <T>Issue tracker for the AI era: your team and your agents work on the same issues.</T>
           </p>
-          <ul className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3">
-            {features.map(([feature, description]) => (
-              <li key={feature} className="flex flex-col gap-1 rounded-lg border border-stone-300/60 bg-stone-50/70 px-4 py-3 text-left">
+          <ul className="grid w-full grid-cols-2 sm:grid-cols-3">
+            {features.map(([feature, description, border]) => (
+              <li key={feature} className={cn(cell, border)}>
                 <span className="text-sm font-medium text-stone-800"><T>{feature}</T></span>
                 <span className="text-xs text-stone-500"><T>{description}</T></span>
               </li>
             ))}
-            <li className="flex flex-col gap-1 rounded-lg border border-dashed border-amber-200 bg-amber-50/50 px-4 py-3 text-left">
+            <li className={cn(cell, "before:bg-linear-to-tl before:from-amber-300/70 before:via-transparent before:to-stone-200")}>
               <span className="flex items-center gap-2 text-sm font-medium text-stone-600">
                 <T>AI agent</T>
                 <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800"><T>Coming soon</T></span>
