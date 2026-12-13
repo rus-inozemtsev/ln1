@@ -5,17 +5,11 @@ import Link from "next/link";
 import { PlusIcon } from "lucide-react";
 import { IssueList } from "@/components/issue-list";
 import { PageStatus } from "@/components/page-status";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { buttonVariants } from "@/components/ui/button";
 import type { Status, TeamWithIssues } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { PageHeader } from "@/components/page-header";
 
 export function TeamView({
   params,
@@ -34,23 +28,12 @@ export function TeamView({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4 border-b pb-3">
-        <Breadcrumb>
-          <BreadcrumbList className="text-sm">
-            <BreadcrumbItem>{data.title}</BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage className="font-medium">{t("Issues")}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-        <div className="flex items-center gap-1">
-          <Link href={`/${data.workspaceId}/${data.id}/new`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
-            <PlusIcon />
-            {t("New issue")}
-          </Link>
-        </div>
-      </div>
+      <PageHeader crumbs={[{ title: data.title }, { title: t("Issues") }]}>
+        <Link href={`/${data.workspaceId}/${data.id}/new`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          <PlusIcon />
+          {t("New issue")}
+        </Link>
+      </PageHeader>
       {data.issues.length === 0 ? (
         <PageStatus>{t("No issues yet.")}</PageStatus>
       ) : (

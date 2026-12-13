@@ -6,6 +6,7 @@ import { PageStatus } from "@/components/page-status";
 import type { WorkspaceIssue } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { PageHeader } from "@/components/page-header";
 
 /** Every issue in the workspace, each with its team. */
 export function AllIssuesView({ params }: { params: Promise<{ workspaceId: string }> }) {
@@ -24,8 +25,8 @@ export function AllIssuesView({ params }: { params: Promise<{ workspaceId: strin
     );
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t("All issues")}</h1>
+    <div className="flex flex-col gap-4">
+      <PageHeader crumbs={[{ title: t("All issues") }]} />
       {body}
     </div>
   );

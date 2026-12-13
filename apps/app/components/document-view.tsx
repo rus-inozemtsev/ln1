@@ -56,7 +56,7 @@ export function DocumentView({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex min-h-11 items-center justify-between gap-4 border-b pb-2">
         <DriveBreadcrumbs base={base} rootTitle={rootTitle} path={doc.path} current={doc.title} />
         <DriveItemMenu
           space={space}

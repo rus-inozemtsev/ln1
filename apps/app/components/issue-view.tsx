@@ -1,7 +1,6 @@
 "use client";
 
 import { use, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MemberPicker } from "@/components/member-picker";
 import { IssueComments } from "@/components/issue-comments";
@@ -11,6 +10,7 @@ import { ProjectSelect } from "@/components/project-select";
 import type { Issue, Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { PageHeader } from "@/components/page-header";
 
 /** Issue page. Title, status, assignee, project and description are edited in place and saved on blur / change. */
 export function IssueView({
@@ -62,9 +62,7 @@ export function IssueView({
 
   return (
     <div className="flex flex-col gap-2">
-      <Link href={`/${workspaceId}/${teamId}`} className="text-sm text-muted-foreground underline">
-        {t("Back to team")}
-      </Link>
+      <PageHeader crumbs={[{ title: t("Issues"), href: `/${workspaceId}/${teamId}` }, { title: t("Issue") }]} />
       <input
         aria-label={t("Title")}
         defaultValue={issue.title}

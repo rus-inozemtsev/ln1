@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { FileTextIcon, FolderIcon } from "lucide-react";
+import { FileTextIcon, FolderIcon, PlusIcon } from "lucide-react";
 import { DriveBreadcrumbs, driveSpace } from "@/components/drive";
 import { DriveItemMenu } from "@/components/drive-item-menu";
 import { NewFolderDialog } from "@/components/new-folder-dialog";
@@ -46,12 +46,15 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
   if (!data) return <PageStatus>{t("Loading…")}</PageStatus>;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-col gap-4">
+      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pb-2">
         <DriveBreadcrumbs base={base} rootTitle={rootTitle} path={data.path} />
-        <div className="flex gap-2">
+        <div className="flex items-center gap-1">
           <NewFolderDialog space={space} parentId={folderId} onCreated={() => void mutate()} />
-          <Button onClick={() => void newDocument()}>{t("New document")}</Button>
+          <Button variant="ghost" size="sm" onClick={() => void newDocument()}>
+            <PlusIcon />
+            {t("New document")}
+          </Button>
         </div>
       </div>
       {createError && <p className="text-sm text-destructive">{createError}</p>}

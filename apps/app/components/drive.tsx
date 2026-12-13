@@ -37,7 +37,7 @@ export function DriveBreadcrumbs({
   if (current !== undefined) items.push({ title: current, href: "" });
   return (
     <Breadcrumb>
-      <BreadcrumbList className="text-base">
+      <BreadcrumbList className="text-sm">
         {items.map((item, i) => (
           <Fragment key={item.href || "current"}>
             {i > 0 && <BreadcrumbSeparator />}

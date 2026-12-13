@@ -18,6 +18,7 @@ import {
 import type { TelegramSettings } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { PageHeader } from "@/components/page-header";
 
 /** Links and unlinks the Telegram chat of a workspace (no `teamId`) or of a team. */
 export function TelegramChatView({ params }: { params: Promise<{ workspaceId: string; teamId?: string }> }) {
@@ -129,13 +130,8 @@ export function TelegramChatView({ params }: { params: Promise<{ workspaceId: st
     );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Link href={settingsUrl} className="text-sm text-muted-foreground underline">
-          {t("Back to settings")}
-        </Link>
-        <h1 className="text-2xl font-semibold">Telegram</h1>
-      </div>
+    <div className="flex flex-col gap-4">
+      <PageHeader crumbs={[{ title: t("Settings"), href: settingsUrl }, { title: "Telegram" }]} />
       {body}
     </div>
   );

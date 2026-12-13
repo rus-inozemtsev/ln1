@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { Project } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { PageHeader } from "@/components/page-header";
 
 /** The workspace's projects, each with its lead and teams. */
 export function ProjectsView({ params }: { params: Promise<{ workspaceId: string }> }) {
@@ -58,13 +59,12 @@ export function ProjectsView({ params }: { params: Promise<{ workspaceId: string
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4 border-b pb-3">
-        <h1 className="text-sm font-medium">{t("Projects")}</h1>
+      <PageHeader crumbs={[{ title: t("Projects") }]}>
         <ProjectDialog
           workspaceId={workspaceId}
           onSaved={(project) => router.push(`/${workspaceId}/project/${project.id}`)}
         />
-      </div>
+      </PageHeader>
       {body}
     </div>
   );

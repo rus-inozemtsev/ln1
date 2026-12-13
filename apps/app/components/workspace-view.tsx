@@ -9,6 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { WorkspaceSettingsDialog } from "@/components/workspace-settings-dialog";
+import { PageHeader } from "@/components/page-header";
 
 export function WorkspaceView({ params }: { params: Promise<{ workspaceId: string }> }) {
   const { workspaceId } = use(params);
@@ -20,17 +21,14 @@ export function WorkspaceView({ params }: { params: Promise<{ workspaceId: strin
   if (!data) return <PageStatus>{t("Loading…")}</PageStatus>;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{data.title}</h1>
-        <div className="flex items-center gap-2">
-          <WorkspaceSettingsDialog workspace={data} onSaved={() => void mutate()} />
-          <Link href={`/${data.id}/settings/membership`} className={buttonVariants({ variant: "link" })}>
-            {t("Members")}
-          </Link>
-          <CreateTeamDialog workspaceId={data.id} />
-        </div>
-      </div>
+    <div className="flex flex-col gap-4">
+      <PageHeader crumbs={[{ title: data.title }]}>
+        <WorkspaceSettingsDialog workspace={data} onSaved={() => void mutate()} />
+        <Link href={`/${data.id}/settings/membership`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          {t("Members")}
+        </Link>
+        <CreateTeamDialog workspaceId={data.id} />
+      </PageHeader>
       {data.teams.length === 0 ? (
         <PageStatus>{t("No teams yet.")}</PageStatus>
       ) : (

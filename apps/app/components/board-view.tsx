@@ -2,12 +2,14 @@
 
 import { use } from "react";
 import Link from "next/link";
+import { PlusIcon } from "lucide-react";
 import { KanbanBoard } from "@/components/kanban-board";
 import { PageStatus } from "@/components/page-status";
 import { buttonVariants } from "@/components/ui/button";
 import type { Status, TeamWithIssues } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { PageHeader } from "@/components/page-header";
 
 /** The team's issues as a kanban board, one column per status. */
 export function BoardView({
@@ -25,18 +27,13 @@ export function BoardView({
   if (!data || !statuses.data) return <PageStatus>{t("Loading…")}</PageStatus>;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Link href={`/${data.workspaceId}`} className="text-sm text-muted-foreground underline">
-          {t("Back to workspace")}
+    <div className="flex flex-col gap-4">
+      <PageHeader crumbs={[{ title: data.title, href: `/${data.workspaceId}/${data.id}` }, { title: t("Board") }]}>
+        <Link href={`/${data.workspaceId}/${data.id}/new`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+          <PlusIcon />
+          {t("New issue")}
         </Link>
-        <div className="flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold">{t("{team} board", { team: data.title })}</h1>
-          <Link href={`/${data.workspaceId}/${data.id}/new`} className={buttonVariants()}>
-            {t("Create issue")}
-          </Link>
-        </div>
-      </div>
+      </PageHeader>
       <KanbanBoard
         workspaceId={data.workspaceId}
         teamId={data.id}

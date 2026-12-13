@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { PageStatus } from "@/components/page-status";
 import { T } from "@/lib/i18n";
+import { PageHeader } from "@/components/page-header";
 
 const SETTINGS_PAGES = [
   { path: "", title: "Teams" },
@@ -30,19 +31,14 @@ async function WorkspaceSettings({
   const { workspaceId } = await params;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Link href={`/${workspaceId}`} className="text-sm text-muted-foreground underline">
-          <T>Back to workspace</T>
-        </Link>
-        <h1 className="text-2xl font-semibold"><T>Settings</T></h1>
-      </div>
-      <ul className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
+      <PageHeader crumbs={[{ title: <T>Settings</T> }]} />
+      <ul className="flex flex-col">
         {SETTINGS_PAGES.map((page) => (
           <li key={page.path}>
             <Link
               href={`/${workspaceId}${page.path}`}
-              className="block rounded-lg border px-4 py-3 text-sm font-medium hover:bg-muted"
+              className="block rounded-lg px-3 py-2 text-sm font-medium hover:bg-muted"
             >
               <T>{page.title}</T>
             </Link>

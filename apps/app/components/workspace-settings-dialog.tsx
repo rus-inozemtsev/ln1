@@ -81,7 +81,7 @@ export function WorkspaceSettingsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button variant="link" />}>{t("Settings")}</DialogTrigger>
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>{t("Settings")}</DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>

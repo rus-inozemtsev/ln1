@@ -73,7 +73,7 @@ export function CreateTeamDialog({ workspaceId }: { workspaceId: string }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={<Button />}>{t("Create team")}</DialogTrigger>
+      <DialogTrigger render={<Button variant="ghost" size="sm" />}>{t("Create team")}</DialogTrigger>
       <DialogContent>
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <DialogHeader>

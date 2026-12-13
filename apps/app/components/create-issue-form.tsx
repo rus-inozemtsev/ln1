@@ -10,6 +10,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import type { Issue, Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { PageHeader } from "@/components/page-header";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -73,12 +74,7 @@ export function CreateIssueForm({
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <Link href={teamUrl} className="text-sm text-muted-foreground underline">
-          {t("Back to team")}
-        </Link>
-        <h1 className="text-2xl font-semibold">{t("Create issue")}</h1>
-      </div>
+      <PageHeader crumbs={[{ title: t("Issues"), href: teamUrl }, { title: t("New issue") }]} />
       <label className="flex flex-col gap-1.5 text-sm">
         {t("Title")}
         <input name="title" required autoFocus className={inputClass} />

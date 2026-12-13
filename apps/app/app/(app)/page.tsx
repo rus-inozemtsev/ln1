@@ -1,14 +1,14 @@
 import { SignOutButton } from "@/components/sign-out-button";
 import { WorkspaceList } from "@/components/workspace-list";
 import { T } from "@/lib/i18n";
+import { PageHeader } from "@/components/page-header";
 
 export default function Home() {
   return (
-    <main className="flex w-full flex-col gap-6 p-4">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold"><T>Workspaces</T></h1>
+    <main className="flex w-full flex-col gap-4 p-4">
+      <PageHeader crumbs={[{ title: <T>Workspaces</T> }]}>
         <SignOutButton />
-      </div>
+      </PageHeader>
       <WorkspaceList />
     </main>
   );

@@ -8,6 +8,7 @@ import type { Notification } from "@/lib/api-types";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/page-header";
 
 const LABELS: Record<Notification["type"], string> = {
   issue_created: "New issue: {title}",
@@ -85,8 +86,8 @@ export function NotificationsView({
     );
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">{t("Notifications")}</h1>
+    <div className="flex flex-col gap-4">
+      <PageHeader crumbs={[{ title: t("Notifications") }]} />
       {body}
     </div>
   );

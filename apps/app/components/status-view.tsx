@@ -1,7 +1,6 @@
 "use client";
 
 import { use, useState } from "react";
-import Link from "next/link";
 import { DeleteStatusDialog } from "@/components/delete-status-dialog";
 import { PageStatus } from "@/components/page-status";
 import { SortableList } from "@/components/sortable-list";
@@ -9,6 +8,7 @@ import { StatusDialog } from "@/components/status-dialog";
 import type { Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { PageHeader } from "@/components/page-header";
 
 export function StatusView({
   params,
@@ -38,15 +38,9 @@ export function StatusView({
   }
 
   const header = (
-    <div className="flex flex-col gap-2">
-      <Link href={`/${workspaceId}/${teamId}/settings`} className="text-sm text-muted-foreground underline">
-        {t("Back to settings")}
-      </Link>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{t("Status")}</h1>
-        {data && <StatusDialog workspaceId={workspaceId} teamId={teamId} onSaved={refresh} />}
-      </div>
-    </div>
+    <PageHeader crumbs={[{ title: t("Settings"), href: `/${workspaceId}/${teamId}/settings` }, { title: t("Status") }]}>
+      {data && <StatusDialog workspaceId={workspaceId} teamId={teamId} onSaved={refresh} />}
+    </PageHeader>
   );
 
   let body;

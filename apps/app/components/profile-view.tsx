@@ -1,13 +1,13 @@
 "use client";
 
 import { use, useState, type FormEvent } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageStatus } from "@/components/page-status";
 import { Button } from "@/components/ui/button";
 import { setLocaleCookie, useLocale, useT } from "@/lib/i18n";
 import { locales, type Locale } from "@/lib/locales";
 import { useApi } from "@/lib/use-api";
+import { PageHeader } from "@/components/page-header";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -106,13 +106,8 @@ export function ProfileView({ params }: { params: Promise<{ workspaceId: string 
     );
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <Link href={`/${workspaceId}`} className="text-sm text-muted-foreground underline">
-          {t("Back to workspace")}
-        </Link>
-        <h1 className="text-2xl font-semibold">{t("Profile settings")}</h1>
-      </div>
+    <div className="flex flex-col gap-4">
+      <PageHeader crumbs={[{ title: t("Settings"), href: `/${workspaceId}/settings` }, { title: t("Profile settings") }]} />
       {body}
     </div>
   );

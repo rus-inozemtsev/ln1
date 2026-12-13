@@ -88,7 +88,7 @@ export function StatusDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger render={isEdit ? <Button variant="outline" size="sm" /> : <Button />}>
+      <DialogTrigger render={isEdit ? <Button variant="outline" size="sm" /> : <Button variant="ghost" size="sm" />}>
         {isEdit ? t("Edit") : t("Create status")}
       </DialogTrigger>
       <DialogContent>
