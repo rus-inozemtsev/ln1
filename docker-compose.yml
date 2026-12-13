@@ -72,8 +72,8 @@ services:
     expose:
       - 5432
     healthcheck:
-      # Over TCP, so the init-time socket-only server does not count as ready.
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1"]
+      # Over TCP as the app's user, so the init-time socket-only server does not count as ready.
+      test: ["CMD-SHELL", 'pg_isready -d "$${DATABASE_URL}"']
       interval: 5s
       timeout: 5s
       retries: 20
