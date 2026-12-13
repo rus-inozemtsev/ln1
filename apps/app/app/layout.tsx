@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
+import { CookieConsent } from "@/components/cookie-consent";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider } from "@/lib/i18n";
 import { getLocale } from "@/lib/get-locale";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <LocaleProvider>
             <TooltipProvider>{children}</TooltipProvider>
+            <CookieConsent />
           </LocaleProvider>
         </Suspense>
       </body>
