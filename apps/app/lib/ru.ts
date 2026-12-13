@@ -127,6 +127,7 @@ export const ru: Record<string, string> = {
   "Statuses": "Статусы",
   "Team issues": "Задачи команды",
   "Teams": "Команды",
+  "New project": "Новый проект",
   "This folder is empty.": "Эта папка пуста.",
   "Title": "Название",
   "Title is required": "Укажите название",
