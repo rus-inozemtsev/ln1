@@ -37,7 +37,10 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!signedIn && !isAuthPage) {
-    return NextResponse.redirect(new URL("/signin", request.url));
+    // Remember the page so sign-in comes back to it.
+    const url = new URL("/signin", request.url);
+    url.searchParams.set("next", pathname + request.nextUrl.search);
+    return NextResponse.redirect(url);
   }
   if (signedIn && isAuthPage) {
     return NextResponse.redirect(new URL("/", request.url));

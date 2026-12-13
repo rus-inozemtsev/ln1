@@ -23,6 +23,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { useT } from "@/lib/i18n"
 import { followOAuthRedirect } from "@/lib/follow-oauth-redirect"
+import { nextPath } from "@/lib/next-path"
 import { oauthQuery } from "@/lib/oauth-query"
 
 export function LoginForm({
@@ -59,7 +60,7 @@ export function LoginForm({
       return
     }
     if (followOAuthRedirect(data)) return
-    router.replace("/")
+    router.replace(nextPath())
     router.refresh()
   }
 
@@ -69,7 +70,7 @@ export function LoginForm({
     const res = await fetch("/api/auth/sign-in/social", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider, callbackURL: "/", oauth_query: oauthQuery() ?? undefined }),
+      body: JSON.stringify({ provider, callbackURL: nextPath(), oauth_query: oauthQuery() ?? undefined }),
     })
     const data = await res.json().catch(() => null)
     if (!res.ok || !data?.url) {
@@ -141,9 +142,9 @@ export function LoginForm({
                   {isSignup ? t("Already have an account?") : t("Don't have an account?")}{" "}
                   <Link
                     href={otherPage}
-                    // Keep the OAuth request so signing up instead of in still finishes it.
+                    // Keep the OAuth request and `next`, so signing up instead of in still finishes them.
                     onClick={(e) => {
-                      const query = oauthQuery()
+                      const query = window.location.search.slice(1)
                       if (!query) return
                       e.preventDefault()
                       router.push(`${otherPage}?${query}`)
