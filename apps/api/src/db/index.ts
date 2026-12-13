@@ -1,5 +1,4 @@
 import type { BunSQLDatabase } from "drizzle-orm/bun-sql/postgres";
-import { importSqlite } from "@/db/import-sqlite";
 import { runMigrations } from "@/db/migrate";
 
 // Postgres when DATABASE_URL is a postgres:// URL (production); otherwise an in-process
@@ -27,5 +26,3 @@ export const db = conn.db as unknown as BunSQLDatabase;
 
 // Migrate on first import, before better-auth or routes touch the database.
 await runMigrations(conn.migrate);
-// Tests start empty; anywhere else, carry over a former SQLite file once.
-if (url !== "memory://") await importSqlite(db);

@@ -52,9 +52,6 @@ services:
         condition: service_healthy
       rustfs-init:
         condition: service_completed_successfully
-    # The former SQLite (Turso) file: imported into Postgres on first start, then kept as ln1.db.imported.
-    volumes:
-      - api-data:/app/apps/api/data
 
   postgres:
     image: postgres:19-alpine
@@ -129,6 +126,5 @@ services:
         condition: service_started
 
 volumes:
-  api-data:
   postgres-data:
   rustfs-data:
