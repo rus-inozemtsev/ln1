@@ -2,7 +2,15 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { T } from "@/lib/i18n";
 
-const features = ["Workspaces", "Teams", "Issues", "Documents", "Image annotations", "MCP", "Telegram & Slack"];
+const features = [
+  ["Workspaces", "One place for all of your company's work"],
+  ["Teams", "Each team with its own statuses and board"],
+  ["Issues", "A list and a kanban board of tasks"],
+  ["Documents", "Specs and notes right next to the issues"],
+  ["Image annotations", "Mark up screenshots right in the issue"],
+  ["MCP", "Claude and other agents work with your issues"],
+  ["Telegram & Slack", "Issue updates in your team chat"],
+];
 
 /** What a signed-out visitor sees at `/` (proxy.ts rewrites to it). */
 export default function LandingPage() {
@@ -14,14 +22,18 @@ export default function LandingPage() {
           <T>Issue tracker for the AI era: your team and your agents work on the same issues.</T>
         </p>
         <ul className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3">
-          {features.map((feature) => (
-            <li key={feature} className="rounded-lg border border-stone-300/60 bg-stone-50/70 px-4 py-3 text-sm font-medium text-stone-800">
-              <T>{feature}</T>
+          {features.map(([feature, description]) => (
+            <li key={feature} className="flex flex-col gap-1 rounded-lg border border-stone-300/60 bg-stone-50/70 px-4 py-3 text-left">
+              <span className="text-sm font-medium text-stone-800"><T>{feature}</T></span>
+              <span className="text-xs text-stone-500"><T>{description}</T></span>
             </li>
           ))}
-          <li className="flex flex-col items-center gap-1 rounded-lg border border-dashed border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-stone-500">
-            <T>AI agent</T>
-            <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800"><T>Coming soon</T></span>
+          <li className="flex flex-col gap-1 rounded-lg border border-dashed border-amber-300 bg-amber-50/70 px-4 py-3 text-left">
+            <span className="flex items-center gap-2 text-sm font-medium text-stone-600">
+              <T>AI agent</T>
+              <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800"><T>Coming soon</T></span>
+            </span>
+            <span className="text-xs text-stone-500"><T>Picks up issues and does them on its own</T></span>
           </li>
         </ul>
         <div className="flex flex-wrap justify-center gap-3">
