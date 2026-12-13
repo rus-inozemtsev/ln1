@@ -27,10 +27,10 @@ import {
   UsersIcon,
 } from "lucide-react"
 
-type Params = { workspaceId?: string; teamId?: string }
+type Params = { workspaceId?: string }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { workspaceId, teamId } = useParams<Params>()
+  const { workspaceId } = useParams<Params>()
   const t = useT()
   const { data: workspaces } = useApi<Workspace[]>("/api/workspace")
   const { data: workspace } = useApi<WorkspaceWithTeams>(
@@ -66,7 +66,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     title: team.title,
     url: `/${workspaceId}/${team.id}`,
     icon: <UsersIcon />,
-    isActive: team.id === teamId,
+    isActive: true,
     items: [
       {
         title: t("Notifications"),
