@@ -7,6 +7,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --animate-border-shimmer: border-shimmer 8s ease-in-out infinite alternate;
+  @keyframes border-shimmer {
+    to { background-position: 100% 100%; }
+  }
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);

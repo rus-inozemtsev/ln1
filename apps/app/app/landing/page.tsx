@@ -5,19 +5,19 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { T } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-// Each cell gets its own faint, lopsided gradient border.
+// Each cell: its own faint fill, and a lopsided neon border that fades out on some sides and slowly shimmers.
 const features = [
-  ["Workspaces", "One place for all of your company's work", "before:bg-linear-to-br before:from-stone-300 before:via-transparent before:to-stone-200"],
-  ["Teams", "Each team with its own statuses and board", "before:bg-linear-65 before:from-transparent before:via-stone-300 before:to-transparent"],
-  ["Issues", "A list and a kanban board of tasks", "before:bg-linear-to-bl before:from-amber-200 before:via-transparent before:to-stone-300"],
-  ["Documents", "Specs and notes right next to the issues", "before:bg-linear-160 before:from-stone-200 before:via-stone-300/40 before:to-transparent"],
-  ["Image annotations", "Mark up screenshots right in the issue", "before:bg-linear-to-tr before:from-transparent before:via-amber-200 before:to-stone-200"],
-  ["MCP", "Claude and other agents work with your issues", "before:bg-linear-200 before:from-stone-300 before:to-transparent"],
-  ["Telegram & Slack", "Issue updates in your team chat", "before:bg-linear-to-r before:from-stone-200 before:via-transparent before:to-amber-200"],
+  ["Workspaces", "One place for all of your company's work", "bg-linear-to-br from-rose-50/80 before:bg-linear-to-br before:from-rose-400/70 before:via-transparent before:to-orange-300/50"],
+  ["Teams", "Each team with its own statuses and board", "bg-linear-to-b from-orange-50/80 before:bg-linear-65 before:from-transparent before:via-orange-400/70 before:to-transparent before:[animation-delay:-2s]"],
+  ["Issues", "A list and a kanban board of tasks", "bg-linear-to-bl from-amber-50/80 before:bg-linear-to-bl before:from-amber-400/70 before:via-transparent before:to-transparent before:[animation-delay:-5s]"],
+  ["Documents", "Specs and notes right next to the issues", "bg-linear-to-tr from-lime-50/70 before:bg-linear-160 before:from-transparent before:via-lime-400/60 before:to-yellow-300/40 before:[animation-delay:-1s]"],
+  ["Image annotations", "Mark up screenshots right in the issue", "bg-linear-to-t from-pink-50/80 before:bg-linear-to-tr before:from-pink-400/70 before:via-transparent before:to-rose-300/50 before:[animation-delay:-4s]"],
+  ["MCP", "Claude and other agents work with your issues", "bg-linear-to-l from-fuchsia-50/70 before:bg-linear-200 before:from-fuchsia-400/60 before:to-transparent before:[animation-delay:-3s]"],
+  ["Telegram & Slack", "Issue updates in your team chat", "bg-linear-to-br from-yellow-50/80 before:bg-linear-to-r before:from-transparent before:via-yellow-400/60 before:to-orange-400/60 before:[animation-delay:-6s]"],
 ];
 
 const cell =
-  "relative flex flex-col gap-1 px-4 py-4 text-left before:pointer-events-none before:absolute before:inset-0 before:p-px before:[mask:linear-gradient(black,black)_content-box_exclude,linear-gradient(black,black)]";
+  "relative flex flex-col gap-1 to-transparent px-4 py-4 text-left before:pointer-events-none before:absolute before:inset-0 before:bg-size-[200%_200%] before:p-px before:[mask:linear-gradient(black,black)_content-box_exclude,linear-gradient(black,black)] motion-safe:before:animate-border-shimmer";
 
 const links = (
   <>
@@ -60,7 +60,7 @@ export default function LandingPage() {
                 <span className="text-xs text-stone-500"><T>{description}</T></span>
               </li>
             ))}
-            <li className={cn(cell, "before:bg-linear-to-tl before:from-amber-300/70 before:via-transparent before:to-stone-200")}>
+            <li className={cn(cell, "bg-linear-to-tl from-orange-50/80 before:bg-linear-to-tl before:from-fuchsia-400/70 before:via-transparent before:to-orange-400/70 before:[animation-delay:-7s]")}>
               <span className="flex items-center gap-2 text-sm font-medium text-stone-600">
                 <T>AI agent</T>
                 <span className="rounded-full bg-amber-100 px-2 text-xs text-amber-800"><T>Coming soon</T></span>
