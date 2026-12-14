@@ -37,6 +37,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: workspace } = useApi<WorkspaceWithTeams>(
     workspaceId ? `/api/workspace/${workspaceId}` : null
   );
+  // Same key as NavUser's, so SWR fetches the session once.
+  const { data: session } = useApi<{ user: { name: string } }>(
+    "/api/auth/get-session"
+  );
   const { data: unread = [] } = useApi<UnreadCount[]>(
     "/api/notification/unread",
     {
@@ -49,7 +53,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const navMain = workspaceId
     ? [
         {
-          title: t("Workspace"),
+          title: workspace?.title ?? t("Workspace"),
           url: `/${workspaceId}`,
           icon: <LayoutGridIcon />,
           isActive: true,
@@ -119,7 +123,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const personal = workspaceId
     ? [
         {
-          title: t("Personal"),
+          title: session?.user.name ?? t("Personal"),
           url: `/${workspaceId}/personal`,
           icon: <UserIcon />,
           isActive: true,
@@ -149,8 +153,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         />
       </SidebarHeader>
       <SidebarContent>
-        {personal.length > 0 && <NavMain items={personal} />}
-        {navMain.length > 0 && <NavMain items={navMain} />}
+        {personal.length > 0 && (
+          <NavMain items={personal} label={t("Personal")} />
+        )}
+        {navMain.length > 0 && (
+          <NavMain items={navMain} label={t("Workspace")} />
+        )}
         {teams.length > 0 && <NavMain items={teams} label={t("Teams")} />}
       </SidebarContent>
       <SidebarFooter>
