@@ -338,9 +338,6 @@ export function MembershipView({
                 </span>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <span className="text-muted-foreground text-xs">
-                  {member.role}
-                </span>
                 {member.role === "owner" ? null : (
                   <RemoveMemberDialog
                     member={member}
@@ -348,6 +345,9 @@ export function MembershipView({
                     url={url}
                   />
                 )}
+                <span className="text-muted-foreground text-xs">
+                  {member.role}
+                </span>
               </div>
             </li>
           ))}
