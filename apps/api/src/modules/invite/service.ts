@@ -1,4 +1,15 @@
-import { and, count, desc, eq, gt, inArray, isNull, lt, or } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  or,
+} from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { status } from "elysia";
 import { db } from "@/db";
@@ -42,6 +53,25 @@ export abstract class InviteService {
     }
     // Only a verified email binds: else whoever signed up with someone else's address would get it.
     const inviteeId = invitee?.emailVerified ? invitee.id : null;
+    // An expired invite to this email makes way for the new one; a live one still blocks it.
+    const expired = await db
+      .delete(invite)
+      .where(
+        and(
+          eq(invite.workspaceId, found.id),
+          eq(invite.email, email),
+          lte(invite.expiresAt, new Date())
+        )
+      )
+      .returning({ id: invite.id });
+    if (expired.length) {
+      await db.delete(notification).where(
+        inArray(
+          notification.url,
+          expired.map((e) => `/invite/${e.id}`)
+        )
+      );
+    }
     const [created] = await db
       .insert(invite)
       .values({

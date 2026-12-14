@@ -186,7 +186,7 @@ test("a member resends and revokes an invite", async () => {
   expect(urls).not.toContain(`/invite/${created.id}`);
 });
 
-test("an invite expires after 7 days and a resend renews it", async () => {
+test("an expired invite can be sent anew or renewed by a resend", async () => {
   const ws = (await owner("POST", "/workspace", { title: "Zeta" })).json;
   const created = (
     await owner("POST", `/workspace/${ws.id}/invite`, {
@@ -206,11 +206,32 @@ test("an invite expires after 7 days and a resend renews it", async () => {
     (await invitee("GET", "/invite")).json.map((i: { id: string }) => i.id)
   ).not.toContain(created.id);
 
+  const again = (
+    await owner("POST", `/workspace/${ws.id}/invite`, {
+      email: await emailOf(inviteeId),
+    })
+  ).json;
+  expect(again.id).not.toBe(created.id);
   expect(
-    (await owner("POST", `/workspace/${ws.id}/invite/${created.id}/resend`))
+    (
+      await owner("POST", `/workspace/${ws.id}/invite`, {
+        email: await emailOf(inviteeId),
+      })
+    ).status
+  ).toBe(409);
+  const urls = (await invitee("GET", "/notification")).json.map(
+    (n: { url: string }) => n.url
+  );
+  expect(urls).not.toContain(`/invite/${created.id}`);
+  await db
+    .update(invite)
+    .set({ expiresAt: past, sentAt: new Date(0) })
+    .where(eq(invite.id, again.id));
+  expect(
+    (await owner("POST", `/workspace/${ws.id}/invite/${again.id}/resend`))
       .status
   ).toBe(204);
-  const opened = (await invitee("GET", `/invite/${created.id}`)).json;
+  const opened = (await invitee("GET", `/invite/${again.id}`)).json;
   expect(new Date(opened.expiresAt).getTime()).toBeGreaterThan(
     Date.now() + 6 * 24 * 60 * 60 * 1000
   );
