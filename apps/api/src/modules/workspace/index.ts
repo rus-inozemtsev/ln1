@@ -21,8 +21,8 @@ export const workspaceController = new Elysia({ prefix: "/workspace" })
   .patch(
     "/:workspaceId",
     ({ user, params, body }) =>
-      WorkspaceService.update(params.workspaceId, user.id, body.title),
-    { auth: true, body: WorkspaceModel.titleBody }
+      WorkspaceService.update(params.workspaceId, user.id, body),
+    { auth: true, body: WorkspaceModel.updateBody }
   )
   .get(
     "/:workspaceId/membership",

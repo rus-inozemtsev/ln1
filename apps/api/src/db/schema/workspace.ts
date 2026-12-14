@@ -8,6 +8,7 @@ export const workspace = pgTable(
       .primaryKey()
       .$defaultFn(() => Bun.randomUUIDv7()),
     title: text("title").notNull(),
+    description: text("description"),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),

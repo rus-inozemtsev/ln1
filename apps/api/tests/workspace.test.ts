@@ -10,11 +10,24 @@ test("a workspace is created, listed, renamed and shared", async () => {
   expect((await api("GET", "/workspace")).json).toContainEqual(ws);
   expect((await api("GET", `/workspace/${ws.id}`)).json).toEqual({
     ...ws,
+    description: null,
     teams: [],
   });
   expect(
     (await api("PATCH", `/workspace/${ws.id}`, { title: "Beta" })).json.title
   ).toBe("Beta");
+  const described = (
+    await api("PATCH", `/workspace/${ws.id}`, { description: " Our team " })
+  ).json;
+  expect(described).toEqual({
+    id: ws.id,
+    title: "Beta",
+    description: "Our team",
+  });
+  expect(
+    (await api("PATCH", `/workspace/${ws.id}`, { description: "" })).json
+      .description
+  ).toBeNull();
   expect(
     (await api("PATCH", `/workspace/${ws.id}`, { title: "  " })).status
   ).toBe(422);

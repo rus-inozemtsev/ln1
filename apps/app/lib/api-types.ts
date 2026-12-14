@@ -9,6 +9,7 @@ export interface TeamSummary {
 }
 
 export type WorkspaceWithTeams = Workspace & {
+  description: string | null;
   teams: TeamSummary[];
 };
 

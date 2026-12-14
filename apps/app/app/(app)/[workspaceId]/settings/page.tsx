@@ -7,6 +7,7 @@ export default function WorkspaceSettingsPage({
     <SettingsIndex
       base={params.then((p) => `/${p.workspaceId}`)}
       pages={[
+        { path: "/settings/general", title: "General" },
         { path: "", title: "Teams" },
         { path: "/project", title: "Projects" },
         { path: "/settings/membership", title: "Members" },

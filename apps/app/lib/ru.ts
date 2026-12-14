@@ -4,6 +4,8 @@ export const ru: Record<string, string> = {
   General: "Общие",
   Description: "Описание",
   "What the team works on.": "Чем занимается команда.",
+  "What the workspace is for.": "Для чего это рабочее пространство.",
+  "Could not load workspace.": "Не удалось загрузить рабочее пространство.",
   "Danger zone": "Опасная зона",
   "Delete this team": "Удалить эту команду",
   "Its issues, statuses and documents are deleted for good. This cannot be undone.":

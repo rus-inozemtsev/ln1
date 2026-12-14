@@ -12,6 +12,7 @@ import {
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
+import type { WorkspaceModel } from "@/modules/workspace/model";
 
 export abstract class WorkspaceService {
   /** Joins `workspaceMembership` for `userId`, so only members' workspaces match. */
@@ -26,7 +27,11 @@ export abstract class WorkspaceService {
   static async find(workspaceId: string, userId: string) {
     const [row] = isUuid(workspaceId)
       ? await db
-          .select({ id: workspace.id, title: workspace.title })
+          .select({
+            id: workspace.id,
+            title: workspace.title,
+            description: workspace.description,
+          })
           .from(workspace)
           .innerJoin(workspaceMembership, WorkspaceService.memberOf(userId))
           .where(eq(workspace.id, workspaceId))
@@ -92,18 +97,30 @@ export abstract class WorkspaceService {
     return { ...found, teams };
   }
 
-  static async update(workspaceId: string, userId: string, rawTitle: string) {
+  /** Only the fields in the body change (undefined = keep); an empty description clears it. */
+  static async update(
+    workspaceId: string,
+    userId: string,
+    body: WorkspaceModel["updateBody"]
+  ) {
     const found = await WorkspaceService.find(workspaceId, userId);
-    const title = requireTitle(rawTitle);
-    const [updated] = await db
-      .update(workspace)
-      .set({ title })
-      .where(eq(workspace.id, found.id))
-      .returning({ id: workspace.id, title: workspace.title });
-    if (!updated) {
-      throw status(404, "Not Found");
-    }
-    return updated;
+    const title =
+      body.title === undefined ? undefined : requireTitle(body.title);
+    const description =
+      body.description === undefined
+        ? undefined
+        : body.description.trim() || null;
+    return one(
+      await db
+        .update(workspace)
+        .set({ title, description })
+        .where(eq(workspace.id, found.id))
+        .returning({
+          id: workspace.id,
+          title: workspace.title,
+          description: workspace.description,
+        })
+    );
   }
 
   static async listMembers(workspaceId: string, userId: string) {
