@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 const LABELS: Record<Notification["type"], string> = {
   issue_created: "New issue: {title}",
   comment_created: "New comment on {title}",
+  invite_created: "Invite to {title}",
 };
 
 /**

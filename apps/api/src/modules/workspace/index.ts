@@ -1,5 +1,7 @@
 import { Elysia } from "elysia";
 import { authService } from "@/modules/auth";
+import { InviteModel } from "@/modules/invite/model";
+import { InviteService } from "@/modules/invite/service";
 import { WorkspaceModel } from "@/modules/workspace/model";
 import { WorkspaceService } from "@/modules/workspace/service";
 
@@ -30,11 +32,29 @@ export const workspaceController = new Elysia({ prefix: "/workspace" })
       WorkspaceService.listMembers(params.workspaceId, user.id),
     { auth: true }
   )
+  .delete(
+    "/:workspaceId/membership/:memberId",
+    async ({ user, params, status }) => {
+      await WorkspaceService.removeMember(
+        params.workspaceId,
+        user.id,
+        params.memberId
+      );
+      return status(204);
+    },
+    { auth: true }
+  )
   .post(
-    "/:workspaceId/membership",
+    "/:workspaceId/invite",
     ({ user, params, body }) =>
-      WorkspaceService.addMember(params.workspaceId, user.id, body.email),
-    { auth: true, body: WorkspaceModel.memberBody }
+      InviteService.create(params.workspaceId, user.id, body.email),
+    { auth: true, body: InviteModel.createBody }
+  )
+  .get(
+    "/:workspaceId/user",
+    ({ user, params, query }) =>
+      WorkspaceService.searchUsers(params.workspaceId, user.id, query.query),
+    { auth: true, query: WorkspaceModel.userQuery }
   )
   .get(
     "/:workspaceId/issue",

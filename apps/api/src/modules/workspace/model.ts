@@ -7,7 +7,7 @@ export const WorkspaceModel = {
     title: t.Optional(t.String({ minLength: 1 })),
     description: t.Optional(t.String()),
   }),
-  memberBody: t.Object({ email: t.String({ minLength: 1 }) }),
+  userQuery: t.Object({ query: t.String() }),
 } as const;
 
 export type WorkspaceModel = {

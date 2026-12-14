@@ -245,4 +245,27 @@ export const ru: Record<string, string> = {
   "Waiting for Telegram…": "Ждём Telegram…",
   "Could not create a link": "Не удалось создать ссылку",
   "Could not unlink the chat": "Не удалось отвязать чат",
+  "Already a member or invited": "Уже участник или уже приглашён",
+  "Could not invite": "Не удалось пригласить",
+  "Invite sent to {email}": "Приглашение отправлено на {email}",
+  Invite: "Пригласить",
+  "Inviting…": "Приглашение…",
+  "Remove {name} from the workspace?":
+    "Удалить {name} из рабочего пространства?",
+  "Removing…": "Удаление…",
+  Remove: "Удалить",
+  "Remove member": "Удалить участника",
+  "Only owners and admins can remove members":
+    "Удалять участников могут только владельцы и администраторы",
+  "Could not remove member": "Не удалось удалить участника",
+  "Invite to {title}": "Приглашение в «{title}»",
+  "Could not load the invite.": "Не удалось загрузить приглашение.",
+  "This invite is gone: it was answered or withdrawn.":
+    "Приглашения больше нет: на него уже ответили или его отозвали.",
+  "{name} invited you to": "{name} приглашает вас в",
+  "Members: {count}": "Участников: {count}",
+  "You join as an admin.": "Вы присоединитесь как администратор.",
+  "Could not answer the invite": "Не удалось ответить на приглашение",
+  Decline: "Отклонить",
+  Accept: "Принять",
 };

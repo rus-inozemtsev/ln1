@@ -3,6 +3,7 @@
 - [Overview](0000-overview.md)
 - [Entities](0100-enteties.md)
 - [Membership](0200-membership.md)
+- [Invites](0300-invites.md)
 
 ## Pages
 

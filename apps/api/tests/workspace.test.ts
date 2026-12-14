@@ -35,7 +35,7 @@ test("a workspace is created, listed, renamed and shared", async () => {
     (await api("GET", `/workspace/${ws.id}/membership`)).json
   ).toHaveLength(1);
   expect(
-    (await api("POST", `/workspace/${ws.id}/membership`, { email: "no@one" }))
+    (await api("POST", `/workspace/${ws.id}/invite`, { email: "no@one" }))
       .status
   ).toBe(422);
   expect((await api("GET", `/workspace/${ws.id}/issue`)).json).toEqual([]);

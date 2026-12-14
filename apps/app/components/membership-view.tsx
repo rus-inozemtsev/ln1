@@ -1,23 +1,92 @@
 "use client";
 
+import { Trash2Icon } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { use, useCallback, useState } from "react";
+import { FormDialog } from "@/components/form-dialog";
 import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import type { Member } from "@/lib/api-types";
-import { formValue } from "@/lib/form-value";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import type { Member, UserHit } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
-const ADD_ERRORS: Record<number, string> = {
+const INVITE_ERRORS: Record<number, string> = {
   404: "Workspace not found",
-  409: "Already a member",
+  409: "Already a member or invited",
   422: "No user with this email",
 };
 
-/** Workspace members list and a form that adds an existing user by email as `admin`. */
+function hitEmail(hit: UserHit) {
+  return hit.email;
+}
+
+function renderHit(hit: UserHit) {
+  return (
+    <ComboboxItem key={hit.userId} value={hit}>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate">{hit.name}</span>
+        <span className="text-muted-foreground truncate text-xs">
+          {hit.email}
+        </span>
+      </span>
+    </ComboboxItem>
+  );
+}
+
+/** "Remove" button and confirmation modal for one member. */
+function RemoveMemberDialog({
+  url,
+  member,
+  onRemoved,
+}: {
+  url: string;
+  member: Member;
+  onRemoved: () => void;
+}) {
+  const send = useSend();
+  const t = useT();
+  const onSubmit = useCallback(async () => {
+    const res = await send("DELETE", `${url}/${member.userId}`);
+    // 404 means they are already gone: treat as done.
+    if (!res || (!res.ok && res.status !== 404)) {
+      return t(
+        res?.status === 403
+          ? "Only owners and admins can remove members"
+          : "Could not remove member"
+      );
+    }
+    onRemoved();
+  }, [member.userId, onRemoved, send, t, url]);
+
+  return (
+    <FormDialog
+      description={t("Remove {name} from the workspace?", {
+        name: member.name,
+      })}
+      destructive
+      onSubmit={onSubmit}
+      pendingLabel={t("Removing…")}
+      submitLabel={t("Remove")}
+      title={t("Remove member")}
+      trigger={
+        <>
+          <Trash2Icon />
+          <span className="sr-only">{t("Remove")}</span>
+        </>
+      }
+    />
+  );
+}
+
+/** Workspace members, with removal, and a form that invites an existing user found by email. */
 export function MembershipView({
   params,
 }: {
@@ -28,29 +97,44 @@ export function MembershipView({
   const t = useT();
   const url = `/api/workspace/${workspaceId}/membership`;
   const { data, error, mutate } = useApi<Member[]>(url);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const query = email.trim();
+  const { data: hits } = useApi<UserHit[]>(
+    query.length >= 2
+      ? `/api/workspace/${workspaceId}/user?${new URLSearchParams({ query })}`
+      : null,
+    { keepPreviousData: true }
+  );
+  const [message, setMessage] = useState<{ error: boolean; text: string }>();
   const [pending, setPending] = useState(false);
+  const refresh = useCallback(() => void mutate(), [mutate]);
 
   const onSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
-      const form = e.currentTarget;
-      const email = formValue(form, "email");
-      if (!email) {
+      if (!query) {
         return;
       }
       setPending(true);
-      setFormError(null);
-      const res = await send("POST", url, { email });
+      setMessage(undefined);
+      const res = await send("POST", `/api/workspace/${workspaceId}/invite`, {
+        email: query,
+      });
       setPending(false);
       if (!res?.ok) {
-        setFormError(t(ADD_ERRORS[res?.status ?? 0] ?? "Could not add member"));
+        setMessage({
+          error: true,
+          text: t(INVITE_ERRORS[res?.status ?? 0] ?? "Could not invite"),
+        });
         return;
       }
-      form.reset();
-      void mutate();
+      setMessage({
+        error: false,
+        text: t("Invite sent to {email}", { email: query }),
+      });
+      setEmail("");
     },
-    [mutate, send, t, url]
+    [query, send, t, workspaceId]
   );
 
   let body: ReactNode;
@@ -67,18 +151,37 @@ export function MembershipView({
       <>
         <form className="flex flex-col gap-2" onSubmit={onSubmit}>
           <div className="flex gap-2">
-            <Input
-              name="email"
-              placeholder={t("Email")}
-              required
-              type="email"
-            />
-            <Button disabled={pending} type="submit">
-              {pending ? t("Adding…") : t("Add member")}
+            <Combobox
+              filter={null}
+              inputValue={email}
+              items={query.length >= 2 ? (hits ?? []) : []}
+              itemToStringLabel={hitEmail}
+              onInputValueChange={setEmail}
+            >
+              <ComboboxInput
+                aria-label={t("Email")}
+                className="flex-1"
+                placeholder={t("Email")}
+                showTrigger={false}
+              />
+              <ComboboxContent>
+                <ComboboxList>{renderHit}</ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+            <Button disabled={pending || !query} type="submit">
+              {pending ? t("Inviting…") : t("Invite")}
             </Button>
           </div>
-          {formError ? (
-            <p className="text-destructive text-sm">{formError}</p>
+          {message ? (
+            <p
+              className={
+                message.error
+                  ? "text-destructive text-sm"
+                  : "text-muted-foreground text-sm"
+              }
+            >
+              {message.text}
+            </p>
           ) : null}
         </form>
         <ul className="flex flex-col">
@@ -93,9 +196,18 @@ export function MembershipView({
                   {member.email}
                 </span>
               </div>
-              <span className="text-muted-foreground shrink-0 text-xs">
-                {member.role}
-              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="text-muted-foreground text-xs">
+                  {member.role}
+                </span>
+                {member.role === "owner" ? null : (
+                  <RemoveMemberDialog
+                    member={member}
+                    onRemoved={refresh}
+                    url={url}
+                  />
+                )}
+              </div>
             </li>
           ))}
         </ul>

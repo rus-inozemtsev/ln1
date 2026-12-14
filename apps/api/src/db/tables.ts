@@ -2,6 +2,7 @@ export { account } from "@/db/schema/account";
 export { comment } from "@/db/schema/comment";
 export { document } from "@/db/schema/document";
 export { folder } from "@/db/schema/folder";
+export { invite } from "@/db/schema/invite";
 export { issue } from "@/db/schema/issue";
 export { jwks } from "@/db/schema/jwks";
 export { notification } from "@/db/schema/notification";

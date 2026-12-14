@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, ilike, isNull, or } from "drizzle-orm";
 import { status } from "elysia";
 import { db } from "@/db";
 import {
@@ -138,39 +138,65 @@ export abstract class WorkspaceService {
       .orderBy(asc(workspaceMembership.createdAt));
   }
 
-  static async addMember(
-    workspaceId: string,
-    userId: string,
-    rawEmail: string
-  ) {
+  /** Up to 10 users who are not members yet, by email or name prefix, for the invite form. */
+  static async searchUsers(workspaceId: string, userId: string, query: string) {
     const found = await WorkspaceService.find(workspaceId, userId);
-    const email = rawEmail.trim().toLowerCase();
-    const [invitee] = await db
+    const q = query.trim().toLowerCase();
+    // shortcut: 2+ characters before anything is listed, so one letter cannot page through every user.
+    if (q.length < 2) {
+      return [];
+    }
+    const pattern = `${q.replace(/[\\%_]/gu, "\\$&")}%`;
+    return db
       .select({
-        id: userTable.id,
+        userId: userTable.id,
         name: userTable.name,
         email: userTable.email,
       })
       .from(userTable)
-      .where(eq(userTable.email, email))
-      .limit(1);
-    if (!invitee) {
-      throw status(422, "User not found");
+      .leftJoin(
+        workspaceMembership,
+        and(
+          eq(workspaceMembership.userId, userTable.id),
+          eq(workspaceMembership.workspaceId, found.id)
+        )
+      )
+      .where(
+        and(
+          isNull(workspaceMembership.id),
+          or(ilike(userTable.email, pattern), ilike(userTable.name, pattern))
+        )
+      )
+      .orderBy(asc(userTable.email))
+      .limit(10);
+  }
+
+  /** Owners and admins remove anyone but an owner; any member may remove themselves (leave). */
+  static async removeMember(
+    workspaceId: string,
+    userId: string,
+    memberId: string
+  ) {
+    const found = await WorkspaceService.find(workspaceId, userId);
+    const actorRole = await WorkspaceService.role(found.id, userId);
+    if (memberId !== userId && actorRole === "member") {
+      throw status(403, "Forbidden");
     }
-    const [created] = await db
-      .insert(workspaceMembership)
-      .values({ workspaceId: found.id, userId: invitee.id, role: "admin" })
-      .onConflictDoNothing()
-      .returning({ role: workspaceMembership.role });
-    if (!created) {
-      throw status(409, "Already a member");
+    const targetRole = await WorkspaceService.role(found.id, memberId);
+    if (!targetRole) {
+      throw status(404, "Not Found");
     }
-    return {
-      userId: invitee.id,
-      name: invitee.name,
-      email: invitee.email,
-      role: created.role,
-    };
+    if (targetRole === "owner") {
+      throw status(409, "The owner cannot be removed");
+    }
+    await db
+      .delete(workspaceMembership)
+      .where(
+        and(
+          eq(workspaceMembership.workspaceId, found.id),
+          eq(workspaceMembership.userId, memberId)
+        )
+      );
   }
 
   /** Issues of all the workspace's teams. */

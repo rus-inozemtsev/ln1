@@ -1,6 +1,7 @@
 import { Elysia } from "elysia";
 import { driveController } from "@/modules/drive";
 import { fileController } from "@/modules/file";
+import { inviteController } from "@/modules/invite";
 import { issueController } from "@/modules/issue";
 import { notificationController } from "@/modules/notification";
 import { projectController } from "@/modules/project";
@@ -18,5 +19,6 @@ export const api = new Elysia()
   .use(projectController)
   .use(fileController)
   .use(driveController)
+  .use(inviteController)
   .use(notificationController)
   .use(telegramController);

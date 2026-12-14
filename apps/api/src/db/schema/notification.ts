@@ -19,7 +19,7 @@ export const notification = pgTable(
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
     // The app words it from the type, so it follows the reader's language.
     type: text("type", {
-      enum: ["issue_created", "comment_created"],
+      enum: ["issue_created", "comment_created", "invite_created"],
     }).notNull(),
     // What it is about, e.g. the issue title.
     title: text("title").notNull(),

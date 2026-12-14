@@ -1,0 +1,91 @@
+import { expect, test } from "bun:test";
+import { as, createUser } from "@tests/support";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { user } from "@/db/tables";
+
+async function emailOf(id: string) {
+  const [row] = await db
+    .select({ email: user.email })
+    .from(user)
+    .where(eq(user.id, id));
+  return row?.email ?? "";
+}
+
+const ownerId = await createUser("Owner");
+const inviteeId = await createUser("Invitee");
+const owner = as(ownerId);
+const invitee = as(inviteeId);
+const stranger = as(await createUser());
+
+test("an invite is found, notified, accepted as admin, then removed", async () => {
+  const ws = (await owner("POST", "/workspace", { title: "Acme" })).json;
+  const email = await emailOf(inviteeId);
+
+  const found = (await owner("GET", `/workspace/${ws.id}/user?query=${email}`))
+    .json;
+  expect(found).toEqual([{ userId: inviteeId, name: "Invitee", email }]);
+  expect((await owner("GET", `/workspace/${ws.id}/user?query=a`)).json).toEqual(
+    []
+  );
+
+  const created = (await owner("POST", `/workspace/${ws.id}/invite`, { email }))
+    .json;
+  expect(
+    (await owner("POST", `/workspace/${ws.id}/invite`, { email })).status
+  ).toBe(409);
+
+  const notifications = (await invitee("GET", "/notification")).json;
+  expect(notifications[0]).toMatchObject({
+    type: "invite_created",
+    title: "Acme",
+    url: `/invite/${created.id}`,
+  });
+  expect((await invitee("GET", "/invite")).json).toEqual([
+    { id: created.id, workspaceId: ws.id },
+  ]);
+  expect((await stranger("GET", `/invite/${created.id}`)).status).toBe(404);
+  expect((await invitee("GET", `/invite/${created.id}`)).json).toMatchObject({
+    workspaceTitle: "Acme",
+    invitedByName: "Owner",
+    memberCount: 1,
+  });
+
+  expect((await invitee("POST", `/invite/${created.id}/accept`)).json).toEqual({
+    workspaceId: ws.id,
+  });
+  expect((await invitee("GET", `/invite/${created.id}`)).status).toBe(404);
+  const members = (await owner("GET", `/workspace/${ws.id}/membership`)).json;
+  expect(
+    members.find((m: { userId: string }) => m.userId === inviteeId).role
+  ).toBe("admin");
+  expect(
+    (await owner("POST", `/workspace/${ws.id}/invite`, { email })).status
+  ).toBe(409);
+
+  expect(
+    (await invitee("DELETE", `/workspace/${ws.id}/membership/${ownerId}`))
+      .status
+  ).toBe(409);
+  expect(
+    (await owner("DELETE", `/workspace/${ws.id}/membership/${inviteeId}`))
+      .status
+  ).toBe(204);
+  expect((await invitee("GET", `/workspace/${ws.id}`)).status).toBe(404);
+});
+
+test("a declined invite is gone and adds no member", async () => {
+  const ws = (await owner("POST", "/workspace", { title: "Beta" })).json;
+  const created = (
+    await owner("POST", `/workspace/${ws.id}/invite`, {
+      email: await emailOf(inviteeId),
+    })
+  ).json;
+  expect((await invitee("POST", `/invite/${created.id}/decline`)).status).toBe(
+    204
+  );
+  expect((await invitee("POST", `/invite/${created.id}/accept`)).status).toBe(
+    404
+  );
+  expect((await invitee("GET", `/workspace/${ws.id}`)).status).toBe(404);
+});

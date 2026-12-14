@@ -61,6 +61,24 @@ export interface Member {
   userId: string;
 }
 
+/** A user the invite form may suggest. */
+export interface UserHit {
+  email: string;
+  name: string;
+  userId: string;
+}
+
+export interface Invite {
+  createdAt: string;
+  id: string;
+  invitedByEmail: string;
+  invitedByName: string;
+  memberCount: number;
+  workspaceDescription: string | null;
+  workspaceId: string;
+  workspaceTitle: string;
+}
+
 export interface Comment {
   body: string;
   createdAt: string;
@@ -115,7 +133,7 @@ export interface Notification {
   teamId: string | null;
   teamTitle: string | null;
   title: string;
-  type: "issue_created" | "comment_created";
+  type: "issue_created" | "comment_created" | "invite_created";
   url: string | null;
   workspaceId: string | null;
   workspaceTitle: string | null;
