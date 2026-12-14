@@ -2,6 +2,7 @@
 
 import { ChevronRightIcon } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Collapsible,
   CollapsibleContent,
@@ -36,6 +37,13 @@ export function NavMain({
     }[];
   }[];
 }) {
+  const pathname = usePathname();
+  // The open page's link is the longest one the path starts with, so /team/board picks Board over Issues (/team).
+  const [active] = items
+    .flatMap((item) => item.items ?? [])
+    .map((subItem) => subItem.url)
+    .filter((url) => pathname === url || pathname.startsWith(`${url}/`))
+    .sort((a, b) => b.length - a.length);
   return (
     <SidebarGroup>
       {label ? <SidebarGroupLabel>{label}</SidebarGroupLabel> : null}
@@ -58,7 +66,10 @@ export function NavMain({
               <SidebarMenuSub>
                 {item.items?.map((subItem) => (
                   <SidebarMenuSubItem key={subItem.title}>
-                    <SidebarMenuSubButton render={<Link href={subItem.url} />}>
+                    <SidebarMenuSubButton
+                      isActive={subItem.url === active}
+                      render={<Link href={subItem.url} />}
+                    >
                       {subItem.icon}
                       <span>{subItem.title}</span>
                       {subItem.badge ? (
