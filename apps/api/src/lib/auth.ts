@@ -4,6 +4,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { jwt, openAPI } from "better-auth/plugins";
 import { db } from "@/db";
 import * as schema from "@/db/tables";
+import { emailLayout } from "@/lib/email-layout";
 import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/send-email";
 
@@ -34,8 +35,44 @@ export const auth = betterAuth({
       await sendEmail(
         user.email,
         "Confirm your LN1 email",
-        `<p>Welcome to LN1!</p><p><a href="${url}">Confirm your email</a></p>`
+        emailLayout({
+          heading: "Confirm your email",
+          paragraphs: [
+            `Hi ${user.name}, welcome to LN1!`,
+            `Confirm that ${user.email} is your address to finish setting up your account.`,
+          ],
+          button: { label: "Confirm email", url },
+          footnote:
+            "If you didn't sign up for LN1, ignore this email: nothing happens without the click.",
+        })
       );
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // Email sign-ups get the confirmation email instead; GitHub and Google come back via /callback/:id.
+        after: async (user, ctx) => {
+          if (!ctx?.path.startsWith("/callback/")) {
+            return;
+          }
+          // A failed email must not fail the sign-up.
+          await sendEmail(
+            user.email,
+            "Welcome to LN1",
+            emailLayout({
+              heading: "Welcome to LN1",
+              paragraphs: [
+                `Hi ${user.name}, your account is ready.`,
+                "Create a workspace, invite your team and start tracking issues, projects and documents in one place.",
+              ],
+              button: { label: "Open LN1", url: env.appUrl },
+              footnote:
+                "Need a hand? The docs at ln1.one/docs cover every step.",
+            })
+          ).catch((error) => console.error("Welcome email failed:", error));
+        },
+      },
     },
   },
   // The JWT plugin's /token route would hand out session JWTs signed with the MCP access-token key.
