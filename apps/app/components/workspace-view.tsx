@@ -1,14 +1,10 @@
 "use client";
 
-import { UsersIcon } from "lucide-react";
 import Link from "next/link";
-import { use, useCallback } from "react";
-import { CreateTeamDialog } from "@/components/create-team-dialog";
+import { use } from "react";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
-import { buttonVariants } from "@/components/ui/button";
-import { WorkspaceSettingsDialog } from "@/components/workspace-settings-dialog";
 import type { WorkspaceWithTeams } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -20,11 +16,9 @@ export function WorkspaceView({
 }) {
   const { workspaceId } = use(params);
   const t = useT();
-  const { data, error, mutate } = useApi<WorkspaceWithTeams>(
+  const { data, error } = useApi<WorkspaceWithTeams>(
     `/api/workspace/${workspaceId}`
   );
-
-  const onSaved = useCallback(() => void mutate(), [mutate]);
 
   if (error || !data) {
     return (
@@ -38,17 +32,7 @@ export function WorkspaceView({
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader crumbs={[{ title: data.title }]}>
-        <WorkspaceSettingsDialog onSaved={onSaved} workspace={data} />
-        <Link
-          className={buttonVariants({ variant: "ghost", size: "sm" })}
-          href={`/${data.id}/settings/membership`}
-        >
-          <UsersIcon />
-          {t("Members")}
-        </Link>
-        <CreateTeamDialog workspaceId={data.id} />
-      </PageHeader>
+      <PageHeader crumbs={[{ title: data.title }]} />
       {data.teams.length === 0 ? (
         <PageStatus>{t("No teams yet.")}</PageStatus>
       ) : (
