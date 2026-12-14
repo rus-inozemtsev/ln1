@@ -4,7 +4,7 @@ COPY package.json bun.lock ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/app/package.json apps/app/package.json
 COPY apps/bot/package.json apps/bot/package.json
-RUN bun install --frozen-lockfile --production --filter bot
+RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile --production --filter bot
 
 FROM oven/bun:1.4.5-slim
 WORKDIR /app

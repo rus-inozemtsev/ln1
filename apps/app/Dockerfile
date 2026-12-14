@@ -4,7 +4,7 @@ COPY package.json bun.lock ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/app/package.json apps/app/package.json
 COPY apps/bot/package.json apps/bot/package.json
-RUN bun install --frozen-lockfile --filter app
+RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile --filter app
 COPY apps/app ./apps/app
 # Rewrites in next.config.ts are baked in at build time.
 ARG API_URL
@@ -12,7 +12,7 @@ ENV API_URL=$API_URL NEXT_TELEMETRY_DISABLED=1
 # fumadocs-mdx/macro fails to resolve content under the Bun runtime, so `next build` must run on Node.
 COPY --from=node:24-slim /usr/local/bin/node /usr/local/bin/node
 WORKDIR /app/apps/app
-RUN bun run build
+RUN --mount=type=cache,target=/app/apps/app/.next/cache bun run build
 
 # Next.js runs on Node, so the runtime image is Node, not Bun.
 FROM node:24-slim
