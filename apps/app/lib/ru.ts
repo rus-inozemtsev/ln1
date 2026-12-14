@@ -268,4 +268,7 @@ export const ru: Record<string, string> = {
   "Could not answer the invite": "Не удалось ответить на приглашение",
   Decline: "Отклонить",
   Accept: "Принять",
+  "Enter a valid email": "Введите корректную эл. почту",
+  "Confirm your email to see this invite: open the link we sent you.":
+    "Подтвердите эл. почту, чтобы увидеть приглашение: откройте ссылку из письма.",
 };

@@ -1,0 +1,170 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b23ec5ff-9a39-458d-904a-18408517f4b1",
+  "prevIds": ["22568b1e-6171-4cb2-81fd-ac2ed5beaf87"],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invite",
+        "invite_workspaceId_userId_idx"
+      ],
+      "writes": [
+        "s|idx|public.invite_workspaceId_userId_idx",
+        "n|idx|public.invite_workspaceId_userId_idx",
+        "e|idx|public.invite_workspaceId_userId_idx",
+        "n|rel|public.invite_workspaceId_userId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invite",
+        "n|sch|public",
+        "e|col|public.invite.workspace_id",
+        "e|col|public.invite.user_id"
+      ],
+      "sharedWrites": ["e|uniqueness|public.invite.user_id.workspace_id"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "invite", "email"],
+      "writes": [
+        "s|col|public.invite.email",
+        "n|col|public.invite.email",
+        "e|col|public.invite.email"
+      ],
+      "reads": ["n|tbl|public.invite", "n|sch|public"]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "invite", "user_id"],
+      "writes": ["s|colprop|public.invite.user_id.notNull"],
+      "reads": [
+        "n|tbl|public.invite",
+        "n|sch|public",
+        "n|col|public.invite.user_id"
+      ],
+      "sqlHash": "4b02b38902352d8d"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invite",
+        "invite_workspaceId_email_idx"
+      ],
+      "writes": [
+        "s|idx|public.invite_workspaceId_email_idx",
+        "n|idx|public.invite_workspaceId_email_idx",
+        "e|idx|public.invite_workspaceId_email_idx",
+        "n|rel|public.invite_workspaceId_email_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invite",
+        "n|sch|public",
+        "n|col|public.invite.workspace_id",
+        "n|col|public.invite.email"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": ["index", "public", "invite", "invite_userId_idx"],
+      "writes": [
+        "s|idx|public.invite_userId_idx",
+        "n|idx|public.invite_userId_idx",
+        "e|idx|public.invite_userId_idx",
+        "n|rel|public.invite_userId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.invite",
+        "n|sch|public",
+        "n|col|public.invite.user_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invite",
+        "name": "email",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invite",
+        "name": "invite_workspaceId_email_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspace_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "email",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invite",
+        "name": "invite_userId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"invite_workspaceId_userId_idx\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"invite\",\"user_id\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

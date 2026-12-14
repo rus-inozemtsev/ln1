@@ -65,6 +65,8 @@ export function LoginForm({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             ...body,
+            // The confirmation link comes back here too, e.g. to an invite.
+            callbackURL: nextPath(),
             oauth_query: oauthQuery() ?? undefined,
           }),
         }

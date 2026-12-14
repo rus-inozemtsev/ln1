@@ -7,6 +7,7 @@ import * as schema from "@/db/tables";
 import { emailLayout } from "@/lib/email-layout";
 import { env } from "@/lib/env";
 import { sendEmail } from "@/lib/send-email";
+import { InviteService } from "@/modules/invite/service";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -50,9 +51,14 @@ export const auth = betterAuth({
   },
   databaseHooks: {
     user: {
+      // Verifying the email (or changing it) may make invites to it claimable.
+      update: {
+        after: (user) => InviteService.claim(user),
+      },
       create: {
         // Email sign-ups get the confirmation email instead; GitHub and Google come back via /callback/:id.
         after: async (user, ctx) => {
+          await InviteService.claim(user);
           if (!ctx?.path.startsWith("/callback/")) {
             return;
           }

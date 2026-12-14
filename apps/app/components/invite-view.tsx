@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { use, useCallback, useState } from "react";
 import { mutate } from "swr";
+import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,6 +55,13 @@ export function InviteView({
   const accept = useCallback(() => answer("accept"), [answer]);
   const decline = useCallback(() => answer("decline"), [answer]);
 
+  if (error?.status === 403) {
+    return (
+      <PageStatus>
+        {t("Confirm your email to see this invite: open the link we sent you.")}
+      </PageStatus>
+    );
+  }
   if (error || !data) {
     return (
       <QueryStatus

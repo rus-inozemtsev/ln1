@@ -3,6 +3,7 @@ import { as, createUser } from "@tests/support";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/tables";
+import { InviteService } from "@/modules/invite/service";
 
 async function emailOf(id: string) {
   const [row] = await db
@@ -88,4 +89,35 @@ test("a declined invite is gone and adds no member", async () => {
     404
   );
   expect((await invitee("GET", `/workspace/${ws.id}`)).status).toBe(404);
+});
+
+test("an email without an account waits for a verified sign-up", async () => {
+  const ws = (await owner("POST", "/workspace", { title: "Gamma" })).json;
+  const email = `${Bun.randomUUIDv7()}@example.com`;
+  const created = (await owner("POST", `/workspace/${ws.id}/invite`, { email }))
+    .json;
+  expect(created.userId).toBeNull();
+
+  const now = new Date();
+  const account = {
+    id: Bun.randomUUIDv7(),
+    name: "New",
+    email,
+    emailVerified: false,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await db.insert(user).values(account);
+  const newcomer = as(account.id);
+  await InviteService.claim(account);
+  expect((await newcomer("GET", `/invite/${created.id}`)).status).toBe(403);
+
+  await InviteService.claim({ ...account, emailVerified: true });
+  expect((await newcomer("GET", "/notification")).json[0]).toMatchObject({
+    type: "invite_created",
+    url: `/invite/${created.id}`,
+  });
+  expect((await newcomer("POST", `/invite/${created.id}/accept`)).json).toEqual(
+    { workspaceId: ws.id }
+  );
 });

@@ -19,6 +19,7 @@ export async function createUser(name = "Me") {
         id: Bun.randomUUIDv7(),
         name,
         email: `${Bun.randomUUIDv7()}@example.com`,
+        emailVerified: true,
         createdAt: now,
         updatedAt: now,
       })

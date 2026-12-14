@@ -21,7 +21,7 @@ import { useSend } from "@/lib/use-send";
 const INVITE_ERRORS: Record<number, string> = {
   404: "Workspace not found",
   409: "Already a member or invited",
-  422: "No user with this email",
+  422: "Enter a valid email",
 };
 
 function hitEmail(hit: UserHit) {
@@ -153,6 +153,7 @@ export function MembershipView({
           <div className="flex gap-2">
             <Combobox
               filter={null}
+              // A typed email of someone without an account is invited too.
               inputValue={email}
               items={query.length >= 2 ? (hits ?? []) : []}
               itemToStringLabel={hitEmail}

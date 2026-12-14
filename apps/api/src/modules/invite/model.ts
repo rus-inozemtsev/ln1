@@ -2,7 +2,7 @@ import type { UnwrapSchema } from "elysia";
 import { t } from "elysia";
 
 export const InviteModel = {
-  createBody: t.Object({ email: t.String({ minLength: 1 }) }),
+  createBody: t.Object({ email: t.String({ format: "email" }) }),
 } as const;
 
 export type InviteModel = {

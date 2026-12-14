@@ -1,8 +1,17 @@
-import { pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  index,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 import { user } from "@/db/schema/user";
 import { workspace } from "@/db/schema/workspace";
 
-/** A pending invitation of `userId` into a workspace; accepting or declining deletes it. */
+/**
+ * A pending invitation of `email` into a workspace; accepting or declining deletes it.
+ * `userId` is the account with that email once it exists and the email is verified.
+ */
 export const invite = pgTable(
   "invite",
   {
@@ -12,9 +21,8 @@ export const invite = pgTable(
     workspaceId: text("workspace_id")
       .notNull()
       .references(() => workspace.id, { onDelete: "cascade" }),
-    userId: text("user_id")
-      .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     invitedById: text("invited_by_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
@@ -23,9 +31,10 @@ export const invite = pgTable(
       .notNull(),
   },
   (table) => [
-    uniqueIndex("invite_workspaceId_userId_idx").on(
+    uniqueIndex("invite_workspaceId_email_idx").on(
       table.workspaceId,
-      table.userId
+      table.email
     ),
+    index("invite_userId_idx").on(table.userId),
   ]
 );
