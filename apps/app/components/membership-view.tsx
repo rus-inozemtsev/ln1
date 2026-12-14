@@ -86,6 +86,38 @@ function RemoveMemberDialog({
   );
 }
 
+/** Sends a pending invite's email again; says "Sent" after, or that it failed. */
+function ResendInviteButton({ url }: { url: string }) {
+  const send = useSend();
+  const t = useT();
+  const [state, setState] = useState<"idle" | "pending" | "sent" | "failed">(
+    "idle"
+  );
+  const onClick = useCallback(async () => {
+    setState("pending");
+    const res = await send("POST", `${url}/resend`);
+    setState(res?.ok ? "sent" : "failed");
+  }, [send, url]);
+  const labels = {
+    idle: "Resend",
+    pending: "Sending…",
+    sent: "Sent",
+    failed: "Could not send, retry",
+  };
+
+  return (
+    <Button
+      className={state === "failed" ? "text-destructive" : undefined}
+      disabled={state === "pending" || state === "sent"}
+      onClick={onClick}
+      size="sm"
+      variant="ghost"
+    >
+      {t(labels[state])}
+    </Button>
+  );
+}
+
 /** "Revoke" button and confirmation modal for one pending invite. */
 function RevokeInviteDialog({
   url,
@@ -252,11 +284,14 @@ export function MembershipView({
                       {t("Invited by {name}", { name: invite.invitedByName })}
                     </span>
                   </div>
-                  <RevokeInviteDialog
-                    invite={invite}
-                    onRevoked={refreshInvites}
-                    url={invitesUrl}
-                  />
+                  <div className="flex shrink-0 items-center gap-1">
+                    <ResendInviteButton url={`${invitesUrl}/${invite.id}`} />
+                    <RevokeInviteDialog
+                      invite={invite}
+                      onRevoked={refreshInvites}
+                      url={invitesUrl}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>

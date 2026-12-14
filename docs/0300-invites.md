@@ -16,7 +16,9 @@ Schema: [invite.ts](../apps/api/src/db/schema/invite.ts).
 - Decline: invite deleted.
 - A user with no workspace and a pending invite joins it right away, no "create workspace" step.
 - One pending invite per email and workspace.
-- Members see pending invites under the form and revoke any, after a confirmation.
+- Members see pending invites under the form.
+- Resend: sends the same invite email again.
+- Revoke: after a confirmation.
 - Revoking deletes the invite and its notification; the link stops working.
 
 ## Removing members

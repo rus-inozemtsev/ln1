@@ -147,7 +147,7 @@ test("the emailed token lets an account with another email take the invite", asy
   ).toEqual({ workspaceId: ws.id });
 });
 
-test("a member revokes an invite and its notification", async () => {
+test("a member resends and revokes an invite", async () => {
   const ws = (await owner("POST", "/workspace", { title: "Epsilon" })).json;
   const created = (
     await owner("POST", `/workspace/${ws.id}/invite`, {
@@ -159,8 +159,20 @@ test("a member revokes an invite and its notification", async () => {
       .status
   ).toBe(404);
   expect(
+    (await stranger("POST", `/workspace/${ws.id}/invite/${created.id}/resend`))
+      .status
+  ).toBe(404);
+  expect(
+    (await owner("POST", `/workspace/${ws.id}/invite/${created.id}/resend`))
+      .status
+  ).toBe(204);
+  expect(
     (await owner("DELETE", `/workspace/${ws.id}/invite/${created.id}`)).status
   ).toBe(204);
+  expect(
+    (await owner("POST", `/workspace/${ws.id}/invite/${created.id}/resend`))
+      .status
+  ).toBe(404);
   expect((await owner("GET", `/workspace/${ws.id}/invite`)).json).toEqual([]);
   expect((await invitee("GET", `/invite/${created.id}`)).status).toBe(404);
   const urls = (await invitee("GET", "/notification")).json.map(

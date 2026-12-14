@@ -12,6 +12,7 @@ import {
 import { emailLayout } from "@/lib/email-layout";
 import { env } from "@/lib/env";
 import { isUuid } from "@/lib/is-uuid";
+import { one } from "@/lib/one";
 import { sendEmail } from "@/lib/send-email";
 import { WorkspaceService } from "@/modules/workspace/service";
 
@@ -52,31 +53,57 @@ export abstract class InviteService {
     if (!created) {
       throw status(409, "Already invited");
     }
-    const url = `/invite/${created.id}`;
-    const link = `${url}?${new URLSearchParams({ token: created.token })}`;
     if (inviteeId) {
-      await InviteService.notify(inviteeId, found.title, url);
+      await InviteService.notify(
+        inviteeId,
+        found.title,
+        `/invite/${created.id}`
+      );
     }
-    const [from] = await db
+    // A failed email must not fail the invite: it can be resent.
+    await InviteService.sendInviteEmail(created.id).catch((error) =>
+      console.error("Invite email failed:", error)
+    );
+    return { id: created.id, email, userId: inviteeId };
+  }
+
+  /** Emails the invite's link with its token; to sign-up first when the email has no account. Throws when sending fails. */
+  static async sendInviteEmail(inviteId: string) {
+    const row = one(
+      await db
+        .select({
+          email: invite.email,
+          token: invite.token,
+          workspaceTitle: workspace.title,
+          invitedByName: inviter.name,
+        })
+        .from(invite)
+        .innerJoin(workspace, eq(invite.workspaceId, workspace.id))
+        .innerJoin(inviter, eq(invite.invitedById, inviter.id))
+        .where(eq(invite.id, inviteId))
+    );
+    const [account] = await db
       .select({ name: userTable.name })
       .from(userTable)
-      .where(eq(userTable.id, userId));
-    const by = `${from?.name ?? "Someone"} invited you to the workspace ${found.title} on LN1.`;
-    // A failed email must not fail the invite: the invite page still works.
+      .where(eq(userTable.email, row.email))
+      .limit(1);
+    const link = `/invite/${inviteId}?${new URLSearchParams({ token: row.token })}`;
+    const title = row.workspaceTitle;
+    const by = `${row.invitedByName} invited you to the workspace ${title} on LN1.`;
     await sendEmail(
-      email,
-      `Join ${found.title} on LN1`,
+      row.email,
+      `Join ${title} on LN1`,
       emailLayout(
-        invitee
+        account
           ? {
-              heading: `Join ${found.title}`,
-              paragraphs: [`Hi ${invitee.name}, ${by}`],
+              heading: `Join ${title}`,
+              paragraphs: [`Hi ${account.name}, ${by}`],
               button: { label: "View invite", url: `${env.appUrl}${link}` },
               footnote:
                 "Not interested? Decline it on the invite page, or ignore this email.",
             }
           : {
-              heading: `Join ${found.title}`,
+              heading: `Join ${title}`,
               paragraphs: [
                 `Hi, ${by}`,
                 "Create an LN1 account to see the invite: any email or Google or GitHub will do.",
@@ -89,8 +116,25 @@ export abstract class InviteService {
                 "Not interested? Ignore this email: no account is made without you.",
             }
       )
-    ).catch((error) => console.error("Invite email failed:", error));
-    return { id: created.id, email, userId: inviteeId };
+    );
+  }
+
+  /** Any member sends a pending invite's email again; 502 when the email fails. */
+  static async resend(workspaceId: string, userId: string, inviteId: string) {
+    const found = await WorkspaceService.find(workspaceId, userId);
+    const [row] = isUuid(inviteId)
+      ? await db
+          .select({ id: invite.id })
+          .from(invite)
+          .where(and(eq(invite.id, inviteId), eq(invite.workspaceId, found.id)))
+      : [];
+    if (!row) {
+      throw status(404, "Not Found");
+    }
+    await InviteService.sendInviteEmail(row.id).catch((error) => {
+      console.error("Invite email failed:", error);
+      throw status(502, "Could not send the email");
+    });
   }
 
   /** No workspaceId: the invitee is not a member yet, so it shows among their personal notifications. */

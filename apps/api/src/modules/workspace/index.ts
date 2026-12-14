@@ -64,6 +64,14 @@ export const workspaceController = new Elysia({ prefix: "/workspace" })
     },
     { auth: true }
   )
+  .post(
+    "/:workspaceId/invite/:inviteId/resend",
+    async ({ user, params, status }) => {
+      await InviteService.resend(params.workspaceId, user.id, params.inviteId);
+      return status(204);
+    },
+    { auth: true }
+  )
   .get(
     "/:workspaceId/user",
     ({ user, params, query }) =>

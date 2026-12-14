@@ -277,4 +277,7 @@ export const ru: Record<string, string> = {
     "Отозвать приглашение для {email}? Ссылка из письма перестанет работать.",
   "Revoking…": "Отзыв…",
   "Could not revoke invite": "Не удалось отозвать приглашение",
+  Resend: "Отправить снова",
+  Sent: "Отправлено",
+  "Could not send, retry": "Не отправилось, повторить",
 };
