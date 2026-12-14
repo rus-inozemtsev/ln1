@@ -2,6 +2,7 @@
 export const ru: Record<string, string> = {
   Settings: "Настройки",
   General: "Общие",
+  Sections: "Разделы",
   Description: "Описание",
   "What the team works on.": "Чем занимается команда.",
   "What the workspace is for.": "Для чего это рабочее пространство.",

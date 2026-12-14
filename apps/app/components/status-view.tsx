@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { use, useCallback, useState } from "react";
 import { DeleteStatusDialog } from "@/components/delete-status-dialog";
-import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
 import { SortableList } from "@/components/sortable-list";
@@ -48,23 +47,6 @@ export function StatusView({
     [mutate, send, t, teamId, workspaceId]
   );
 
-  const header = (
-    <PageHeader
-      crumbs={[
-        { title: t("Settings"), href: `/${workspaceId}/${teamId}/settings` },
-        { title: t("Status") },
-      ]}
-    >
-      {data ? (
-        <StatusDialog
-          onSaved={refresh}
-          teamId={teamId}
-          workspaceId={workspaceId}
-        />
-      ) : null}
-    </PageHeader>
-  );
-
   let body: ReactNode;
   if (error || !data) {
     body = (
@@ -103,8 +85,16 @@ export function StatusView({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {header}
+    <div className="flex flex-col gap-4">
+      {data ? (
+        <div className="flex justify-end">
+          <StatusDialog
+            onSaved={refresh}
+            teamId={teamId}
+            workspaceId={workspaceId}
+          />
+        </div>
+      ) : null}
       {body}
       {orderError ? (
         <p className="text-destructive text-sm">{orderError}</p>

@@ -1,60 +1,57 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
+import { SettingsNav } from "@/components/settings-nav";
 import { T } from "@/lib/i18n";
 
-interface SettingsPage {
-  path: string;
+export interface SettingsSection {
+  content: ReactNode;
+  id: string;
   title: string;
 }
 
-/** A settings page listing its sections; `base` comes from the route params, so it is awaited. */
+/** All settings forms on one page, with a nav of anchors to them, like GitHub's settings. `links` lead to other pages. */
 export function SettingsIndex({
-  base,
-  pages,
+  sections,
+  links = [],
 }: {
-  base: Promise<string>;
-  pages: SettingsPage[];
+  sections: SettingsSection[];
+  links?: { href: string; title: string }[];
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col p-6">
-      <Suspense
-        fallback={
-          <PageStatus>
-            <T>Loading…</T>
-          </PageStatus>
-        }
-      >
-        <SettingsLinks base={base} pages={pages} />
-      </Suspense>
-    </main>
-  );
-}
-
-async function SettingsLinks({
-  base,
-  pages,
-}: {
-  base: Promise<string>;
-  pages: SettingsPage[];
-}) {
-  const prefix = await base;
-  return (
-    <div className="flex flex-col gap-4">
+    <main className="flex w-full flex-col gap-4 p-4">
       <PageHeader crumbs={[{ title: <T>Settings</T> }]} />
-      <ul className="flex flex-col">
-        {pages.map((page) => (
-          <li key={page.path}>
-            <Link
-              className="hover:bg-muted block rounded-lg px-3 py-2 text-sm font-medium"
-              href={`${prefix}${page.path}`}
+      <div className="flex flex-col gap-6 md:flex-row md:items-start">
+        <SettingsNav
+          items={[
+            ...sections.map((s) => ({ href: `#${s.id}`, title: s.title })),
+            ...links,
+          ]}
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-10">
+          {sections.map((section) => (
+            <section
+              className="flex scroll-mt-4 flex-col gap-4"
+              id={section.id}
+              key={section.id}
             >
-              <T>{page.title}</T>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+              <h2 className="border-b pb-2 text-base font-semibold">
+                <T>{section.title}</T>
+              </h2>
+              <Suspense
+                fallback={
+                  <PageStatus>
+                    <T>Loading…</T>
+                  </PageStatus>
+                }
+              >
+                {section.content}
+              </Suspense>
+            </section>
+          ))}
+        </div>
+      </div>
+    </main>
   );
 }

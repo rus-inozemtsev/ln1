@@ -1,15 +1,29 @@
 import { SettingsIndex } from "@/components/settings-index";
+import { StatusView } from "@/components/status-view";
+import { TeamGeneralView } from "@/components/team-general-view";
+import { TelegramChatView } from "@/components/telegram-chat-view";
 
 export default function TeamSettingsPage({
   params,
 }: PageProps<"/[workspaceId]/[teamId]/settings">) {
   return (
     <SettingsIndex
-      base={params.then((p) => `/${p.workspaceId}/${p.teamId}/settings`)}
-      pages={[
-        { path: "/general", title: "General" },
-        { path: "/status", title: "Statuses" },
-        { path: "/telegram", title: "Telegram" },
+      sections={[
+        {
+          id: "general",
+          title: "General",
+          content: <TeamGeneralView params={params} />,
+        },
+        {
+          id: "statuses",
+          title: "Statuses",
+          content: <StatusView params={params} />,
+        },
+        {
+          id: "telegram",
+          title: "Telegram",
+          content: <TelegramChatView params={params} />,
+        },
       ]}
     />
   );

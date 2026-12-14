@@ -2,7 +2,6 @@
 
 import type { FormEvent, ReactNode } from "react";
 import { use, useCallback, useState } from "react";
-import { PageHeader } from "@/components/page-header";
 import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -104,15 +103,5 @@ export function MembershipView({
     );
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      <PageHeader
-        crumbs={[
-          { title: t("Settings"), href: `/${workspaceId}/settings` },
-          { title: t("Members") },
-        ]}
-      />
-      {body}
-    </div>
-  );
+  return <div className="flex flex-col gap-4">{body}</div>;
 }

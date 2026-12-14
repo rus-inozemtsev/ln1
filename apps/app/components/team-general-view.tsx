@@ -6,7 +6,6 @@ import type { ChangeEvent, FormEvent } from "react";
 import { use, useCallback, useState } from "react";
 import { useSWRConfig } from "swr";
 import { FormDialog } from "@/components/form-dialog";
-import { PageHeader } from "@/components/page-header";
 import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +22,7 @@ import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
-/** Team settings › General: title and description, and a danger zone to delete the team, like GitHub's repository settings. */
+/** Team settings, General section: title and description, and a danger zone to delete the team, like GitHub's repository settings. */
 export function TeamGeneralView({
   params,
 }: {
@@ -72,30 +71,18 @@ export function TeamGeneralView({
     router.replace(`/${workspaceId}`);
   }, [mutateKey, router, workspaceId]);
 
-  const header = (
-    <PageHeader
-      crumbs={[
-        { title: t("Settings"), href: `/${workspaceId}/${teamId}/settings` },
-        { title: t("General") },
-      ]}
-    />
-  );
   if (error || !team) {
     return (
-      <div className="flex flex-col gap-4">
-        {header}
-        <QueryStatus
-          error={error}
-          failed="Could not load team."
-          notFound="Team not found."
-        />
-      </div>
+      <QueryStatus
+        error={error}
+        failed="Could not load team."
+        notFound="Team not found."
+      />
     );
   }
 
   return (
     <div className="flex flex-col gap-8">
-      {header}
       <form className="flex flex-col gap-4" onSubmit={onSubmit}>
         <FieldGroup>
           <Field>
@@ -134,7 +121,7 @@ export function TeamGeneralView({
         </div>
       </form>
       <section className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold">{t("Danger zone")}</h2>
+        <h3 className="text-sm font-semibold">{t("Danger zone")}</h3>
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-red-300 p-4">
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-medium">{t("Delete this team")}</span>

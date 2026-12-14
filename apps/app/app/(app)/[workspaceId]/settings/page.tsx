@@ -1,17 +1,34 @@
+import { MembershipView } from "@/components/membership-view";
 import { SettingsIndex } from "@/components/settings-index";
+import { TelegramChatView } from "@/components/telegram-chat-view";
+import { WorkspaceGeneralView } from "@/components/workspace-general-view";
 
-export default function WorkspaceSettingsPage({
+export default async function WorkspaceSettingsPage({
   params,
 }: PageProps<"/[workspaceId]/settings">) {
+  const { workspaceId } = await params;
   return (
     <SettingsIndex
-      base={params.then((p) => `/${p.workspaceId}`)}
-      pages={[
-        { path: "/settings/general", title: "General" },
-        { path: "", title: "Teams" },
-        { path: "/project", title: "Projects" },
-        { path: "/settings/membership", title: "Members" },
-        { path: "/settings/telegram", title: "Telegram" },
+      links={[
+        { href: `/${workspaceId}`, title: "Teams" },
+        { href: `/${workspaceId}/project`, title: "Projects" },
+      ]}
+      sections={[
+        {
+          id: "general",
+          title: "General",
+          content: <WorkspaceGeneralView params={params} />,
+        },
+        {
+          id: "members",
+          title: "Members",
+          content: <MembershipView params={params} />,
+        },
+        {
+          id: "telegram",
+          title: "Telegram",
+          content: <TelegramChatView params={params} />,
+        },
       ]}
     />
   );

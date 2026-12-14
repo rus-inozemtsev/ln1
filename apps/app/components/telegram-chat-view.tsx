@@ -4,7 +4,6 @@ import { UnlinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { use, useCallback, useState } from "react";
 import { FormDialog } from "@/components/form-dialog";
-import { PageHeader } from "@/components/page-header";
 import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
 import type { TelegramSettings } from "@/lib/api-types";
@@ -24,9 +23,6 @@ export function TelegramChatView({
   const url = teamId
     ? `/api/workspace/${workspaceId}/team/${teamId}/telegram`
     : `/api/workspace/${workspaceId}/telegram`;
-  const settingsUrl = teamId
-    ? `/${workspaceId}/${teamId}/settings`
-    : `/${workspaceId}/settings`;
   // After "Link" is clicked, poll until the bot reports the chat.
   const [waiting, setWaiting] = useState(false);
   const { data, error, mutate } = useApi<TelegramSettings>(url, {
@@ -128,15 +124,5 @@ export function TelegramChatView({
     );
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      <PageHeader
-        crumbs={[
-          { title: t("Settings"), href: settingsUrl },
-          { title: "Telegram" },
-        ]}
-      />
-      {body}
-    </div>
-  );
+  return body;
 }
