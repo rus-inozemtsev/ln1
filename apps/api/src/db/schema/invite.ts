@@ -7,6 +7,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { user } from "@/db/schema/user";
 import { workspace } from "@/db/schema/workspace";
+import { inviteExpiry } from "@/lib/invite-expiry";
 
 /**
  * A pending invitation of `email` into a workspace; accepting or declining deletes it.
@@ -37,6 +38,10 @@ export const invite = pgTable(
     // When the invite email last went out; resending waits a minute after it.
     sentAt: timestamp("sent_at", { withTimezone: true })
       .$defaultFn(() => new Date())
+      .notNull(),
+    // 7 days from the last sent email; after it the link no longer opens.
+    expiresAt: timestamp("expires_at", { withTimezone: true })
+      .$defaultFn(() => inviteExpiry())
       .notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())

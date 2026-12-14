@@ -260,8 +260,8 @@ export const ru: Record<string, string> = {
   "Could not remove member": "Не удалось удалить участника",
   "Invite to {title}": "Приглашение в «{title}»",
   "Could not load the invite.": "Не удалось загрузить приглашение.",
-  "This invite is gone: it was answered or withdrawn.":
-    "Приглашения больше нет: на него уже ответили или его отозвали.",
+  "This invite is gone: it was answered, withdrawn or has expired.":
+    "Приглашения больше нет: на него уже ответили, его отозвали или истёк срок.",
   "{name} invited you to": "{name} приглашает вас в",
   "Members: {count}": "Участников: {count}",
   "You join as an admin.": "Вы присоединитесь как администратор.",
@@ -281,4 +281,7 @@ export const ru: Record<string, string> = {
   Sent: "Отправлено",
   "Could not send, retry": "Не отправилось, повторить",
   "Resend in a minute": "Повторить можно через минуту",
+  "expires {date}": "действует до {date}",
+  "expired, resend to renew": "истекло, отправьте снова, чтобы продлить",
+  "Valid until {date}": "Действует до {date}",
 };

@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "26acdd2d-fc3f-4720-9203-a231c11369ed",
+  "prevIds": ["2d2af96c-9fe1-4364-9cdf-fc88179b9573"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "invite", "expires_at"],
+      "writes": [
+        "s|col|public.invite.expires_at",
+        "n|col|public.invite.expires_at",
+        "e|col|public.invite.expires_at"
+      ],
+      "reads": ["n|tbl|public.invite", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invite",
+        "name": "expires_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

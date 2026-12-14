@@ -14,7 +14,7 @@ import {
   ComboboxList,
 } from "@/components/ui/combobox";
 import type { Member, PendingInvite, UserHit } from "@/lib/api-types";
-import { useT } from "@/lib/i18n";
+import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
@@ -87,7 +87,13 @@ function RemoveMemberDialog({
 }
 
 /** Sends a pending invite's email again, once a minute at most; says "Sent" after, or why not. */
-function ResendInviteButton({ url }: { url: string }) {
+function ResendInviteButton({
+  url,
+  onSent,
+}: {
+  url: string;
+  onSent: () => void;
+}) {
   const send = useSend();
   const t = useT();
   const [state, setState] = useState<
@@ -98,10 +104,11 @@ function ResendInviteButton({ url }: { url: string }) {
     const res = await send("POST", `${url}/resend`);
     if (res?.ok) {
       setState("sent");
+      onSent();
     } else {
       setState(res?.status === 429 ? "wait" : "failed");
     }
-  }, [send, url]);
+  }, [onSent, send, url]);
   const labels = {
     idle: "Resend",
     pending: "Sending…",
@@ -174,6 +181,7 @@ export function MembershipView({
   const { workspaceId } = use(params);
   const send = useSend();
   const t = useT();
+  const locale = useLocale();
   const url = `/api/workspace/${workspaceId}/membership`;
   const { data, error, mutate } = useApi<Member[]>(url);
   const [email, setEmail] = useState("");
@@ -287,10 +295,25 @@ export function MembershipView({
                     <span className="truncate">{invite.email}</span>
                     <span className="text-muted-foreground truncate text-xs">
                       {t("Invited by {name}", { name: invite.invitedByName })}
+                      {" · "}
+                      {new Date(invite.expiresAt) > new Date() ? (
+                        t("expires {date}", {
+                          date: new Date(invite.expiresAt).toLocaleDateString(
+                            locale
+                          ),
+                        })
+                      ) : (
+                        <span className="text-destructive">
+                          {t("expired, resend to renew")}
+                        </span>
+                      )}
                     </span>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
-                    <ResendInviteButton url={`${invitesUrl}/${invite.id}`} />
+                    <ResendInviteButton
+                      onSent={refreshInvites}
+                      url={`${invitesUrl}/${invite.id}`}
+                    />
                     <RevokeInviteDialog
                       invite={invite}
                       onRevoked={refreshInvites}

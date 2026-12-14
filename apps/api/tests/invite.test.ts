@@ -185,3 +185,33 @@ test("a member resends and revokes an invite", async () => {
   );
   expect(urls).not.toContain(`/invite/${created.id}`);
 });
+
+test("an invite expires after 7 days and a resend renews it", async () => {
+  const ws = (await owner("POST", "/workspace", { title: "Zeta" })).json;
+  const created = (
+    await owner("POST", `/workspace/${ws.id}/invite`, {
+      email: await emailOf(inviteeId),
+    })
+  ).json;
+  const past = new Date(Date.now() - 1000);
+  await db
+    .update(invite)
+    .set({ expiresAt: past, sentAt: new Date(0) })
+    .where(eq(invite.id, created.id));
+  expect((await invitee("GET", `/invite/${created.id}`)).status).toBe(404);
+  expect((await invitee("POST", `/invite/${created.id}/accept`)).status).toBe(
+    404
+  );
+  expect(
+    (await invitee("GET", "/invite")).json.map((i: { id: string }) => i.id)
+  ).not.toContain(created.id);
+
+  expect(
+    (await owner("POST", `/workspace/${ws.id}/invite/${created.id}/resend`))
+      .status
+  ).toBe(204);
+  const opened = (await invitee("GET", `/invite/${created.id}`)).json;
+  expect(new Date(opened.expiresAt).getTime()).toBeGreaterThan(
+    Date.now() + 6 * 24 * 60 * 60 * 1000
+  );
+});

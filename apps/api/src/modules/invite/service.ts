@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, count, desc, eq, gt, inArray, isNull, lt, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { status } from "elysia";
 import { db } from "@/db";
@@ -11,6 +11,7 @@ import {
 } from "@/db/tables";
 import { emailLayout } from "@/lib/email-layout";
 import { env } from "@/lib/env";
+import { inviteExpiry } from "@/lib/invite-expiry";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
 import { sendEmail } from "@/lib/send-email";
@@ -101,7 +102,7 @@ export abstract class InviteService {
               paragraphs: [`Hi ${account.name}, ${by}`],
               button: { label: "View invite", url: `${env.appUrl}${link}` },
               footnote:
-                "Not interested? Decline it on the invite page, or ignore this email.",
+                "The invite is valid for 7 days. Not interested? Decline it on the invite page, or ignore this email.",
             }
           : {
               heading: `Join ${title}`,
@@ -114,13 +115,13 @@ export abstract class InviteService {
                 url: `${env.appUrl}/signup?${new URLSearchParams({ next: link })}`,
               },
               footnote:
-                "Not interested? Ignore this email: no account is made without you.",
+                "The invite is valid for 7 days. Not interested? Ignore this email: no account is made without you.",
             }
       )
     );
   }
 
-  /** Any member sends a pending invite's email again, once a minute at most; 502 when the email fails, which lifts the wait. */
+  /** Any member sends a pending invite's email again, which renews it for 7 days, once a minute at most; 502 when the email fails, which lifts the wait. */
   static async resend(workspaceId: string, userId: string, inviteId: string) {
     const found = await WorkspaceService.find(workspaceId, userId);
     if (!isUuid(inviteId)) {
@@ -130,7 +131,7 @@ export abstract class InviteService {
     // One update both checks and takes the minute, so two clicks at once send one email.
     const [row] = await db
       .update(invite)
-      .set({ sentAt: new Date() })
+      .set({ sentAt: new Date(), expiresAt: inviteExpiry() })
       .where(
         and(mine, lt(invite.sentAt, new Date(Date.now() - RESEND_AFTER_MS)))
       )
@@ -212,7 +213,7 @@ export abstract class InviteService {
     return db
       .select({ id: invite.id, workspaceId: invite.workspaceId })
       .from(invite)
-      .where(eq(invite.userId, userId))
+      .where(and(eq(invite.userId, userId), gt(invite.expiresAt, new Date())))
       .orderBy(desc(invite.createdAt));
   }
 
@@ -226,6 +227,7 @@ export abstract class InviteService {
           .select({
             id: invite.id,
             createdAt: invite.createdAt,
+            expiresAt: invite.expiresAt,
             workspaceId: workspace.id,
             workspaceTitle: workspace.title,
             workspaceDescription: workspace.description,
@@ -238,6 +240,7 @@ export abstract class InviteService {
           .where(
             and(
               eq(invite.id, inviteId),
+              gt(invite.expiresAt, new Date()),
               or(
                 eq(invite.userId, userId),
                 token
@@ -284,6 +287,7 @@ export abstract class InviteService {
         id: invite.id,
         email: invite.email,
         createdAt: invite.createdAt,
+        expiresAt: invite.expiresAt,
         invitedByName: inviter.name,
       })
       .from(invite)

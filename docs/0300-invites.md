@@ -16,8 +16,9 @@ Schema: [invite.ts](../apps/api/src/db/schema/invite.ts).
 - Decline: invite deleted.
 - A user with no workspace and a pending invite joins it right away, no "create workspace" step.
 - One pending invite per email and workspace.
+- An invite expires 7 days after its last email; expired ones cannot be opened or accepted.
 - Members see pending invites under the form.
-- Resend: sends the same invite email again, at most once a minute per invite.
+- Resend: sends the same invite email again and renews it for 7 days, at most once a minute per invite.
 - A failed email lifts the wait.
 - Revoke: after a confirmation.
 - Revoking deletes the invite and its notification; the link stops working.

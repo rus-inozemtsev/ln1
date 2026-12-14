@@ -72,12 +72,14 @@ export interface UserHit {
 export interface PendingInvite {
   createdAt: string;
   email: string;
+  expiresAt: string;
   id: string;
   invitedByName: string;
 }
 
 export interface Invite {
   createdAt: string;
+  expiresAt: string;
   id: string;
   invitedByEmail: string;
   invitedByName: string;

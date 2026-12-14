@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { Invite } from "@/lib/api-types";
-import { useT } from "@/lib/i18n";
+import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
@@ -26,6 +26,7 @@ export function InviteView({
 }) {
   const { inviteId } = use(params);
   const t = useT();
+  const locale = useLocale();
   const send = useSend();
   const router = useRouter();
   // The emailed link carries `token`, which lets an account with another email take the invite.
@@ -65,7 +66,7 @@ export function InviteView({
       <QueryStatus
         error={error}
         failed="Could not load the invite."
-        notFound="This invite is gone: it was answered or withdrawn."
+        notFound="This invite is gone: it was answered, withdrawn or has expired."
       />
     );
   }
@@ -84,6 +85,11 @@ export function InviteView({
           {t("Members: {count}", { count: data.memberCount })}
         </p>
         <p className="text-muted-foreground">{t("You join as an admin.")}</p>
+        <p className="text-muted-foreground">
+          {t("Valid until {date}", {
+            date: new Date(data.expiresAt).toLocaleString(locale),
+          })}
+        </p>
         {failed ? (
           <p className="text-destructive">{t("Could not answer the invite")}</p>
         ) : null}
