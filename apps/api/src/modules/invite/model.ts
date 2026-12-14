@@ -3,6 +3,7 @@ import { t } from "elysia";
 
 export const InviteModel = {
   createBody: t.Object({ email: t.String({ format: "email" }) }),
+  tokenQuery: t.Object({ token: t.Optional(t.String()) }),
 } as const;
 
 export type InviteModel = {

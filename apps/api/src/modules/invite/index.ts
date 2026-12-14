@@ -1,5 +1,6 @@
 import { Elysia } from "elysia";
 import { authService } from "@/modules/auth";
+import { InviteModel } from "@/modules/invite/model";
 import { InviteService } from "@/modules/invite/service";
 
 /** The invitee's side of an invite; workspace members create them under `/workspace/:id/invite`. */
@@ -8,21 +9,21 @@ export const inviteController = new Elysia({ prefix: "/invite" })
   .get("", ({ user }) => InviteService.listMine(user.id), { auth: true })
   .get(
     "/:inviteId",
-    ({ user, params }) => InviteService.get(params.inviteId, user.id),
-    {
-      auth: true,
-    }
+    ({ user, params, query }) =>
+      InviteService.get(params.inviteId, user.id, query.token),
+    { auth: true, query: InviteModel.tokenQuery }
   )
   .post(
     "/:inviteId/accept",
-    ({ user, params }) => InviteService.accept(params.inviteId, user.id),
-    { auth: true }
+    ({ user, params, query }) =>
+      InviteService.accept(params.inviteId, user.id, query.token),
+    { auth: true, query: InviteModel.tokenQuery }
   )
   .post(
     "/:inviteId/decline",
-    async ({ user, params, status }) => {
-      await InviteService.decline(params.inviteId, user.id);
+    async ({ user, params, query, status }) => {
+      await InviteService.decline(params.inviteId, user.id, query.token);
       return status(204);
     },
-    { auth: true }
+    { auth: true, query: InviteModel.tokenQuery }
   );

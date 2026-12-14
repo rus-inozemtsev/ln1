@@ -269,6 +269,12 @@ export const ru: Record<string, string> = {
   Decline: "Отклонить",
   Accept: "Принять",
   "Enter a valid email": "Введите корректную эл. почту",
-  "Confirm your email to see this invite: open the link we sent you.":
-    "Подтвердите эл. почту, чтобы увидеть приглашение: откройте ссылку из письма.",
+  "Pending invites": "Ожидающие приглашения",
+  "Invited by {name}": "Пригласил(а) {name}",
+  Revoke: "Отозвать",
+  "Revoke invite": "Отозвать приглашение",
+  "Revoke the invite to {email}? The link in the email stops working.":
+    "Отозвать приглашение для {email}? Ссылка из письма перестанет работать.",
+  "Revoking…": "Отзыв…",
+  "Could not revoke invite": "Не удалось отозвать приглашение",
 };

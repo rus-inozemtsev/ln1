@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2Icon } from "lucide-react";
+import { Trash2Icon, XIcon } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { use, useCallback, useState } from "react";
 import { FormDialog } from "@/components/form-dialog";
@@ -13,7 +13,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import type { Member, UserHit } from "@/lib/api-types";
+import type { Member, PendingInvite, UserHit } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
@@ -86,7 +86,49 @@ function RemoveMemberDialog({
   );
 }
 
-/** Workspace members, with removal, and a form that invites an existing user found by email. */
+/** "Revoke" button and confirmation modal for one pending invite. */
+function RevokeInviteDialog({
+  url,
+  invite,
+  onRevoked,
+}: {
+  url: string;
+  invite: PendingInvite;
+  onRevoked: () => void;
+}) {
+  const send = useSend();
+  const t = useT();
+  const onSubmit = useCallback(async () => {
+    const res = await send("DELETE", `${url}/${invite.id}`);
+    // 404 means it is already gone (answered or revoked): treat as done.
+    if (!res || (!res.ok && res.status !== 404)) {
+      return t("Could not revoke invite");
+    }
+    onRevoked();
+  }, [invite.id, onRevoked, send, t, url]);
+
+  return (
+    <FormDialog
+      description={t(
+        "Revoke the invite to {email}? The link in the email stops working.",
+        { email: invite.email }
+      )}
+      destructive
+      onSubmit={onSubmit}
+      pendingLabel={t("Revoking…")}
+      submitLabel={t("Revoke")}
+      title={t("Revoke invite")}
+      trigger={
+        <>
+          <XIcon />
+          <span className="sr-only">{t("Revoke")}</span>
+        </>
+      }
+    />
+  );
+}
+
+/** Workspace members, with removal, pending invites, with revoking, and a form that invites an existing user found by email. */
 export function MembershipView({
   params,
 }: {
@@ -108,6 +150,13 @@ export function MembershipView({
   const [message, setMessage] = useState<{ error: boolean; text: string }>();
   const [pending, setPending] = useState(false);
   const refresh = useCallback(() => void mutate(), [mutate]);
+  const invitesUrl = `/api/workspace/${workspaceId}/invite`;
+  const { data: invites, mutate: mutateInvites } =
+    useApi<PendingInvite[]>(invitesUrl);
+  const refreshInvites = useCallback(
+    () => void mutateInvites(),
+    [mutateInvites]
+  );
 
   const onSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
@@ -117,7 +166,7 @@ export function MembershipView({
       }
       setPending(true);
       setMessage(undefined);
-      const res = await send("POST", `/api/workspace/${workspaceId}/invite`, {
+      const res = await send("POST", invitesUrl, {
         email: query,
       });
       setPending(false);
@@ -133,8 +182,9 @@ export function MembershipView({
         text: t("Invite sent to {email}", { email: query }),
       });
       setEmail("");
+      void mutateInvites();
     },
-    [query, send, t, workspaceId]
+    [invitesUrl, mutateInvites, query, send, t]
   );
 
   let body: ReactNode;
@@ -185,6 +235,33 @@ export function MembershipView({
             </p>
           ) : null}
         </form>
+        {invites?.length ? (
+          <div className="flex flex-col gap-1">
+            <h3 className="text-muted-foreground px-3 text-xs font-medium">
+              {t("Pending invites")}
+            </h3>
+            <ul className="flex flex-col">
+              {invites.map((invite) => (
+                <li
+                  className="hover:bg-muted flex items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm"
+                  key={invite.id}
+                >
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate">{invite.email}</span>
+                    <span className="text-muted-foreground truncate text-xs">
+                      {t("Invited by {name}", { name: invite.invitedByName })}
+                    </span>
+                  </div>
+                  <RevokeInviteDialog
+                    invite={invite}
+                    onRevoked={refreshInvites}
+                    url={invitesUrl}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <ul className="flex flex-col">
           {data.map((member) => (
             <li

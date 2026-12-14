@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b65917bc-9738-4a2f-8cae-88bda36413d4",
+  "prevIds": ["b23ec5ff-9a39-458d-904a-18408517f4b1"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "invite", "token"],
+      "writes": [
+        "s|col|public.invite.token",
+        "n|col|public.invite.token",
+        "e|col|public.invite.token"
+      ],
+      "reads": ["n|tbl|public.invite", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invite",
+        "name": "token",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

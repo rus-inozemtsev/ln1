@@ -68,6 +68,14 @@ export interface UserHit {
   userId: string;
 }
 
+/** A workspace's pending invite, as its members see it. */
+export interface PendingInvite {
+  createdAt: string;
+  email: string;
+  id: string;
+  invitedByName: string;
+}
+
 export interface Invite {
   createdAt: string;
   id: string;

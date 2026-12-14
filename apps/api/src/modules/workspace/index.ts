@@ -51,6 +51,20 @@ export const workspaceController = new Elysia({ prefix: "/workspace" })
     { auth: true, body: InviteModel.createBody }
   )
   .get(
+    "/:workspaceId/invite",
+    ({ user, params }) =>
+      InviteService.listForWorkspace(params.workspaceId, user.id),
+    { auth: true }
+  )
+  .delete(
+    "/:workspaceId/invite/:inviteId",
+    async ({ user, params, status }) => {
+      await InviteService.revoke(params.workspaceId, user.id, params.inviteId);
+      return status(204);
+    },
+    { auth: true }
+  )
+  .get(
     "/:workspaceId/user",
     ({ user, params, query }) =>
       WorkspaceService.searchUsers(params.workspaceId, user.id, query.query),

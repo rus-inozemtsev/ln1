@@ -23,6 +23,14 @@ export const invite = pgTable(
       .references(() => workspace.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    // Secret in the emailed link: whoever opens it may take the invite, whatever their account's email.
+    token: text("token")
+      .notNull()
+      .$defaultFn(() =>
+        Buffer.from(crypto.getRandomValues(new Uint8Array(24))).toString(
+          "base64url"
+        )
+      ),
     invitedById: text("invited_by_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),

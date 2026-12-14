@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { status } from "elysia";
 import { db } from "@/db";
@@ -48,11 +48,12 @@ export abstract class InviteService {
         invitedById: userId,
       })
       .onConflictDoNothing()
-      .returning({ id: invite.id });
+      .returning({ id: invite.id, token: invite.token });
     if (!created) {
       throw status(409, "Already invited");
     }
     const url = `/invite/${created.id}`;
+    const link = `${url}?${new URLSearchParams({ token: created.token })}`;
     if (inviteeId) {
       await InviteService.notify(inviteeId, found.title, url);
     }
@@ -70,7 +71,7 @@ export abstract class InviteService {
           ? {
               heading: `Join ${found.title}`,
               paragraphs: [`Hi ${invitee.name}, ${by}`],
-              button: { label: "View invite", url: `${env.appUrl}${url}` },
+              button: { label: "View invite", url: `${env.appUrl}${link}` },
               footnote:
                 "Not interested? Decline it on the invite page, or ignore this email.",
             }
@@ -78,11 +79,11 @@ export abstract class InviteService {
               heading: `Join ${found.title}`,
               paragraphs: [
                 `Hi, ${by}`,
-                `Create an LN1 account with ${email} and confirm it to see the invite.`,
+                "Create an LN1 account to see the invite: any email or Google or GitHub will do.",
               ],
               button: {
                 label: "Sign up and join",
-                url: `${env.appUrl}/signup?${new URLSearchParams({ next: url })}`,
+                url: `${env.appUrl}/signup?${new URLSearchParams({ next: link })}`,
               },
               footnote:
                 "Not interested? Ignore this email: no account is made without you.",
@@ -153,8 +154,11 @@ export abstract class InviteService {
       .orderBy(desc(invite.createdAt));
   }
 
-  /** The invite with what the invitee needs to decide; 404 for anyone but the invitee. */
-  static async get(inviteId: string, userId: string) {
+  /**
+   * The invite with what the invitee needs to decide: for its account, or, while it has none,
+   * for whoever brings the emailed `token`. 404 for anyone else.
+   */
+  static async get(inviteId: string, userId: string, token?: string) {
     const [row] = isUuid(inviteId)
       ? await db
           .select({
@@ -169,27 +173,21 @@ export abstract class InviteService {
           .from(invite)
           .innerJoin(workspace, eq(invite.workspaceId, workspace.id))
           .innerJoin(inviter, eq(invite.invitedById, inviter.id))
-          .where(and(eq(invite.id, inviteId), eq(invite.userId, userId)))
+          .where(
+            and(
+              eq(invite.id, inviteId),
+              or(
+                eq(invite.userId, userId),
+                token
+                  ? and(isNull(invite.userId), eq(invite.token, token))
+                  : undefined
+              )
+            )
+          )
           .limit(1)
       : [];
     if (!row) {
-      const [waiting] = isUuid(inviteId)
-        ? await db
-            .select({ id: invite.id })
-            .from(invite)
-            .innerJoin(userTable, eq(userTable.email, invite.email))
-            .where(
-              and(
-                eq(invite.id, inviteId),
-                eq(userTable.id, userId),
-                isNull(invite.userId)
-              )
-            )
-            .limit(1)
-        : [];
-      throw waiting
-        ? status(403, "Confirm your email first")
-        : status(404, "Not Found");
+      throw status(404, "Not Found");
     }
     const [members] = await db
       .select({ count: count() })
@@ -199,8 +197,8 @@ export abstract class InviteService {
   }
 
   /** Makes the invitee an `admin` of the workspace and deletes the invite. */
-  static async accept(inviteId: string, userId: string) {
-    const found = await InviteService.get(inviteId, userId);
+  static async accept(inviteId: string, userId: string, token?: string) {
+    const found = await InviteService.get(inviteId, userId, token);
     await db.transaction(async (tx) => {
       await tx
         .insert(workspaceMembership)
@@ -211,8 +209,41 @@ export abstract class InviteService {
     return { workspaceId: found.workspaceId };
   }
 
-  static async decline(inviteId: string, userId: string) {
-    const found = await InviteService.get(inviteId, userId);
+  static async decline(inviteId: string, userId: string, token?: string) {
+    const found = await InviteService.get(inviteId, userId, token);
     await db.delete(invite).where(eq(invite.id, found.id));
+  }
+
+  /** The workspace's pending invites, for its members; the token stays out. */
+  static async listForWorkspace(workspaceId: string, userId: string) {
+    const found = await WorkspaceService.find(workspaceId, userId);
+    return db
+      .select({
+        id: invite.id,
+        email: invite.email,
+        createdAt: invite.createdAt,
+        invitedByName: inviter.name,
+      })
+      .from(invite)
+      .innerJoin(inviter, eq(invite.invitedById, inviter.id))
+      .where(eq(invite.workspaceId, found.id))
+      .orderBy(desc(invite.createdAt));
+  }
+
+  /** Any member withdraws an invite; its notification goes with it. */
+  static async revoke(workspaceId: string, userId: string, inviteId: string) {
+    const found = await WorkspaceService.find(workspaceId, userId);
+    const [deleted] = isUuid(inviteId)
+      ? await db
+          .delete(invite)
+          .where(and(eq(invite.id, inviteId), eq(invite.workspaceId, found.id)))
+          .returning({ id: invite.id })
+      : [];
+    if (!deleted) {
+      throw status(404, "Not Found");
+    }
+    await db
+      .delete(notification)
+      .where(eq(notification.url, `/invite/${deleted.id}`));
   }
 }

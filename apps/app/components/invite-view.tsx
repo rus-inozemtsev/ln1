@@ -1,9 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { use, useCallback, useState } from "react";
 import { mutate } from "swr";
-import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,7 +28,10 @@ export function InviteView({
   const t = useT();
   const send = useSend();
   const router = useRouter();
-  const { data, error } = useApi<Invite>(`/api/invite/${inviteId}`);
+  // The emailed link carries `token`, which lets an account with another email take the invite.
+  const token = useSearchParams().get("token");
+  const query = token ? `?${new URLSearchParams({ token })}` : "";
+  const { data, error } = useApi<Invite>(`/api/invite/${inviteId}${query}`);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -37,7 +39,10 @@ export function InviteView({
     async (action: "accept" | "decline") => {
       setPending(true);
       setFailed(false);
-      const res = await send("POST", `/api/invite/${inviteId}/${action}`);
+      const res = await send(
+        "POST",
+        `/api/invite/${inviteId}/${action}${query}`
+      );
       if (!res?.ok) {
         setPending(false);
         setFailed(true);
@@ -50,18 +55,11 @@ export function InviteView({
           : "/"
       );
     },
-    [inviteId, router, send]
+    [inviteId, query, router, send]
   );
   const accept = useCallback(() => answer("accept"), [answer]);
   const decline = useCallback(() => answer("decline"), [answer]);
 
-  if (error?.status === 403) {
-    return (
-      <PageStatus>
-        {t("Confirm your email to see this invite: open the link we sent you.")}
-      </PageStatus>
-    );
-  }
   if (error || !data) {
     return (
       <QueryStatus

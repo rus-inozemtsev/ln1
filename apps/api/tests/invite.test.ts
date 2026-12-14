@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { as, createUser } from "@tests/support";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { user } from "@/db/tables";
+import { invite, user } from "@/db/tables";
 import { InviteService } from "@/modules/invite/service";
 
 async function emailOf(id: string) {
@@ -97,6 +97,9 @@ test("an email without an account waits for a verified sign-up", async () => {
   const created = (await owner("POST", `/workspace/${ws.id}/invite`, { email }))
     .json;
   expect(created.userId).toBeNull();
+  expect((await owner("GET", `/workspace/${ws.id}/invite`)).json).toEqual([
+    expect.objectContaining({ id: created.id, email, invitedByName: "Owner" }),
+  ]);
 
   const now = new Date();
   const account = {
@@ -110,7 +113,7 @@ test("an email without an account waits for a verified sign-up", async () => {
   await db.insert(user).values(account);
   const newcomer = as(account.id);
   await InviteService.claim(account);
-  expect((await newcomer("GET", `/invite/${created.id}`)).status).toBe(403);
+  expect((await newcomer("GET", `/invite/${created.id}`)).status).toBe(404);
 
   await InviteService.claim({ ...account, emailVerified: true });
   expect((await newcomer("GET", "/notification")).json[0]).toMatchObject({
@@ -120,4 +123,48 @@ test("an email without an account waits for a verified sign-up", async () => {
   expect((await newcomer("POST", `/invite/${created.id}/accept`)).json).toEqual(
     { workspaceId: ws.id }
   );
+});
+
+test("the emailed token lets an account with another email take the invite", async () => {
+  const ws = (await owner("POST", "/workspace", { title: "Delta" })).json;
+  const created = (
+    await owner("POST", `/workspace/${ws.id}/invite`, {
+      email: `${Bun.randomUUIDv7()}@example.com`,
+    })
+  ).json;
+  const [row] = await db
+    .select({ token: invite.token })
+    .from(invite)
+    .where(eq(invite.id, created.id));
+  const other = as(await createUser("Other"));
+  expect((await other("GET", `/invite/${created.id}`)).status).toBe(404);
+  expect((await other("GET", `/invite/${created.id}?token=wrong`)).status).toBe(
+    404
+  );
+  expect(
+    (await other("POST", `/invite/${created.id}/accept?token=${row?.token}`))
+      .json
+  ).toEqual({ workspaceId: ws.id });
+});
+
+test("a member revokes an invite and its notification", async () => {
+  const ws = (await owner("POST", "/workspace", { title: "Epsilon" })).json;
+  const created = (
+    await owner("POST", `/workspace/${ws.id}/invite`, {
+      email: await emailOf(inviteeId),
+    })
+  ).json;
+  expect(
+    (await stranger("DELETE", `/workspace/${ws.id}/invite/${created.id}`))
+      .status
+  ).toBe(404);
+  expect(
+    (await owner("DELETE", `/workspace/${ws.id}/invite/${created.id}`)).status
+  ).toBe(204);
+  expect((await owner("GET", `/workspace/${ws.id}/invite`)).json).toEqual([]);
+  expect((await invitee("GET", `/invite/${created.id}`)).status).toBe(404);
+  const urls = (await invitee("GET", "/notification")).json.map(
+    (n: { url: string }) => n.url
+  );
+  expect(urls).not.toContain(`/invite/${created.id}`);
 });
