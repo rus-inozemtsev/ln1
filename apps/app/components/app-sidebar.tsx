@@ -149,12 +149,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         />
       </SidebarHeader>
       <SidebarContent>
-        {personal.length > 0 && (
-          <NavMain items={personal} label={t("Personal")} />
-        )}
-        {navMain.length > 0 && (
-          <NavMain items={navMain} label={t("Workspace")} />
-        )}
+        {personal.length > 0 && <NavMain items={personal} />}
+        {navMain.length > 0 && <NavMain items={navMain} />}
         {teams.length > 0 && <NavMain items={teams} label={t("Teams")} />}
       </SidebarContent>
       <SidebarFooter>
