@@ -280,4 +280,5 @@ export const ru: Record<string, string> = {
   Resend: "Отправить снова",
   Sent: "Отправлено",
   "Could not send, retry": "Не отправилось, повторить",
+  "Resend in a minute": "Повторить можно через минуту",
 };

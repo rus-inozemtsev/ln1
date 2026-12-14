@@ -34,6 +34,10 @@ export const invite = pgTable(
     invitedById: text("invited_by_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    // When the invite email last went out; resending waits a minute after it.
+    sentAt: timestamp("sent_at", { withTimezone: true })
+      .$defaultFn(() => new Date())
+      .notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .notNull(),

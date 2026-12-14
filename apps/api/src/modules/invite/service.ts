@@ -1,4 +1,4 @@
-import { and, count, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { status } from "elysia";
 import { db } from "@/db";
@@ -17,6 +17,7 @@ import { sendEmail } from "@/lib/send-email";
 import { WorkspaceService } from "@/modules/workspace/service";
 
 const inviter = alias(userTable, "inviter");
+const RESEND_AFTER_MS = 60_000;
 
 export abstract class InviteService {
   /**
@@ -119,17 +120,29 @@ export abstract class InviteService {
     );
   }
 
-  /** Any member sends a pending invite's email again; 502 when the email fails. */
+  /** Any member sends a pending invite's email again, once a minute at most; 502 when the email fails. */
   static async resend(workspaceId: string, userId: string, inviteId: string) {
     const found = await WorkspaceService.find(workspaceId, userId);
-    const [row] = isUuid(inviteId)
-      ? await db
-          .select({ id: invite.id })
-          .from(invite)
-          .where(and(eq(invite.id, inviteId), eq(invite.workspaceId, found.id)))
-      : [];
-    if (!row) {
+    if (!isUuid(inviteId)) {
       throw status(404, "Not Found");
+    }
+    const mine = and(eq(invite.id, inviteId), eq(invite.workspaceId, found.id));
+    // One update both checks and takes the minute, so two clicks at once send one email.
+    const [row] = await db
+      .update(invite)
+      .set({ sentAt: new Date() })
+      .where(
+        and(mine, lt(invite.sentAt, new Date(Date.now() - RESEND_AFTER_MS)))
+      )
+      .returning({ id: invite.id });
+    if (!row) {
+      const [exists] = await db
+        .select({ id: invite.id })
+        .from(invite)
+        .where(mine);
+      throw exists
+        ? status(429, "Wait a minute before resending")
+        : status(404, "Not Found");
     }
     await InviteService.sendInviteEmail(row.id).catch((error) => {
       console.error("Invite email failed:", error);

@@ -86,22 +86,27 @@ function RemoveMemberDialog({
   );
 }
 
-/** Sends a pending invite's email again; says "Sent" after, or that it failed. */
+/** Sends a pending invite's email again, once a minute at most; says "Sent" after, or why not. */
 function ResendInviteButton({ url }: { url: string }) {
   const send = useSend();
   const t = useT();
-  const [state, setState] = useState<"idle" | "pending" | "sent" | "failed">(
-    "idle"
-  );
+  const [state, setState] = useState<
+    "idle" | "pending" | "sent" | "wait" | "failed"
+  >("idle");
   const onClick = useCallback(async () => {
     setState("pending");
     const res = await send("POST", `${url}/resend`);
-    setState(res?.ok ? "sent" : "failed");
+    if (res?.ok) {
+      setState("sent");
+    } else {
+      setState(res?.status === 429 ? "wait" : "failed");
+    }
   }, [send, url]);
   const labels = {
     idle: "Resend",
     pending: "Sending…",
     sent: "Sent",
+    wait: "Resend in a minute",
     failed: "Could not send, retry",
   };
 

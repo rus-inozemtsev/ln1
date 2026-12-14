@@ -17,7 +17,7 @@ Schema: [invite.ts](../apps/api/src/db/schema/invite.ts).
 - A user with no workspace and a pending invite joins it right away, no "create workspace" step.
 - One pending invite per email and workspace.
 - Members see pending invites under the form.
-- Resend: sends the same invite email again.
+- Resend: sends the same invite email again, at most once a minute per invite.
 - Revoke: after a confirmation.
 - Revoking deletes the invite and its notification; the link stops working.
 

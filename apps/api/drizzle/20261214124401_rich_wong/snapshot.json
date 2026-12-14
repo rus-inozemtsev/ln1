@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2d2af96c-9fe1-4364-9cdf-fc88179b9573",
+  "prevIds": ["b65917bc-9738-4a2f-8cae-88bda36413d4"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "invite", "sent_at"],
+      "writes": [
+        "s|col|public.invite.sent_at",
+        "n|col|public.invite.sent_at",
+        "e|col|public.invite.sent_at"
+      ],
+      "reads": ["n|tbl|public.invite", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "invite",
+        "name": "sent_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

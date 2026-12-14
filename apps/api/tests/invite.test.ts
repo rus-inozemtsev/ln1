@@ -162,10 +162,15 @@ test("a member resends and revokes an invite", async () => {
     (await stranger("POST", `/workspace/${ws.id}/invite/${created.id}/resend`))
       .status
   ).toBe(404);
-  expect(
-    (await owner("POST", `/workspace/${ws.id}/invite/${created.id}/resend`))
-      .status
-  ).toBe(204);
+  const resend = () =>
+    owner("POST", `/workspace/${ws.id}/invite/${created.id}/resend`);
+  expect((await resend()).status).toBe(429);
+  await db
+    .update(invite)
+    .set({ sentAt: new Date(Date.now() - 61_000) })
+    .where(eq(invite.id, created.id));
+  expect((await resend()).status).toBe(204);
+  expect((await resend()).status).toBe(429);
   expect(
     (await owner("DELETE", `/workspace/${ws.id}/invite/${created.id}`)).status
   ).toBe(204);
