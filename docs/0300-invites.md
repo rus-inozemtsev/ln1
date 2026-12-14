@@ -2,15 +2,15 @@
 
 Schema: [invite.ts](../apps/api/src/db/schema/invite.ts).
 
-- Any member invites on `/{workspaceId}/settings`, Members.
+- Any member invites from the workspace settings, Members section.
 - Typing 2+ characters of an email or name lists matching users who are not members yet.
 - Any email can be invited, with or without an account.
 - Has a verified account: notification + email.
-- No account: email links to sign-up, then back to the invite.
-- The email link carries a secret `token`: whoever opens it takes the invite, with any account (email, Google, GitHub).
+- No account: the email leads to sign-up, then back to the invite.
+- The email link carries a secret token: whoever opens it takes the invite, with any account (email, Google, GitHub).
 - Without the token, an invite binds to an account only once that account's email is verified.
-- `/invite/{inviteId}` shows the workspace, who invited, member count, Decline and Accept.
-- Only the invitee or the token holder can open it; others get 404.
+- The invite page shows the workspace, who invited, member count, Decline and Accept.
+- Only the invitee or the token holder can open it; others see nothing.
 - Signed out: sign in or sign up, then back to the invite.
 - Accept: `admin` membership, invite deleted.
 - Decline: invite deleted.
