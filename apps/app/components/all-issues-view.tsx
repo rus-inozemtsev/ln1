@@ -39,7 +39,7 @@ export function AllIssuesView({
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader crumbs={[{ title: t("All issues") }]} />
+      <PageHeader crumbs={[{ title: t("Issues") }]} />
       {body}
     </div>
   );
