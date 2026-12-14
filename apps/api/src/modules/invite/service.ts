@@ -120,7 +120,7 @@ export abstract class InviteService {
     );
   }
 
-  /** Any member sends a pending invite's email again, once a minute at most; 502 when the email fails. */
+  /** Any member sends a pending invite's email again, once a minute at most; 502 when the email fails, which lifts the wait. */
   static async resend(workspaceId: string, userId: string, inviteId: string) {
     const found = await WorkspaceService.find(workspaceId, userId);
     if (!isUuid(inviteId)) {
@@ -144,8 +144,13 @@ export abstract class InviteService {
         ? status(429, "Wait a minute before resending")
         : status(404, "Not Found");
     }
-    await InviteService.sendInviteEmail(row.id).catch((error) => {
+    await InviteService.sendInviteEmail(row.id).catch(async (error) => {
       console.error("Invite email failed:", error);
+      // Nothing went out, so the next click may try again at once.
+      await db
+        .update(invite)
+        .set({ sentAt: new Date(0) })
+        .where(eq(invite.id, row.id));
       throw status(502, "Could not send the email");
     });
   }

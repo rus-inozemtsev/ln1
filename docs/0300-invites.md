@@ -18,6 +18,7 @@ Schema: [invite.ts](../apps/api/src/db/schema/invite.ts).
 - One pending invite per email and workspace.
 - Members see pending invites under the form.
 - Resend: sends the same invite email again, at most once a minute per invite.
+- A failed email lifts the wait.
 - Revoke: after a confirmation.
 - Revoking deletes the invite and its notification; the link stops working.
 
