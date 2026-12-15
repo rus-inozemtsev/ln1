@@ -610,6 +610,9 @@ export function AnnotationEditor({
           setDraft({ type: "highlight", ...box0 });
           break;
         case "text":
+          // The text box takes focus during this press; without this the browser then moves focus to where
+          // the press landed, the box blurs empty and the text is dropped.
+          e.evt.preventDefault();
           dispatch({
             type: "add",
             shape: {

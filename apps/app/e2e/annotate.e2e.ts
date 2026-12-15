@@ -5,6 +5,7 @@ const password = process.env.E2E_PASSWORD;
 // The UI may be in English or Russian.
 const ANNOTATE = /Annotate|Аннотировать/u;
 const SAVE = /^(?:Save|Сохранить)$/u;
+const TEXT_TOOL = /^(?:Text|Текст)$/u;
 
 test("an image in a document is annotated, saved and shown over the original", async ({
   page,
@@ -109,6 +110,12 @@ test("an image in a document is annotated, saved and shown over the original", a
     });
     await page.mouse.up();
 
+    // A text: pick the tool, click where it goes, type, then click away to finish.
+    await dialog.getByRole("button", { name: TEXT_TOOL }).click();
+    await page.mouse.click(box.x + box.width * 0.1, box.y + box.height * 0.15);
+    await page.keyboard.type("Hello e2e");
+    await page.mouse.click(box.x + box.width * 0.9, box.y + box.height * 0.9);
+
     await dialog.getByRole("button", { name: SAVE }).click();
     await expect(dialog).toBeHidden();
 
@@ -124,8 +131,10 @@ test("an image in a document is annotated, saved and shown over the original", a
         return ((await doc.json()) as { content: string | null }).content ?? "";
       })
       .toContain("#annotation=");
+    await expect(page.locator("svg text")).toHaveText("Hello e2e");
     await page.reload();
     await expect(page.locator("svg line")).toHaveCount(1);
+    await expect(page.locator("svg text")).toHaveText("Hello e2e");
     expect(errors).toEqual([]);
   } finally {
     await page.request.delete(
