@@ -77,28 +77,3 @@ erDiagram
   Workspace |o--o{ Notification : has
   Team |o--o{ Notification : has
 ```
-
-## Missing compared to Linear
-
-- [ ] Comment threaded replies and reactions
-- [x] File uploads in descriptions and comments
-- [ ] Attachment: external link on an issue (PR, URL)
-- [x] Project: workspace-level, many teams, lead; one project per issue
-- [ ] Project status, dates, deletion
-- [ ] Project milestone and project update
-- [ ] Label: workspace or team, many per issue
-- [ ] Team membership
-- [ ] Team key and issue number (ENG-123)
-- [ ] Status type (triage, backlog, unstarted, started, completed, canceled), color; issue always has a status
-- [ ] Issue priority, estimate, due date
-- [ ] Sub-issues
-- [ ] Cycle
-- [ ] Issue relation: blocks, related, duplicate
-- [ ] Issue history
-- [ ] Initiative
-- [x] Document: in nested folders, workspace or personal
-- [x] Notification: issue created, comment added; sent to the whole workspace
-- [x] Telegram chat: one per workspace and per team
-- [ ] Favorite
-- [ ] Custom view
-- [ ] Template
