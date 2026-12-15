@@ -560,12 +560,12 @@ export function AnnotationEditor({
         e.preventDefault();
         remove(k.selectedId);
       } else if (e.key === "Escape") {
-        setSelectedId(null);
+        onCancel();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo, remove]);
+  }, [undo, redo, remove, onCancel]);
 
   const pointer = useCallback(() => {
     const p = stageRef.current?.getRelativePointerPosition();

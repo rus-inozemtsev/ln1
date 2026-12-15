@@ -135,6 +135,14 @@ test("an image in a document is annotated, saved and shown over the original", a
     await page.reload();
     await expect(page.locator("svg line")).toHaveCount(1);
     await expect(page.locator("svg text")).toHaveText("Hello e2e");
+
+    // Escape closes the editor without saving.
+    await image.hover();
+    await annotate.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(page.locator("svg line")).toHaveCount(1);
     expect(errors).toEqual([]);
   } finally {
     await page.request.delete(
