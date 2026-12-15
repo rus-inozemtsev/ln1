@@ -8,7 +8,26 @@ import { api } from "@/modules";
 import { mcpController } from "@/modules/mcp";
 import { telegramBotController } from "@/modules/telegram";
 
+// Request start times, for the duration in the response log line.
+const started = new WeakMap<Request, number>();
+
 const app = new Elysia()
+  .onRequest(({ request }) => {
+    started.set(request, performance.now());
+    const { pathname } = new URL(request.url);
+    console.log(
+      `→ ${request.method} ${pathname} len=${request.headers.get("content-length") ?? "-"}`
+    );
+  })
+  .onAfterResponse({ as: "global" }, ({ request, set }) => {
+    const ms = Math.round(performance.now() - (started.get(request) ?? 0));
+    const { pathname } = new URL(request.url);
+    console.log(`← ${set.status} ${request.method} ${pathname} ${ms}ms`);
+  })
+  .onError({ as: "global" }, ({ request, code, error }) => {
+    const { pathname } = new URL(request.url);
+    console.error(`✗ ${request.method} ${pathname} ${code}`, error);
+  })
   .use(
     openapi({
       documentation: {

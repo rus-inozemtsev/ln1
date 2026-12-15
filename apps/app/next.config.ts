@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
     .map((origin) => origin.trim())
     .filter(Boolean),
   experimental: {
+    // `proxy.ts` sees /api requests (to log them), and Next buffers their bodies up to this size.
+    proxyClientMaxBodySize: "100mb",
     agentFeedback: true,
   },
   cacheComponents: true,

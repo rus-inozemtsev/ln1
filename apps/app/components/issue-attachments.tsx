@@ -60,8 +60,19 @@ export function IssueAttachments({
     for (const file of pending ?? []) {
       body.append("files", file);
     }
+    const files = (pending ?? []).map(
+      (f) => `${f.name} ${f.size}B ${f.type || "-"}`
+    );
+    const startedAt = performance.now();
+    console.info("[attach] POST", url, files);
     const res = await send("POST", url, body);
+    console.info(
+      "[attach]",
+      res ? res.status : "network error",
+      `${Math.round(performance.now() - startedAt)}ms`
+    );
     if (!res?.ok) {
+      console.error("[attach] failed", await res?.clone().text());
       return res?.status === 422
         ? t("Each file must be at most 10 MB")
         : t("Could not upload files");

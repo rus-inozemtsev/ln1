@@ -20,13 +20,22 @@ export abstract class FileService {
   static async upload(workspaceId: string, userId: string, file: File) {
     const found = await WorkspaceService.find(workspaceId, userId);
     const fileId = Bun.randomUUIDv7();
-    await s3.write(`${found.id}/${fileId}`, file, {
-      type: file.type || "application/octet-stream",
-      // Images render inline; anything else downloads under its original name.
-      contentDisposition: file.type.startsWith("image/")
-        ? "inline"
-        : `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`,
-    });
+    const what = `${found.id}/${fileId} "${file.name}" ${file.size}B ${file.type || "-"}`;
+    const t = performance.now();
+    console.log(`s3 write start ${what}`);
+    await s3
+      .write(`${found.id}/${fileId}`, file, {
+        type: file.type || "application/octet-stream",
+        // Images render inline; anything else downloads under its original name.
+        contentDisposition: file.type.startsWith("image/")
+          ? "inline"
+          : `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`,
+      })
+      .catch((err: unknown) => {
+        console.error(`s3 write failed ${what}`, err);
+        throw err;
+      });
+    console.log(`s3 write done ${what} ${Math.round(performance.now() - t)}ms`);
     return { id: fileId, url: `/api/workspace/${found.id}/file/${fileId}` };
   }
 
