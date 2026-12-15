@@ -559,13 +559,11 @@ export function AnnotationEditor({
       ) {
         e.preventDefault();
         remove(k.selectedId);
-      } else if (e.key === "Escape") {
-        onCancel();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo, remove, onCancel]);
+  }, [undo, redo, remove]);
 
   const pointer = useCallback(() => {
     const p = stageRef.current?.getRelativePointerPosition();
@@ -688,6 +686,8 @@ export function AnnotationEditor({
   const textKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
       if (e.key === "Escape") {
+        // Escape here only finishes the text; the dialog would close on it otherwise.
+        e.stopPropagation();
         e.currentTarget.blur();
       }
     },

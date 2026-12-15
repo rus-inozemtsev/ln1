@@ -110,11 +110,12 @@ test("an image in a document is annotated, saved and shown over the original", a
     });
     await page.mouse.up();
 
-    // A text: pick the tool, click where it goes, type, then click away to finish.
+    // A text: pick the tool, click where it goes, type, then Escape finishes it and keeps the editor open.
     await dialog.getByRole("button", { name: TEXT_TOOL }).click();
     await page.mouse.click(box.x + box.width * 0.1, box.y + box.height * 0.15);
     await page.keyboard.type("Hello e2e");
-    await page.mouse.click(box.x + box.width * 0.9, box.y + box.height * 0.9);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeVisible();
 
     await dialog.getByRole("button", { name: SAVE }).click();
     await expect(dialog).toBeHidden();

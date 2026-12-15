@@ -38,6 +38,14 @@ function AnnotatedImage(props: Props) {
   const [open, setOpen] = useState(false);
   const openEditor = useCallback(() => setOpen(true), []);
   const closeEditor = useCallback(() => setOpen(false), []);
+  // Escape closes without saving; a click outside does nothing, so a stray one keeps the drawing.
+  const changeOpen = useCallback<
+    NonNullable<ComponentProps<typeof Dialog>["onOpenChange"]>
+  >((next, details) => {
+    if (!next && details.reason === "escape-key") {
+      setOpen(false);
+    }
+  }, []);
   const { block, editor } = props;
   const { url } = block.props;
   const upload = parseImageUrl(url);
@@ -92,8 +100,7 @@ function AnnotatedImage(props: Props) {
           {t("Annotate")}
         </Button>
       ) : null}
-      {/* Only Save and Cancel close it, so a stray Escape or click outside keeps the drawing. */}
-      <Dialog open={open}>
+      <Dialog onOpenChange={changeOpen} open={open}>
         <DialogContent
           className="flex h-[calc(100dvh-2rem)] flex-col sm:max-w-[calc(100vw-2rem)]"
           showCloseButton={false}
