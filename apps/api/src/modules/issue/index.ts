@@ -71,4 +71,42 @@ export const issueController = new Elysia({
         body.body
       ),
     { auth: true, body: IssueModel.commentBody }
+  )
+
+  .get(
+    "/:issueId/attachment",
+    ({ user, params }) =>
+      IssueService.listAttachments(
+        params.workspaceId,
+        params.teamId,
+        params.issueId,
+        user.id
+      ),
+    { auth: true }
+  )
+  .post(
+    "/:issueId/attachment",
+    ({ user, params, body }) =>
+      IssueService.addAttachments(
+        params.workspaceId,
+        params.teamId,
+        params.issueId,
+        user.id,
+        body.files
+      ),
+    { auth: true, body: IssueModel.attachmentBody }
+  )
+  .delete(
+    "/:issueId/attachment/:attachmentId",
+    async ({ user, params, status }) => {
+      await IssueService.removeAttachment(
+        params.workspaceId,
+        params.teamId,
+        params.issueId,
+        params.attachmentId,
+        user.id
+      );
+      return status(204);
+    },
+    { auth: true }
   );

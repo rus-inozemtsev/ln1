@@ -27,7 +27,7 @@ export abstract class FileService {
         ? "inline"
         : `attachment; filename*=UTF-8''${encodeURIComponent(file.name)}`,
     });
-    return { url: `/api/workspace/${found.id}/file/${fileId}` };
+    return { id: fileId, url: `/api/workspace/${found.id}/file/${fileId}` };
   }
 
   static async get(workspaceId: string, fileId: string, userId: string) {

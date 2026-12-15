@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { status } from "elysia";
 import { db } from "@/db";
-import { comment, issue, user as userTable } from "@/db/tables";
+import { attachment, comment, issue, user as userTable } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
@@ -295,5 +295,69 @@ export abstract class IssueService {
       .where(eq(userTable.id, userId))
       .limit(1);
     return { ...created, userId, userName: author?.name ?? "" };
+  }
+
+  static async listAttachments(
+    workspaceId: string,
+    teamId: string,
+    issueId: string,
+    userId: string
+  ) {
+    const found = await findIssue(workspaceId, teamId, issueId, userId);
+    return db
+      .select({
+        id: attachment.id,
+        name: attachment.name,
+        size: attachment.size,
+        createdAt: attachment.createdAt,
+      })
+      .from(attachment)
+      .where(eq(attachment.issueId, found.id))
+      .orderBy(asc(attachment.createdAt), asc(attachment.id));
+  }
+
+  static async addAttachments(
+    workspaceId: string,
+    teamId: string,
+    issueId: string,
+    userId: string,
+    files: File[]
+  ) {
+    const found = await findIssue(workspaceId, teamId, issueId, userId);
+    const uploaded = await Promise.all(
+      files.map(async (file) => ({
+        id: (await FileService.upload(workspaceId, userId, file)).id,
+        issueId: found.id,
+        userId,
+        name: file.name,
+        size: file.size,
+      }))
+    );
+    return db.insert(attachment).values(uploaded).returning({
+      id: attachment.id,
+      name: attachment.name,
+      size: attachment.size,
+      createdAt: attachment.createdAt,
+    });
+  }
+
+  static async removeAttachment(
+    workspaceId: string,
+    teamId: string,
+    issueId: string,
+    attachmentId: string,
+    userId: string
+  ) {
+    const found = await findIssue(workspaceId, teamId, issueId, userId);
+    const [removed] = await db
+      .delete(attachment)
+      .where(
+        and(eq(attachment.id, attachmentId), eq(attachment.issueId, found.id))
+      )
+      .returning({ id: attachment.id });
+    if (!removed) {
+      throw status(404, "Not Found");
+    }
+    await FileService.remove(workspaceId, removed.id, userId);
   }
 }

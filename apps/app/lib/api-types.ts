@@ -89,6 +89,13 @@ export interface Invite {
   workspaceTitle: string;
 }
 
+export interface Attachment {
+  createdAt: string;
+  id: string;
+  name: string;
+  size: number;
+}
+
 export interface Comment {
   body: string;
   createdAt: string;

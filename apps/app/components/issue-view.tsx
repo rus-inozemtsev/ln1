@@ -1,7 +1,8 @@
 "use client";
 
 import type { ChangeEvent } from "react";
-import { use, useCallback, useId, useState } from "react";
+import { use, useCallback, useEffect, useId, useState } from "react";
+import { fileKey, IssueAttachments } from "@/components/issue-attachments";
 import { IssueComments } from "@/components/issue-comments";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { MemberPicker } from "@/components/member-picker";
@@ -73,6 +74,57 @@ function IssueEditor({
   const [saveError, setSaveError] = useState<string | null>(null);
   const assigneeId = useId();
   const projectId = useId();
+  // Files waiting in the attach modal; null = modal closed.
+  const [pending, setPending] = useState<File[] | null>(null);
+
+  const addPending = useCallback(
+    (files: File[]) =>
+      setPending((prev) => {
+        const all = new Map((prev ?? []).map((f) => [fileKey(f), f]));
+        for (const f of files) {
+          all.set(fileKey(f), f);
+        }
+        return [...all.values()];
+      }),
+    []
+  );
+  const onAttachOpenChange = useCallback(
+    (open: boolean) => setPending((prev) => (open ? (prev ?? []) : null)),
+    []
+  );
+
+  // On the whole page, before the editors see it: images dropped into an editor stay inline there,
+  // any other dropped file (and any while the modal is open) goes to the attach modal.
+  const modalOpen = pending !== null;
+  useEffect(() => {
+    const onDragOver = (e: DragEvent) => {
+      // Without this the browser opens a file dropped outside an editor.
+      if (e.dataTransfer?.types.includes("Files")) {
+        e.preventDefault();
+      }
+    };
+    const onDrop = (e: DragEvent) => {
+      const files = [...(e.dataTransfer?.files ?? [])];
+      if (files.length === 0) {
+        return;
+      }
+      const inEditor =
+        e.target instanceof Element && e.target.closest(".bn-editor");
+      const images = files.every((f) => f.type.startsWith("image/"));
+      if (!modalOpen && inEditor && images) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      addPending(files);
+    };
+    document.addEventListener("dragover", onDragOver);
+    document.addEventListener("drop", onDrop, true);
+    return () => {
+      document.removeEventListener("dragover", onDragOver);
+      document.removeEventListener("drop", onDrop, true);
+    };
+  }, [addPending, modalOpen]);
 
   // PATCH changes only the fields sent.
   const save = useCallback(
@@ -146,6 +198,13 @@ function IssueEditor({
           onChange={description.onChange}
         />
       </div>
+      <IssueAttachments
+        onAdd={addPending}
+        onOpenChange={onAttachOpenChange}
+        pending={pending}
+        url={`${issueUrl}/attachment`}
+        workspaceId={workspaceId}
+      />
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
         {statuses ? (
           <label className="text-muted-foreground flex items-center gap-2 text-sm">

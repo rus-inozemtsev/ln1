@@ -27,6 +27,13 @@ An issue is a task in a team. It has a title, a Markdown description, an optiona
 - Issues have an order within their team, shared by the team's list and board. A new issue goes last.
 - Files pasted or dropped into a description or a comment are stored in RustFS (S3-compatible storage); the Markdown keeps only a link. Only workspace members can open the file. A file whose link is removed from a description is deleted.
 
+## Attachment
+
+An attachment is a file attached to an issue, listed under its description. It is stored in RustFS like the files in a description; only workspace members can open it. Removing an attachment deletes the file.
+
+- Files are attached from a modal: picked, or dragged onto the issue page. Images dropped into a description or a comment stay inline there; any other dropped file opens the modal.
+- Each file is at most 10 MB.
+
 ## Comment
 
 A comment is a Markdown message on an issue by a user, listed oldest first.
@@ -64,6 +71,8 @@ erDiagram
   User ||--o{ Issue : creates
   User |o--o{ Issue : "assigned to"
   Issue ||--o{ Comment : has
+  Issue ||--o{ Attachment : has
+  User ||--o{ Attachment : uploads
   User ||--o{ Comment : writes
   Workspace |o--o{ Folder : has
   User |o--o{ Folder : "owns personally"

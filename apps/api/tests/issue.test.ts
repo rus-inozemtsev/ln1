@@ -42,3 +42,21 @@ test("an issue is created, edited, moved on the board and commented", async () =
   );
   expect((await api("GET", `${path}/${Bun.randomUUIDv7()}`)).status).toBe(404);
 });
+
+// Storage is not reached: every case here stops before it.
+test("attachments are listed and removed only within the issue", async () => {
+  const ws = (await api("POST", "/workspace", { title: "WS" })).json;
+  const team = (
+    await api("POST", `/workspace/${ws.id}/team`, { title: "Team" })
+  ).json;
+  const path = `/workspace/${ws.id}/team/${team.id}/issue`;
+  const issue = (await api("POST", path, { title: "Bug" })).json;
+  const attachments = `${path}/${issue.id}/attachment`;
+
+  expect((await api("GET", attachments)).json).toEqual([]);
+  expect((await as(await createUser())("GET", attachments)).status).toBe(404);
+  expect(
+    (await api("DELETE", `${attachments}/${Bun.randomUUIDv7()}`)).status
+  ).toBe(404);
+  expect((await api("POST", attachments)).status).toBe(422);
+});

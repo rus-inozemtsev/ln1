@@ -22,6 +22,9 @@ export const IssueModel = {
     ids: t.Array(t.String()),
   }),
   commentBody: t.Object({ body: t.String({ minLength: 1 }) }),
+  attachmentBody: t.Object({
+    files: t.Files({ maxSize: "10m", minItems: 1 }),
+  }),
 } as const;
 
 export type IssueModel = {
