@@ -231,11 +231,7 @@ export abstract class IssueService {
       throw status(404, "Not Found");
     }
     if (description !== undefined) {
-      await FileService.removeUnlinked(
-        workspaceId,
-        before.description,
-        description
-      );
+      FileService.removeUnlinked(workspaceId, before.description, description);
     }
     return updated;
   }

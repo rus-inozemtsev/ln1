@@ -1,5 +1,8 @@
 import { s3 } from "bun";
+import { like } from "drizzle-orm";
 import { status } from "elysia";
+import { db } from "@/db";
+import { comment, document, issue } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { WorkspaceService } from "@/modules/workspace/service";
 
@@ -14,6 +17,9 @@ function linkedFileIds(workspaceId: string, markdown: string | null) {
     Array.from(markdown?.matchAll(re) ?? [], (m) => m[0].slice(-36))
   );
 }
+
+/** How long an unlinked upload waits before deletion, so undo or cut-and-paste can bring its link back. */
+const UNLINKED_GRACE_MS = 60 * 60 * 1000;
 
 /** Uploads are stored in RustFS (Bun's `s3` reads the `S3_*` env) as `<workspaceId>/<fileId>`. */
 export abstract class FileService {
@@ -72,17 +78,52 @@ export abstract class FileService {
     await s3.delete(`${found.id}/${fileId}`);
   }
 
-  /** Deletes the uploads `before` linked and `after` no longer does. */
-  static async removeUnlinked(
+  /** Schedules deletion of the uploads `before` linked and `after` no longer does. */
+  static removeUnlinked(
     workspaceId: string,
     before: string | null,
     after: string | null
   ) {
-    // shortcut: a file also linked from another issue or a comment is deleted too; track references in the DB if that matters.
     const kept = linkedFileIds(workspaceId, after);
-    const removed = [...linkedFileIds(workspaceId, before)].filter(
-      (id) => !kept.has(id)
-    );
-    await Promise.all(removed.map((id) => s3.delete(`${workspaceId}/${id}`)));
+    for (const id of linkedFileIds(workspaceId, before)) {
+      if (!kept.has(id)) {
+        // shortcut: pending deletions live in memory, so a restart keeps the file forever; persist them if storage grows.
+        setTimeout(() => {
+          FileService.deleteIfUnlinked(workspaceId, id).catch((err: unknown) =>
+            console.error(
+              `unlinked file delete failed ${workspaceId}/${id}`,
+              err
+            )
+          );
+        }, UNLINKED_GRACE_MS).unref();
+      }
+    }
+  }
+
+  /** Deletes the upload unless an issue, comment or document links it; true if deleted. */
+  static async deleteIfUnlinked(workspaceId: string, fileId: string) {
+    const link = `%/api/workspace/${workspaceId}/file/${fileId}%`;
+    const found = await Promise.all([
+      db
+        .select({ id: issue.id })
+        .from(issue)
+        .where(like(issue.description, link))
+        .limit(1),
+      db
+        .select({ id: comment.id })
+        .from(comment)
+        .where(like(comment.body, link))
+        .limit(1),
+      db
+        .select({ id: document.id })
+        .from(document)
+        .where(like(document.content, link))
+        .limit(1),
+    ]);
+    if (found.some((rows) => rows.length > 0)) {
+      return false;
+    }
+    await s3.delete(`${workspaceId}/${fileId}`);
+    return true;
   }
 }
