@@ -1,0 +1,218 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "d6d54365-831f-4f0f-a280-69f24dbcd55b",
+  "prevIds": ["050c88f1-87b3-4b1a-823c-809763f9183b"],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "annotation"],
+      "writes": [
+        "s|tbl|public.annotation",
+        "n|tbl|public.annotation",
+        "e|tbl|public.annotation",
+        "n|rel|public.annotation",
+        "n|type|public.annotation",
+        "n|rel|public.annotation_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "annotation",
+        "annotation_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.annotation_workspaceId_idx",
+        "n|idx|public.annotation_workspaceId_idx",
+        "e|idx|public.annotation_workspaceId_idx",
+        "n|rel|public.annotation_workspaceId_idx"
+      ],
+      "reads": [
+        "n|tbl|public.annotation",
+        "n|sch|public",
+        "n|col|public.annotation.workspace_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": ["table", "public", "annotation"],
+      "writes": [
+        "s|fk|public.annotation.annotation_workspace_id_workspace_id_fkey",
+        "n|fk|public.annotation.annotation_workspace_id_workspace_id_fkey",
+        "e|fk|public.annotation.annotation_workspace_id_workspace_id_fkey",
+        "n|con|public.annotation.annotation_workspace_id_workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.annotation",
+        "n|sch|public",
+        "n|tbl|public.workspace",
+        "n|sch|public",
+        "n|col|public.annotation.workspace_id",
+        "n|col|public.workspace.id",
+        "e|uniqueness|public.workspace.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "annotation",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "annotation",
+        "name": "id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "annotation",
+        "name": "workspace_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "annotation",
+        "name": "file_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "annotation",
+        "name": "data",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "annotation",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "annotation",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "annotation",
+        "name": "annotation_workspaceId_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspace_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "annotation",
+        "name": "annotation_workspace_id_workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": ["workspace_id"],
+        "schemaTo": "public",
+        "tableTo": "workspace",
+        "columnsTo": ["id"],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "annotation",
+        "name": "annotation_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

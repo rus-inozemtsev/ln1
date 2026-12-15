@@ -4,11 +4,18 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import "@blocknote/core/fonts/inter.css";
 import "@blocknote/mantine/style.css";
+import { BlockNoteSchema, defaultBlockSpecs } from "@blocknote/core";
 import { en, ru } from "@blocknote/core/locales";
 import { BlockNoteView } from "@blocknote/mantine";
 import { useCreateBlockNote } from "@blocknote/react";
+import { AnnotatedImageBlock } from "@/components/annotated-image-block";
 import { ApiError } from "@/lib/api-error";
 import { useLocale } from "@/lib/i18n";
+
+// Images get an annotation layer and an Annotate button; everything else is BlockNote's own.
+const schema = BlockNoteSchema.create({
+  blockSpecs: { ...defaultBlockSpecs, image: AnnotatedImageBlock() },
+});
 
 /** BlockNote editor over a Markdown string. Client-only: load it through `MarkdownEditor`. */
 export function BlockNoteEditor({
@@ -27,6 +34,7 @@ export function BlockNoteEditor({
   const locale = useLocale();
   // Pasted or dropped images go to the workspace's file storage; the Markdown keeps only the link.
   const editor = useCreateBlockNote({
+    schema,
     dictionary: locale === "ru" ? ru : en,
     uploadFile: async (file) => {
       const body = new FormData();

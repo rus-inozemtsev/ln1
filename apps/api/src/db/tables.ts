@@ -1,4 +1,5 @@
 export { account } from "@/db/schema/account";
+export { annotation } from "@/db/schema/annotation";
 export { attachment } from "@/db/schema/attachment";
 export { comment } from "@/db/schema/comment";
 export { document } from "@/db/schema/document";
