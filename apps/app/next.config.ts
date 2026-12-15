@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
     .map((origin) => origin.trim())
     .filter(Boolean),
   experimental: {
+    // With `proxy.ts` present Next cuts every request body at 10 MB by default, /api uploads included.
+    proxyClientMaxBodySize: "100mb",
     agentFeedback: true,
   },
   cacheComponents: true,
