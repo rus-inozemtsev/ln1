@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { authOpenAPI } from "@/lib/auth-openapi";
 import { env } from "@/lib/env";
 import { api } from "@/modules";
+import { JobService } from "@/modules/job/service";
 import { mcpController } from "@/modules/mcp";
 import { telegramBotController } from "@/modules/telegram";
 
@@ -60,3 +61,10 @@ const app = new Elysia()
 console.log(
   `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
 );
+
+// Due jobs are picked up within this interval.
+setInterval(() => {
+  JobService.runDue().catch((err: unknown) =>
+    console.error("jobs failed", err)
+  );
+}, 60_000);

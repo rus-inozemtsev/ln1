@@ -7,6 +7,7 @@ import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
 import { FileService } from "@/modules/file/service";
 import type { IssueModel } from "@/modules/issue/model";
+import { JobService } from "@/modules/job/service";
 import { NotificationService } from "@/modules/notification/service";
 import { ProjectService } from "@/modules/project/service";
 import { StatusService } from "@/modules/status/service";
@@ -81,6 +82,8 @@ async function findIssue(
   }
   return row;
 }
+
+const UNLINKED_FILE_GRACE_MS = 60 * 60 * 1000;
 
 export abstract class IssueService {
   static async create(
@@ -231,7 +234,15 @@ export abstract class IssueService {
       throw status(404, "Not Found");
     }
     if (description !== undefined) {
-      FileService.removeUnlinked(workspaceId, before.description, description);
+      // Deleted an hour later, and only if nothing links them then, so undo or cut-and-paste can bring the link back.
+      const runAfter = new Date(Date.now() + UNLINKED_FILE_GRACE_MS);
+      await JobService.enqueue(
+        "delete-unlinked-file",
+        FileService.unlinked(workspaceId, before.description, description).map(
+          (fileId) => ({ workspaceId, fileId })
+        ),
+        runAfter
+      );
     }
     return updated;
   }

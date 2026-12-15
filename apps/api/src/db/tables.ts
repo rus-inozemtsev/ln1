@@ -6,6 +6,7 @@ export { document } from "@/db/schema/document";
 export { folder } from "@/db/schema/folder";
 export { invite } from "@/db/schema/invite";
 export { issue } from "@/db/schema/issue";
+export { job } from "@/db/schema/job";
 export { jwks } from "@/db/schema/jwks";
 export { notification } from "@/db/schema/notification";
 export { oauthAccessToken } from "@/db/schema/oauth-access-token";

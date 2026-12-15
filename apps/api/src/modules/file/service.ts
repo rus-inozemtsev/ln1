@@ -18,9 +18,6 @@ function linkedFileIds(workspaceId: string, markdown: string | null) {
   );
 }
 
-/** How long an unlinked upload waits before deletion, so undo or cut-and-paste can bring its link back. */
-const UNLINKED_GRACE_MS = 60 * 60 * 1000;
-
 /** Uploads are stored in RustFS (Bun's `s3` reads the `S3_*` env) as `<workspaceId>/<fileId>`. */
 export abstract class FileService {
   static async upload(workspaceId: string, userId: string, file: File) {
@@ -78,26 +75,16 @@ export abstract class FileService {
     await s3.delete(`${found.id}/${fileId}`);
   }
 
-  /** Schedules deletion of the uploads `before` linked and `after` no longer does. */
-  static removeUnlinked(
+  /** Ids of the uploads `before` linked and `after` no longer does. */
+  static unlinked(
     workspaceId: string,
     before: string | null,
     after: string | null
   ) {
     const kept = linkedFileIds(workspaceId, after);
-    for (const id of linkedFileIds(workspaceId, before)) {
-      if (!kept.has(id)) {
-        // shortcut: pending deletions live in memory, so a restart keeps the file forever; persist them if storage grows.
-        setTimeout(() => {
-          FileService.deleteIfUnlinked(workspaceId, id).catch((err: unknown) =>
-            console.error(
-              `unlinked file delete failed ${workspaceId}/${id}`,
-              err
-            )
-          );
-        }, UNLINKED_GRACE_MS).unref();
-      }
-    }
+    return [...linkedFileIds(workspaceId, before)].filter(
+      (id) => !kept.has(id)
+    );
   }
 
   /** Deletes the upload unless an issue, comment or document links it; true if deleted. */
