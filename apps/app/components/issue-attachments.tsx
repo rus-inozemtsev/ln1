@@ -32,15 +32,15 @@ export function IssueAttachments({
   url,
   workspaceId,
   pending,
-  unreadable,
+  problems,
   onAdd,
   onOpenChange,
 }: {
   url: string;
   workspaceId: string;
   pending: File[] | null;
-  /** Names of the files the browser could not read. */
-  unreadable: string[];
+  /** Why some added files were left out, ready to show. */
+  problems: string[];
   /** Adds files to `pending` and opens the modal. */
   onAdd: (files: File[]) => unknown;
   onOpenChange: (open: boolean) => void;
@@ -115,13 +115,11 @@ export function IssueAttachments({
             ))}
           </ul>
         ) : null}
-        {unreadable.length ? (
-          <p className="text-destructive text-sm">
-            {t("The browser could not read: {names}", {
-              names: unreadable.join(", "),
-            })}
+        {problems.map((problem) => (
+          <p className="text-destructive text-sm" key={problem}>
+            {problem}
           </p>
-        ) : null}
+        ))}
       </FormDialog>
       {data?.length ? (
         <ul className="flex flex-col gap-1 text-sm">

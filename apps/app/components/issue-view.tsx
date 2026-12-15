@@ -51,6 +51,9 @@ export function IssueView({
   );
 }
 
+/** The API's limit for one uploaded file. */
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
 const fieldClass =
   "border-input text-foreground focus-visible:ring-ring h-8 rounded-md border bg-transparent px-2 outline-none focus-visible:ring-2";
 
@@ -77,12 +80,16 @@ function IssueEditor({
   // Files waiting in the attach modal; null = modal closed.
   const [pending, setPending] = useState<File[] | null>(null);
 
-  const [unreadable, setUnreadable] = useState<string[]>([]);
+  // Why some of the added files are not in `pending`, one line per reason.
+  const [problems, setProblems] = useState<string[]>([]);
 
   // Read into memory at once: the browser may refuse to read a dropped file later, at Send.
   const addPending = useCallback(
-    async (files: File[]) => {
+    async (added: File[]) => {
       setPending((prev) => prev ?? []);
+      // Checked before reading: a huge file must not be pulled into memory.
+      const files = added.filter((f) => f.size <= MAX_FILE_SIZE);
+      const tooLarge = added.filter((f) => f.size > MAX_FILE_SIZE);
       const failed: string[] = [];
       const report: string[] = [];
       const read = await Promise.all(
@@ -107,7 +114,20 @@ function IssueEditor({
         ua: navigator.userAgent,
         files: report,
       });
-      setUnreadable(failed);
+      const names = (list: string[]) => ({ names: list.join(", ") });
+      setProblems([
+        ...(tooLarge.length
+          ? [
+              t(
+                "Over 10 MB, not added: {names}",
+                names(tooLarge.map((f) => f.name))
+              ),
+            ]
+          : []),
+        ...(failed.length
+          ? [t("The browser could not read: {names}", names(failed))]
+          : []),
+      ]);
       setPending((prev) => {
         const all = new Map((prev ?? []).map((f) => [fileKey(f), f]));
         for (const f of read) {
@@ -118,10 +138,10 @@ function IssueEditor({
         return [...all.values()];
       });
     },
-    [send, workspaceId]
+    [send, t, workspaceId]
   );
   const onAttachOpenChange = useCallback((open: boolean) => {
-    setUnreadable([]);
+    setProblems([]);
     setPending((prev) => (open ? (prev ?? []) : null));
   }, []);
 
@@ -234,7 +254,7 @@ function IssueEditor({
         onAdd={addPending}
         onOpenChange={onAttachOpenChange}
         pending={pending}
-        unreadable={unreadable}
+        problems={problems}
         url={`${issueUrl}/attachment`}
         workspaceId={workspaceId}
       />
