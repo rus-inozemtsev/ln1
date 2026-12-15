@@ -16,6 +16,15 @@ export const fileController = new Elysia({
       body: FileModel.uploadBody,
     }
   )
+  // Temporary: the attach modal's upload diagnostics, to read in the server log.
+  .post(
+    "/log",
+    ({ user, body, status }) => {
+      console.log(`client ${user.id}`, JSON.stringify(body));
+      return status(204);
+    },
+    { auth: true, body: FileModel.logBody }
+  )
   .get(
     "/:fileId",
     ({ user, params }) =>
