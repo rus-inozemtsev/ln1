@@ -195,6 +195,7 @@ export const ru: Record<string, string> = {
   Send: "Отправить",
   "Remove {name}": "Удалить «{name}»",
   "Could not upload files": "Не удалось загрузить файлы",
+  "The browser could not read: {names}": "Браузер не смог прочитать: {names}",
   "Each file must be at most 10 MB": "Каждый файл должен быть не больше 10 МБ",
   "Could not create issue": "Не удалось создать задачу",
   "Create issue": "Создать задачу",

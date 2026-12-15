@@ -77,21 +77,53 @@ function IssueEditor({
   // Files waiting in the attach modal; null = modal closed.
   const [pending, setPending] = useState<File[] | null>(null);
 
+  const [unreadable, setUnreadable] = useState<string[]>([]);
+
+  // Read into memory at once: the browser may refuse to read a dropped file later, at Send.
   const addPending = useCallback(
-    (files: File[]) =>
+    async (files: File[]) => {
+      setPending((prev) => prev ?? []);
+      const failed: string[] = [];
+      const report: string[] = [];
+      const read = await Promise.all(
+        files.map(async (file) => {
+          const info = `${file.name} ${file.size}B ${file.type || "-"}`;
+          try {
+            const bytes = await file.arrayBuffer();
+            report.push(`${info} read ok`);
+            return new File([bytes], file.name, {
+              type: file.type,
+              lastModified: file.lastModified,
+            });
+          } catch (err) {
+            failed.push(file.name);
+            report.push(`${info} read FAILED ${String(err)}`);
+            return null;
+          }
+        })
+      );
+      // Temporary diagnostics, to read in the API log.
+      void send("POST", `/api/workspace/${workspaceId}/file/log`, {
+        ua: navigator.userAgent,
+        files: report,
+      });
+      setUnreadable(failed);
       setPending((prev) => {
         const all = new Map((prev ?? []).map((f) => [fileKey(f), f]));
-        for (const f of files) {
-          all.set(fileKey(f), f);
+        for (const f of read) {
+          if (f) {
+            all.set(fileKey(f), f);
+          }
         }
         return [...all.values()];
-      }),
-    []
+      });
+    },
+    [send, workspaceId]
   );
-  const onAttachOpenChange = useCallback(
-    (open: boolean) => setPending((prev) => (open ? (prev ?? []) : null)),
-    []
-  );
+  const onAttachOpenChange = useCallback((open: boolean) => {
+    setUnreadable([]);
+    setPending((prev) => (open ? (prev ?? []) : null));
+  }, []);
 
   // On the whole page, before the editors see it: images dropped into an editor stay inline there,
   // any other dropped file (and any while the modal is open) goes to the attach modal.
@@ -116,7 +148,7 @@ function IssueEditor({
       }
       e.preventDefault();
       e.stopPropagation();
-      addPending(files);
+      void addPending(files);
     };
     document.addEventListener("dragover", onDragOver);
     document.addEventListener("drop", onDrop, true);
@@ -202,6 +234,7 @@ function IssueEditor({
         onAdd={addPending}
         onOpenChange={onAttachOpenChange}
         pending={pending}
+        unreadable={unreadable}
         url={`${issueUrl}/attachment`}
         workspaceId={workspaceId}
       />

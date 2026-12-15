@@ -32,14 +32,17 @@ export function IssueAttachments({
   url,
   workspaceId,
   pending,
+  unreadable,
   onAdd,
   onOpenChange,
 }: {
   url: string;
   workspaceId: string;
   pending: File[] | null;
+  /** Names of the files the browser could not read. */
+  unreadable: string[];
   /** Adds files to `pending` and opens the modal. */
-  onAdd: (files: File[]) => void;
+  onAdd: (files: File[]) => unknown;
   onOpenChange: (open: boolean) => void;
 }) {
   const send = useSend();
@@ -49,68 +52,26 @@ export function IssueAttachments({
 
   const onPick = useCallback(
     (e: ChangeEvent<HTMLInputElement>) => {
-      onAdd([...(e.target.files ?? [])]);
+      void onAdd([...(e.target.files ?? [])]);
       e.target.value = "";
     },
     [onAdd]
   );
 
   const onSubmit = useCallback(async () => {
-    // Temporary diagnostics: uploads from this modal fail before reaching the API, so each step is
-    // timed here and the report goes to the API log.
-    const report: Record<string, unknown> = { ua: navigator.userAgent };
-    // 1. Can the browser still read the files it was given earlier?
-    const copies: File[] = [];
-    report.files = await Promise.all(
-      (pending ?? []).map(async (file) => {
-        const info = `${file.name} ${file.size}B ${file.type || "-"}`;
-        const at = performance.now();
-        try {
-          const bytes = await file.arrayBuffer();
-          copies.push(new File([bytes], file.name, { type: file.type }));
-          return `${info} read ok ${bytes.byteLength}B ${Math.round(performance.now() - at)}ms`;
-        } catch (err) {
-          return `${info} read FAILED ${String(err)}`;
-        }
-      })
-    );
-    // 2. Upload the files as given; 3. if the network fails, the copies read into memory.
-    const post = async (files: File[]) => {
-      const body = new FormData();
-      for (const file of files) {
-        body.append("files", file);
-      }
-      const at = performance.now();
-      const res = await fetch(url, { method: "POST", body }).catch(
-        (err: unknown) => String(err)
-      );
-      const ms = Math.round(performance.now() - at);
-      const entry = performance
-        .getEntriesByType("resource")
-        .findLast((e) => e.name.endsWith(url)) as
-        | PerformanceResourceTiming
-        | undefined;
-      return {
-        res,
-        line: `${typeof res === "string" ? res : res.status} ${ms}ms ${entry?.nextHopProtocol ?? "-"}`,
-      };
-    };
-    let attempt = await post(pending ?? []);
-    report.fromDisk = attempt.line;
-    if (typeof attempt.res === "string") {
-      attempt = await post(copies);
-      report.fromMemory = attempt.line;
+    const body = new FormData();
+    for (const file of pending ?? []) {
+      body.append("files", file);
     }
-    console.info("[attach]", report);
-    void send("POST", `/api/workspace/${workspaceId}/file/log`, report);
-    const { res } = attempt;
-    if (typeof res === "string" || !res.ok) {
-      return typeof res !== "string" && res.status === 422
+    const res = await send("POST", url, body);
+    if (!res?.ok) {
+      console.error("[attach]", res ? res.status : "network error");
+      return res?.status === 422
         ? t("Each file must be at most 10 MB")
         : t("Could not upload files");
     }
     void mutate();
-  }, [mutate, pending, send, t, url, workspaceId]);
+  }, [mutate, pending, send, t, url]);
 
   const remove = useCallback(
     async (id: string) => {
@@ -153,6 +114,13 @@ export function IssueAttachments({
               </li>
             ))}
           </ul>
+        ) : null}
+        {unreadable.length ? (
+          <p className="text-destructive text-sm">
+            {t("The browser could not read: {names}", {
+              names: unreadable.join(", "),
+            })}
+          </p>
         ) : null}
       </FormDialog>
       {data?.length ? (
