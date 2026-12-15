@@ -23,7 +23,8 @@ export const IssueModel = {
   }),
   commentBody: t.Object({ body: t.String({ minLength: 1 }) }),
   attachmentBody: t.Object({
-    files: t.Files({ maxSize: "10m", minItems: 1 }),
+    // Cloudflare, in front of the site, refuses requests over 100 MB.
+    files: t.Files({ maxSize: "95m", minItems: 1 }),
   }),
 } as const;
 

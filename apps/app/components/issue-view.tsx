@@ -52,7 +52,7 @@ export function IssueView({
 }
 
 /** The API's limit for one uploaded file. */
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_FILE_SIZE = 95 * 1024 * 1024;
 
 const fieldClass =
   "border-input text-foreground focus-visible:ring-ring h-8 rounded-md border bg-transparent px-2 outline-none focus-visible:ring-2";
@@ -119,7 +119,7 @@ function IssueEditor({
         ...(tooLarge.length
           ? [
               t(
-                "Over 10 MB, not added: {names}",
+                "Over 95 MB, not added: {names}",
                 names(tooLarge.map((f) => f.name))
               ),
             ]
@@ -139,6 +139,11 @@ function IssueEditor({
       });
     },
     [send, t, workspaceId]
+  );
+  const removePending = useCallback(
+    (file: File) =>
+      setPending((prev) => prev?.filter((f) => f !== file) ?? null),
+    []
   );
   const onAttachOpenChange = useCallback((open: boolean) => {
     setProblems([]);
@@ -253,6 +258,7 @@ function IssueEditor({
       <IssueAttachments
         onAdd={addPending}
         onOpenChange={onAttachOpenChange}
+        onSent={removePending}
         pending={pending}
         problems={problems}
         url={`${issueUrl}/attachment`}

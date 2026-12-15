@@ -32,7 +32,7 @@ An issue is a task in a team. It has a title, a Markdown description, an optiona
 An attachment is a file attached to an issue, listed under its description. It is stored in RustFS like the files in a description; only workspace members can open it. Removing an attachment deletes the file.
 
 - Files are attached from a modal: picked, or dragged onto the issue page. Images dropped into a description or a comment stay inline there; any other dropped file opens the modal.
-- Each file is at most 10 MB.
+- Each file is at most 95 MB.
 
 ## Comment
 

@@ -34,6 +34,7 @@ export function IssueAttachments({
   pending,
   problems,
   onAdd,
+  onSent,
   onOpenChange,
 }: {
   url: string;
@@ -43,6 +44,8 @@ export function IssueAttachments({
   problems: string[];
   /** Adds files to `pending` and opens the modal. */
   onAdd: (files: File[]) => unknown;
+  /** Takes an uploaded file out of `pending`. */
+  onSent: (file: File) => void;
   onOpenChange: (open: boolean) => void;
 }) {
   const send = useSend();
@@ -58,20 +61,30 @@ export function IssueAttachments({
     [onAdd]
   );
 
+  // One request per file: Cloudflare refuses requests over 100 MB.
   const onSubmit = useCallback(async () => {
-    const body = new FormData();
-    for (const file of pending ?? []) {
-      body.append("files", file);
-    }
-    const res = await send("POST", url, body);
-    if (!res?.ok) {
-      console.error("[attach]", res ? res.status : "network error");
-      return res?.status === 422
-        ? t("Each file must be at most 10 MB")
-        : t("Could not upload files");
-    }
+    const results = await Promise.all(
+      (pending ?? []).map(async (file) => {
+        const body = new FormData();
+        body.append("files", file);
+        const res = await send("POST", url, body);
+        if (res?.ok) {
+          // A sent file leaves the list, so a retry after a failure does not send it twice.
+          onSent(file);
+        } else {
+          console.error("[attach]", file.name, res?.status ?? "network error");
+        }
+        return res;
+      })
+    );
     void mutate();
-  }, [mutate, pending, send, t, url]);
+    if (results.some((res) => res?.status === 422)) {
+      return t("Each file must be at most 95 MB");
+    }
+    if (results.some((res) => !res?.ok)) {
+      return t("Could not upload files");
+    }
+  }, [mutate, onSent, pending, send, t, url]);
 
   const remove = useCallback(
     async (id: string) => {

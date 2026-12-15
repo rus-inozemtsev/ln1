@@ -35,13 +35,6 @@ async function hasSession(request: NextRequest) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname.startsWith("/api/")) {
-    // Only logged here; next.config rewrites it to the API.
-    console.log(
-      `/api ${request.method} ${pathname} len=${request.headers.get("content-length") ?? "-"}`
-    );
-    return NextResponse.next();
-  }
   if (
     pathname === "/landing" ||
     pathname === "/docs" ||
@@ -72,7 +65,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/api/:path*",
     "/((?!api|\\.well-known|_next/static|_next/image|favicon.ico|.*\\.[a-z0-9]+$).*)",
   ],
 };
