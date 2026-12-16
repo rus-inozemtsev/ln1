@@ -1,0 +1,5 @@
+# Commit messages never mention Claude, Opus or any other AI model, and carry no Co-Authored-By trailer.
+if grep -qiE 'co-authored-by|claude|anthropic|opus|sonnet|haiku|fable|gpt|openai|chatgpt|gemini|copilot|llm|noreply@anthropic' "$1"; then
+  echo "commit-msg: no AI/model mentions or Co-Authored-By in commit messages" >&2
+  exit 1
+fi
