@@ -26,6 +26,14 @@ export const workspaceController = new Elysia({ prefix: "/workspace" })
       WorkspaceService.update(params.workspaceId, user.id, body),
     { auth: true, body: WorkspaceModel.updateBody }
   )
+  .delete(
+    "/:workspaceId",
+    async ({ user, params, status }) => {
+      await WorkspaceService.remove(params.workspaceId, user.id);
+      return status(204);
+    },
+    { auth: true }
+  )
   .get(
     "/:workspaceId/membership",
     ({ user, params }) =>

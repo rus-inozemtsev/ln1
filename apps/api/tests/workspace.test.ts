@@ -47,3 +47,16 @@ test("only members get in, and only with a session", async () => {
   expect((await stranger("GET", "/workspace/not-a-uuid")).status).toBe(404);
   expect((await call("GET", "/workspace")).status).toBe(401);
 });
+
+test("only the owner deletes a workspace, and its teams go with it", async () => {
+  const ws = (await api("POST", "/workspace", { title: "Gone" })).json;
+  const t = (await api("POST", `/workspace/${ws.id}/team`, { title: "T" }))
+    .json;
+  expect((await stranger("DELETE", `/workspace/${ws.id}`)).status).toBe(404);
+  expect((await api("DELETE", `/workspace/${ws.id}`)).status).toBe(204);
+  expect((await api("GET", `/workspace/${ws.id}`)).status).toBe(404);
+  expect((await api("GET", `/workspace/${ws.id}/team/${t.id}`)).status).toBe(
+    404
+  );
+  expect((await api("GET", "/workspace")).json).not.toContainEqual(ws);
+});

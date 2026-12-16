@@ -17,5 +17,6 @@ Schema: [workspace-membership.ts](../apps/api/src/db/schema/workspace-membership
 - Creating a workspace creates an `owner` membership for its creator.
 - After sign-in the user sees every workspace they have a membership in.
 - A user without a membership in a workspace cannot read or change it.
+- Only the `owner` can delete a workspace; its teams, issues, documents and invites go with it.
 - Deleting a workspace or a user deletes their memberships (foreign keys are on).
 - Members join by [invite](0300-invites.md) and get the `admin` role.

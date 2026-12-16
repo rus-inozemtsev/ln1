@@ -199,6 +199,16 @@ export abstract class WorkspaceService {
       );
   }
 
+  /** Only the owner deletes a workspace; its teams, issues, documents and memberships go with it (ON DELETE CASCADE). */
+  static async remove(workspaceId: string, userId: string) {
+    const found = await WorkspaceService.find(workspaceId, userId);
+    if ((await WorkspaceService.role(found.id, userId)) !== "owner") {
+      throw status(403, "Forbidden");
+    }
+    // shortcut: uploaded files stay in storage, as when a team is deleted.
+    await db.delete(workspace).where(eq(workspace.id, found.id));
+  }
+
   /** Issues of all the workspace's teams. */
   static async listIssues(workspaceId: string, userId: string) {
     const found = await WorkspaceService.find(workspaceId, userId);
