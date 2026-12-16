@@ -20,6 +20,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { fetcher } from "@/lib/fetcher";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
@@ -74,7 +75,8 @@ export function CreateForm({ kind }: { kind: keyof typeof COPY }) {
         return;
       }
       const created: { id: string } = await res.json();
-      await mutate(list);
+      // Fetched here: nothing on this page uses the key, so a plain `mutate(list)` would not refetch.
+      await mutate(list, fetcher(list));
       router.replace(`${base}/${created.id}`);
     },
     [base, copy, kind, router, send, t]
