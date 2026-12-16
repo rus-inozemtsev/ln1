@@ -1,5 +1,6 @@
 import {
   index,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -18,7 +19,7 @@ export const oauthClientResource = pgTable(
     resourceId: text("resource_id")
       .notNull()
       .references(() => oauthResource.identifier, { onDelete: "cascade" }),
-    metadata: text("metadata"),
+    metadata: jsonb("metadata"),
     createdAt: timestamp("created_at", { withTimezone: true }),
   },
   (table) => [

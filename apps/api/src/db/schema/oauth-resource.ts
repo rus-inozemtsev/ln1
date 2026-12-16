@@ -1,6 +1,7 @@
 import {
   boolean,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -14,8 +15,8 @@ export const oauthResource = pgTable("oauth_resource", {
   refreshTokenTtl: integer("refresh_token_ttl"),
   signingAlgorithm: text("signing_algorithm"),
   signingKeyId: text("signing_key_id"),
-  allowedScopes: text("allowed_scopes"),
-  customClaims: text("custom_claims"),
+  allowedScopes: text("allowed_scopes").array(),
+  customClaims: jsonb("custom_claims"),
   dpopBoundAccessTokensRequired: boolean(
     "dpop_bound_access_tokens_required"
   ).default(false),
@@ -23,5 +24,5 @@ export const oauthResource = pgTable("oauth_resource", {
   createdAt: timestamp("created_at", { withTimezone: true }),
   updatedAt: timestamp("updated_at", { withTimezone: true }),
   policyVersion: integer("policy_version").default(1),
-  metadata: text("metadata"),
+  metadata: jsonb("metadata"),
 });

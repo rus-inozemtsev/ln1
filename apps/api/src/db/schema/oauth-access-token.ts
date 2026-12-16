@@ -1,4 +1,4 @@
-import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { index, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { oauthClient } from "@/db/schema/oauth-client";
 import { oauthRefreshToken } from "@/db/schema/oauth-refresh-token";
 import { session } from "@/db/schema/session";
@@ -18,16 +18,16 @@ export const oauthAccessToken = pgTable(
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     referenceId: text("reference_id"),
     authorizationCodeId: text("authorization_code_id"),
-    resources: text("resources"),
-    requestedUserInfoClaims: text("requested_user_info_claims"),
+    resources: text("resources").array(),
+    requestedUserInfoClaims: text("requested_user_info_claims").array(),
     refreshId: text("refresh_id").references(() => oauthRefreshToken.id, {
       onDelete: "cascade",
     }),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
     revoked: timestamp("revoked", { withTimezone: true }),
-    confirmation: text("confirmation"),
-    scopes: text("scopes").notNull(),
+    confirmation: jsonb("confirmation"),
+    scopes: text("scopes").array().notNull(),
   },
   (table) => [
     index("oauthAccessToken_clientId_idx").on(table.clientId),

@@ -1,4 +1,11 @@
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 import { user } from "@/db/schema/user";
 
 export const oauthClient = pgTable(
@@ -12,22 +19,22 @@ export const oauthClient = pgTable(
     skipConsent: boolean("skip_consent"),
     enableEndSession: boolean("enable_end_session"),
     subjectType: text("subject_type"),
-    scopes: text("scopes"),
-    clientCredentialsScopes: text("client_credentials_scopes"),
+    scopes: text("scopes").array(),
+    clientCredentialsScopes: text("client_credentials_scopes").array(),
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true }),
     updatedAt: timestamp("updated_at", { withTimezone: true }),
     name: text("name"),
     uri: text("uri"),
     icon: text("icon"),
-    contacts: text("contacts"),
+    contacts: text("contacts").array(),
     tos: text("tos"),
     policy: text("policy"),
     softwareId: text("software_id"),
     softwareVersion: text("software_version"),
     softwareStatement: text("software_statement"),
-    redirectUris: text("redirect_uris").notNull(),
-    postLogoutRedirectUris: text("post_logout_redirect_uris"),
+    redirectUris: text("redirect_uris").array().notNull(),
+    postLogoutRedirectUris: text("post_logout_redirect_uris").array(),
     backchannelLogoutUri: text("backchannel_logout_uri"),
     backchannelLogoutSessionRequired: boolean(
       "backchannel_logout_session_required"
@@ -36,12 +43,12 @@ export const oauthClient = pgTable(
     applicationType: text("application_type"),
     jwks: text("jwks"),
     jwksUri: text("jwks_uri"),
-    grantTypes: text("grant_types"),
-    responseTypes: text("response_types"),
+    grantTypes: text("grant_types").array(),
+    responseTypes: text("response_types").array(),
     requirePKCE: boolean("require_pkce"),
     dpopBoundAccessTokens: boolean("dpop_bound_access_tokens").default(false),
     referenceId: text("reference_id"),
-    metadata: text("metadata"),
+    metadata: jsonb("metadata"),
   },
   (table) => [index("oauthClient_userId_idx").on(table.userId)]
 );

@@ -1,0 +1,537 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3aa6199e-075a-4057-81fc-e48d31b49b24",
+  "prevIds": ["e1375d59-f5fa-44a3-81a8-1fbac2207b87"],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_access_token",
+        "resources"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_access_token.resources.type",
+        "s|colprop|public.oauth_access_token.resources.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_access_token",
+        "n|sch|public",
+        "n|col|public.oauth_access_token.resources"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_access_token",
+        "requested_user_info_claims"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_access_token.requested_user_info_claims.type",
+        "s|colprop|public.oauth_access_token.requested_user_info_claims.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_access_token",
+        "n|sch|public",
+        "n|col|public.oauth_access_token.requested_user_info_claims"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_access_token",
+        "confirmation"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_access_token.confirmation.type",
+        "s|colprop|public.oauth_access_token.confirmation.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_access_token",
+        "n|sch|public",
+        "n|col|public.oauth_access_token.confirmation"
+      ],
+      "sqlHash": "185ed766862fb55f"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_access_token", "scopes"],
+      "writes": [
+        "s|colprop|public.oauth_access_token.scopes.type",
+        "s|colprop|public.oauth_access_token.scopes.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_access_token",
+        "n|sch|public",
+        "n|col|public.oauth_access_token.scopes"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_client_resource",
+        "metadata"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_client_resource.metadata.type",
+        "s|colprop|public.oauth_client_resource.metadata.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_client_resource",
+        "n|sch|public",
+        "n|col|public.oauth_client_resource.metadata"
+      ],
+      "sqlHash": "2119060e38b24260"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_client", "scopes"],
+      "writes": [
+        "s|colprop|public.oauth_client.scopes.type",
+        "s|colprop|public.oauth_client.scopes.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_client",
+        "n|sch|public",
+        "n|col|public.oauth_client.scopes"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_client",
+        "client_credentials_scopes"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_client.client_credentials_scopes.type",
+        "s|colprop|public.oauth_client.client_credentials_scopes.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_client",
+        "n|sch|public",
+        "n|col|public.oauth_client.client_credentials_scopes"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_client", "contacts"],
+      "writes": [
+        "s|colprop|public.oauth_client.contacts.type",
+        "s|colprop|public.oauth_client.contacts.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_client",
+        "n|sch|public",
+        "n|col|public.oauth_client.contacts"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_client", "redirect_uris"],
+      "writes": [
+        "s|colprop|public.oauth_client.redirect_uris.type",
+        "s|colprop|public.oauth_client.redirect_uris.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_client",
+        "n|sch|public",
+        "n|col|public.oauth_client.redirect_uris"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_client",
+        "post_logout_redirect_uris"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_client.post_logout_redirect_uris.type",
+        "s|colprop|public.oauth_client.post_logout_redirect_uris.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_client",
+        "n|sch|public",
+        "n|col|public.oauth_client.post_logout_redirect_uris"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_client", "grant_types"],
+      "writes": [
+        "s|colprop|public.oauth_client.grant_types.type",
+        "s|colprop|public.oauth_client.grant_types.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_client",
+        "n|sch|public",
+        "n|col|public.oauth_client.grant_types"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_client", "response_types"],
+      "writes": [
+        "s|colprop|public.oauth_client.response_types.type",
+        "s|colprop|public.oauth_client.response_types.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_client",
+        "n|sch|public",
+        "n|col|public.oauth_client.response_types"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_client", "metadata"],
+      "writes": [
+        "s|colprop|public.oauth_client.metadata.type",
+        "s|colprop|public.oauth_client.metadata.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_client",
+        "n|sch|public",
+        "n|col|public.oauth_client.metadata"
+      ],
+      "sqlHash": "3b2445aa8f46b484"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_consent", "resources"],
+      "writes": [
+        "s|colprop|public.oauth_consent.resources.type",
+        "s|colprop|public.oauth_consent.resources.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_consent",
+        "n|sch|public",
+        "n|col|public.oauth_consent.resources"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_consent",
+        "requested_user_info_claims"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_consent.requested_user_info_claims.type",
+        "s|colprop|public.oauth_consent.requested_user_info_claims.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_consent",
+        "n|sch|public",
+        "n|col|public.oauth_consent.requested_user_info_claims"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_consent", "scopes"],
+      "writes": [
+        "s|colprop|public.oauth_consent.scopes.type",
+        "s|colprop|public.oauth_consent.scopes.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_consent",
+        "n|sch|public",
+        "n|col|public.oauth_consent.scopes"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_refresh_token",
+        "resources"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_refresh_token.resources.type",
+        "s|colprop|public.oauth_refresh_token.resources.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_refresh_token",
+        "n|sch|public",
+        "n|col|public.oauth_refresh_token.resources"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_refresh_token",
+        "requested_user_info_claims"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_refresh_token.requested_user_info_claims.type",
+        "s|colprop|public.oauth_refresh_token.requested_user_info_claims.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_refresh_token",
+        "n|sch|public",
+        "n|col|public.oauth_refresh_token.requested_user_info_claims"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_refresh_token",
+        "confirmation"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_refresh_token.confirmation.type",
+        "s|colprop|public.oauth_refresh_token.confirmation.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_refresh_token",
+        "n|sch|public",
+        "n|col|public.oauth_refresh_token.confirmation"
+      ],
+      "sqlHash": "03a9bc8b5028b1b8"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_refresh_token", "scopes"],
+      "writes": [
+        "s|colprop|public.oauth_refresh_token.scopes.type",
+        "s|colprop|public.oauth_refresh_token.scopes.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_refresh_token",
+        "n|sch|public",
+        "n|col|public.oauth_refresh_token.scopes"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_resource",
+        "allowed_scopes"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_resource.allowed_scopes.type",
+        "s|colprop|public.oauth_resource.allowed_scopes.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_resource",
+        "n|sch|public",
+        "n|col|public.oauth_resource.allowed_scopes"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_resource",
+        "custom_claims"
+      ],
+      "writes": [
+        "s|colprop|public.oauth_resource.custom_claims.type",
+        "s|colprop|public.oauth_resource.custom_claims.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_resource",
+        "n|sch|public",
+        "n|col|public.oauth_resource.custom_claims"
+      ],
+      "sqlHash": "b1c57444d2f6e924"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "oauth_resource", "metadata"],
+      "writes": [
+        "s|colprop|public.oauth_resource.metadata.type",
+        "s|colprop|public.oauth_resource.metadata.default"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_resource",
+        "n|sch|public",
+        "n|col|public.oauth_resource.metadata"
+      ],
+      "sqlHash": "f9e81a4674471e54"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_access_token\",\"resources\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_access_token\",\"requested_user_info_claims\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_access_token\",\"confirmation\"]",
+      "set": {
+        "type": "jsonb"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_access_token\",\"scopes\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_client_resource\",\"metadata\"]",
+      "set": {
+        "type": "jsonb"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_client\",\"scopes\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_client\",\"client_credentials_scopes\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_client\",\"contacts\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_client\",\"redirect_uris\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_client\",\"post_logout_redirect_uris\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_client\",\"grant_types\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_client\",\"response_types\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_client\",\"metadata\"]",
+      "set": {
+        "type": "jsonb"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_consent\",\"resources\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_consent\",\"requested_user_info_claims\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_consent\",\"scopes\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_refresh_token\",\"resources\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_refresh_token\",\"requested_user_info_claims\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_refresh_token\",\"confirmation\"]",
+      "set": {
+        "type": "jsonb"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_refresh_token\",\"scopes\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_resource\",\"allowed_scopes\"]",
+      "set": {
+        "dimensions": 1
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_resource\",\"custom_claims\"]",
+      "set": {
+        "type": "jsonb"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"oauth_resource\",\"metadata\"]",
+      "set": {
+        "type": "jsonb"
+      }
+    }
+  ]
+}
