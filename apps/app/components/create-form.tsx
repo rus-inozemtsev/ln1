@@ -3,6 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useCallback, useState } from "react";
+import { mutate } from "swr";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -62,15 +63,18 @@ export function CreateForm({ kind }: { kind: keyof typeof COPY }) {
       }
       setPending(true);
       setError(null);
-      const url =
-        kind === "team" ? `/api/workspace${base}/team` : "/api/workspace";
-      const res = await send("POST", url, { title });
+      // The list the new item joins; RequireWorkspace would send a stale empty one back here.
+      const list = `/api/workspace${base}`;
+      const res = await send("POST", kind === "team" ? `${list}/team` : list, {
+        title,
+      });
       if (!res?.ok) {
         setError(t(copy.failure));
         setPending(false);
         return;
       }
       const created: { id: string } = await res.json();
+      await mutate(list);
       router.replace(`${base}/${created.id}`);
     },
     [base, copy, kind, router, send, t]
