@@ -18,11 +18,11 @@ import { useSend } from "@/lib/use-send";
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** Create task form. On success it navigates to the new task. */
+/** Create task form; without a team, a personal task (no status, project or assignee pick). On success it navigates to the new task. */
 export function CreateTaskForm({
   params,
 }: {
-  params: Promise<{ organizationId: string; teamId: string }>;
+  params: Promise<{ organizationId: string; teamId?: string }>;
 }) {
   const { organizationId, teamId } = use(params);
   const router = useRouter();
@@ -39,14 +39,16 @@ export function CreateTaskForm({
     useSearchParams().get("status")
   );
   const { data: statuses } = useApi<Status[]>(
-    `/api/organization/${organizationId}/team/${teamId}/status`
+    teamId ? `/api/organization/${organizationId}/team/${teamId}/status` : null
   );
   const { data: session } = useApi<{ user: { id: string } } | null>(
     "/api/auth/get-session"
   );
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const teamUrl = `/${organizationId}/${teamId}`;
+  const teamUrl = teamId
+    ? `/${organizationId}/${teamId}`
+    : `/${organizationId}/personal/task`;
   const projectSelectId = useId();
 
   const onStatusChange = useCallback(
@@ -65,11 +67,13 @@ export function CreateTaskForm({
       setPending(true);
       setError(null);
 
-      const res = await send(
-        "POST",
-        `/api/organization/${organizationId}/team/${teamId}/task`,
-        { title, description, assigneeId, projectId, statusId }
-      );
+      const res = teamId
+        ? await send(
+            "POST",
+            `/api/organization/${organizationId}/team/${teamId}/task`,
+            { title, description, assigneeId, projectId, statusId }
+          )
+        : await send("POST", "/api/personal/task", { title, description });
       if (!res?.ok) {
         setError(
           res?.status === 404 ? t("Team not found") : t("Could not create task")
@@ -107,47 +111,53 @@ export function CreateTaskForm({
         {t("Title")}
         <input autoFocus className={inputClass} name="title" required />
       </label>
-      <label className="flex flex-col gap-1.5 text-sm">
-        {t("Status")}
-        <select
-          className={inputClass}
-          onChange={onStatusChange}
-          value={statusId ?? ""}
-        >
-          <option value="">{t("No status")}</option>
-          {statuses?.map((status) => (
-            <option key={status.id} value={status.id}>
-              {status.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="flex flex-col gap-1.5 text-sm">
-        {t("Assignee")}
-        <MemberPicker
-          label={t("Assignee")}
-          onChange={setAssigneeId}
-          organizationId={organizationId}
-          placeholder={t("Unassigned")}
-          value={
-            assigneeId === undefined ? (session?.user.id ?? null) : assigneeId
-          }
-        />
-      </div>
-      <label
-        className="flex flex-col gap-1.5 text-sm"
-        htmlFor={projectSelectId}
-      >
-        {t("Project")}
-        <ProjectSelect
-          className={inputClass}
-          id={projectSelectId}
-          onChange={setProjectId}
-          organizationId={organizationId}
-          teamId={teamId}
-          value={projectId}
-        />
-      </label>
+      {teamId ? (
+        <>
+          <label className="flex flex-col gap-1.5 text-sm">
+            {t("Status")}
+            <select
+              className={inputClass}
+              onChange={onStatusChange}
+              value={statusId ?? ""}
+            >
+              <option value="">{t("No status")}</option>
+              {statuses?.map((status) => (
+                <option key={status.id} value={status.id}>
+                  {status.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="flex flex-col gap-1.5 text-sm">
+            {t("Assignee")}
+            <MemberPicker
+              label={t("Assignee")}
+              onChange={setAssigneeId}
+              organizationId={organizationId}
+              placeholder={t("Unassigned")}
+              value={
+                assigneeId === undefined
+                  ? (session?.user.id ?? null)
+                  : assigneeId
+              }
+            />
+          </div>
+          <label
+            className="flex flex-col gap-1.5 text-sm"
+            htmlFor={projectSelectId}
+          >
+            {t("Project")}
+            <ProjectSelect
+              className={inputClass}
+              id={projectSelectId}
+              onChange={setProjectId}
+              organizationId={organizationId}
+              teamId={teamId}
+              value={projectId}
+            />
+          </label>
+        </>
+      ) : null}
       <div className="flex flex-col gap-1.5 text-sm">
         {t("Description (optional)")}
         <div className="border-input min-h-40 rounded-md border px-3 py-2">

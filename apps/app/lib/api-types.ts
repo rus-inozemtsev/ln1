@@ -30,15 +30,6 @@ export interface TaskSummary {
   title: string;
 }
 
-/** A task outside any team; organizationId is set once picked. */
-export interface PersonalTask {
-  id: string;
-  organizationId: string | null;
-  organizationTitle: string | null;
-  teamId: null;
-  title: string;
-}
-
 export type OrganizationTask = TaskSummary & {
   teamTitle: string;
 };
@@ -169,5 +160,13 @@ export interface Notification {
 export interface UnreadCount {
   count: number;
   organizationId: string | null;
+  teamId: string | null;
+}
+
+/** A task outside any team, only its creator's; organizationId is set once picked. */
+export interface PersonalTask extends Omit<Task, "teamId"> {
+  assigneeName: string | null;
+  organizationId: string | null;
+  organizationTitle: string | null;
   teamId: string | null;
 }

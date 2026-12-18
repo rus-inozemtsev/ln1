@@ -70,6 +70,10 @@ test("a personal task is only its creator's until moved into a team", async () =
     []
   );
   const path = `/personal/task/${task.id}`;
+  expect(
+    (await api("PATCH", path, { title: "Mine!", description: "Notes" })).json
+  ).toMatchObject({ title: "Mine!", description: "Notes", assigneeId: me });
+  expect((await api("GET", path)).json.title).toBe("Mine!");
   expect((await api("PATCH", path, { teamId: team.id })).status).toBe(422);
   expect(
     (await api("PATCH", path, { organizationId: Bun.randomUUIDv7() })).status

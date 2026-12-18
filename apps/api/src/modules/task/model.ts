@@ -21,9 +21,14 @@ export const TaskModel = {
     statusId: t.Optional(t.Nullable(t.String())),
     ids: t.Array(t.String()),
   }),
-  personalCreateBody: t.Object({ title: t.String({ minLength: 1 }) }),
+  personalCreateBody: t.Object({
+    title: t.String({ minLength: 1 }),
+    description: t.Optional(t.String()),
+  }),
   /** A team moves the task into it, out of the personal list. */
   personalUpdateBody: t.Object({
+    title: t.Optional(t.String({ minLength: 1 })),
+    description: t.Optional(t.String()),
     organizationId: t.Optional(t.String()),
     teamId: t.Optional(t.String()),
   }),

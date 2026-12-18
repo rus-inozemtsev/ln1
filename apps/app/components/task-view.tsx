@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import type { ChangeEvent } from "react";
 import { use, useCallback, useEffect, useId, useState } from "react";
 import { MarkdownEditor } from "@/components/markdown-editor";
@@ -9,25 +10,31 @@ import { ProjectSelect } from "@/components/project-select";
 import { QueryStatus } from "@/components/query-status";
 import { fileKey, TaskAttachments } from "@/components/task-attachments";
 import { TaskComments } from "@/components/task-comments";
+import { TaskPlacement } from "@/components/task-placement";
 import { TitleInput } from "@/components/title-input";
-import type { Status, Task } from "@/lib/api-types";
+import type { PersonalTask, Status, Task } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useAutosave } from "@/lib/use-autosave";
 import { useSend } from "@/lib/use-send";
 
-/** Task page. Title, status, assignee, project and description are edited in place and saved on blur / change. */
+/**
+ * Task page. Title, status, assignee, project and description are edited in place and saved on blur / change.
+ * Without a team, a personal task: title and description, then the organization and team to move it to.
+ */
 export function TaskView({
   params,
 }: {
-  params: Promise<{ organizationId: string; teamId: string; taskId: string }>;
+  params: Promise<{ organizationId: string; teamId?: string; taskId: string }>;
 }) {
   const { organizationId, teamId, taskId } = use(params);
-  const taskUrl = `/api/organization/${organizationId}/team/${teamId}/task/${taskId}`;
-  const { data, error, mutate } = useApi<Task>(taskUrl);
+  const taskUrl = teamId
+    ? `/api/organization/${organizationId}/team/${teamId}/task/${taskId}`
+    : `/api/personal/task/${taskId}`;
+  const { data, error, mutate } = useApi<Task | PersonalTask>(taskUrl);
   // Fetched here, alongside the task, rather than after it loads.
   const { data: statuses } = useApi<Status[]>(
-    `/api/organization/${organizationId}/team/${teamId}/status`
+    teamId ? `/api/organization/${organizationId}/team/${teamId}/status` : null
   );
 
   if (error || !data) {
@@ -66,13 +73,14 @@ function TaskEditor({
   statuses,
 }: {
   statuses: Status[] | undefined;
-  task: Task;
+  task: Task | PersonalTask;
   taskUrl: string;
   onSaved: () => unknown;
   organizationId: string;
-  teamId: string;
+  teamId?: string;
 }) {
   const send = useSend();
+  const router = useRouter();
   const t = useT();
   const [saveError, setSaveError] = useState<string | null>(null);
   const assigneeId = useId();
@@ -190,7 +198,7 @@ function TaskEditor({
         Pick<
           Task,
           "title" | "description" | "statusId" | "assigneeId" | "projectId"
-        >
+        > & { organizationId: string; teamId: string }
       >
     ) => {
       setSaveError(null);
@@ -203,9 +211,20 @@ function TaskEditor({
         );
         return;
       }
+      const saved: Task | PersonalTask = await res.json();
+      // A personal task that got a team now lives on the team's page.
+      if (!teamId && saved.teamId) {
+        router.replace(`/${organizationId}/${saved.teamId}/${saved.id}`);
+        return;
+      }
       void onSaved();
     },
-    [taskUrl, onSaved, send, t]
+    [taskUrl, onSaved, send, t, teamId, router, organizationId]
+  );
+  const onMove = useCallback(
+    (_: string, change: { organizationId?: string; teamId?: string }) =>
+      void save(change),
+    [save]
   );
 
   const saveTitle = useCallback(
@@ -243,7 +262,10 @@ function TaskEditor({
     <div className="flex flex-col gap-2">
       <PageHeader
         crumbs={[
-          { title: t("Tasks"), href: `/${organizationId}/${teamId}` },
+          {
+            title: t("Tasks"),
+            href: `/${organizationId}/${teamId ?? "personal/task"}`,
+          },
           { title: t("Task") },
         ]}
       />
@@ -255,68 +277,77 @@ function TaskEditor({
           onChange={description.onChange}
         />
       </div>
-      <TaskAttachments
-        onAdd={addPending}
-        onOpenChange={onAttachOpenChange}
-        onSent={removePending}
-        organizationId={organizationId}
-        pending={pending}
-        problems={problems}
-        url={`${taskUrl}/attachment`}
-      />
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
-        {statuses ? (
-          <label className="text-muted-foreground flex items-center gap-2 text-sm">
-            {t("Status")}
-            <select
-              className={fieldClass}
-              onChange={onStatusChange}
-              value={task.statusId ?? ""}
+      {"organizationTitle" in task ? (
+        <TaskPlacement onMove={onMove} task={task} />
+      ) : null}
+      {teamId ? (
+        <>
+          <TaskAttachments
+            onAdd={addPending}
+            onOpenChange={onAttachOpenChange}
+            onSent={removePending}
+            organizationId={organizationId}
+            pending={pending}
+            problems={problems}
+            url={`${taskUrl}/attachment`}
+          />
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
+            {statuses ? (
+              <label className="text-muted-foreground flex items-center gap-2 text-sm">
+                {t("Status")}
+                <select
+                  className={fieldClass}
+                  onChange={onStatusChange}
+                  value={task.statusId ?? ""}
+                >
+                  <option value="">{t("No status")}</option>
+                  {statuses.map((status) => (
+                    <option key={status.id} value={status.id}>
+                      {status.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+            <label
+              className="text-muted-foreground flex items-center gap-2 text-sm"
+              htmlFor={assigneeId}
             >
-              <option value="">{t("No status")}</option>
-              {statuses.map((status) => (
-                <option key={status.id} value={status.id}>
-                  {status.title}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        <label
-          className="text-muted-foreground flex items-center gap-2 text-sm"
-          htmlFor={assigneeId}
-        >
-          {t("Assignee")}
-          <MemberPicker
-            id={assigneeId}
-            label={t("Assignee")}
-            onChange={onAssigneeChange}
-            organizationId={organizationId}
-            placeholder={t("Unassigned")}
-            value={task.assigneeId}
-          />
-        </label>
-        <label
-          className="text-muted-foreground flex items-center gap-2 text-sm"
-          htmlFor={projectId}
-        >
-          {t("Project")}
-          <ProjectSelect
-            className={fieldClass}
-            id={projectId}
-            onChange={onProjectChange}
-            organizationId={organizationId}
-            teamId={teamId}
-            value={task.projectId}
-          />
-        </label>
-      </div>
+              {t("Assignee")}
+              <MemberPicker
+                id={assigneeId}
+                label={t("Assignee")}
+                onChange={onAssigneeChange}
+                organizationId={organizationId}
+                placeholder={t("Unassigned")}
+                value={task.assigneeId}
+              />
+            </label>
+            <label
+              className="text-muted-foreground flex items-center gap-2 text-sm"
+              htmlFor={projectId}
+            >
+              {t("Project")}
+              <ProjectSelect
+                className={fieldClass}
+                id={projectId}
+                onChange={onProjectChange}
+                organizationId={organizationId}
+                teamId={teamId}
+                value={task.projectId}
+              />
+            </label>
+          </div>
+        </>
+      ) : null}
       {saveError ? (
         <p className="text-destructive text-sm">{saveError}</p>
       ) : null}
-      <div className="mt-6">
-        <TaskComments url={`${taskUrl}/comment`} />
-      </div>
+      {teamId ? (
+        <div className="mt-6">
+          <TaskComments url={`${taskUrl}/comment`} />
+        </div>
+      ) : null}
     </div>
   );
 }

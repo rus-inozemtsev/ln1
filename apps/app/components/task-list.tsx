@@ -2,6 +2,7 @@
 
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useCallback, useState } from "react";
 import { SortableList } from "@/components/sortable-list";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -10,7 +11,12 @@ import type { Status, TaskSummary } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
 
-type Row = TaskSummary & { teamTitle?: string };
+/** A personal task has no team and no status title (it is left out of its row). */
+type Row = Omit<TaskSummary, "teamId" | "statusTitle"> & {
+  teamId: string | null;
+  statusTitle?: string | null;
+  teamTitle?: string;
+};
 
 function taskTitle(task: Row) {
   return task.title;
@@ -20,7 +26,8 @@ function taskTitle(task: Row) {
  * Tasks as dense rows linking to each task. Given a team's `statuses`, rows are grouped by them;
  * without (tasks of many teams, each with its own statuses) it's one flat list. With `onChange` (one team's tasks only, since the
  * order is per team) rows are reorderable within their group: `onChange(next)` applies the new order
- * locally, `onRevert` reloads after a failed save.
+ * locally, `onRevert` reloads after a failed save. `href` overrides where a row links to; `footer` renders
+ * under a row, outside its link.
  */
 export function TaskList<T extends Row>({
   organizationId,
@@ -29,9 +36,13 @@ export function TaskList<T extends Row>({
   showTeam = false,
   onChange,
   onRevert,
+  href,
+  footer,
 }: {
   organizationId: string;
   tasks: T[];
+  href?: (task: T) => string;
+  footer?: (task: T) => ReactNode;
   statuses?: Status[];
   showTeam?: boolean;
   onChange?: (next: T[]) => void;
@@ -49,10 +60,10 @@ export function TaskList<T extends Row>({
     }
   }
 
-  const row = (task: Row) => (
+  const link = (task: T) => (
     <Link
       className="hover:bg-muted flex min-w-0 items-center gap-3 rounded-lg py-2 pr-3 pl-2 text-sm"
-      href={`/${organizationId}/${task.teamId}/${task.id}`}
+      href={href?.(task) ?? `/${organizationId}/${task.teamId}/${task.id}`}
     >
       {showTeam ? (
         <span className="text-muted-foreground w-24 shrink-0 truncate text-xs">
@@ -60,7 +71,7 @@ export function TaskList<T extends Row>({
         </span>
       ) : null}
       <span className="min-w-0 flex-1 truncate font-medium">{task.title}</span>
-      {statuses ? null : (
+      {statuses || task.statusTitle === undefined ? null : (
         <span className="text-muted-foreground hidden shrink-0 text-xs sm:inline">
           {task.statusTitle ?? t("No status")}
         </span>
@@ -74,9 +85,18 @@ export function TaskList<T extends Row>({
       </Avatar>
     </Link>
   );
+  const row = (task: T) =>
+    footer ? (
+      <>
+        {link(task)}
+        <div className="pb-2 pl-2">{footer(task)}</div>
+      </>
+    ) : (
+      link(task)
+    );
 
-  const newTaskHref = (teamId: string, statusId?: string) =>
-    `/${organizationId}/${teamId}/new${statusId ? `?status=${statusId}` : ""}`;
+  const newTaskHref = (teamId: string | null, statusId?: string) =>
+    `/${organizationId}/${teamId ?? "personal/task"}/new${statusId ? `?status=${statusId}` : ""}`;
 
   // Rows are grouped by status title, so the group's own tasks tell which group it is.
   const reorder = useCallback(

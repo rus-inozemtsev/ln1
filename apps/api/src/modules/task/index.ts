@@ -119,6 +119,11 @@ export const personalTaskController = new Elysia({ prefix: "/personal/task" })
     auth: true,
     body: TaskModel.personalCreateBody,
   })
+  .get(
+    "/:taskId",
+    ({ user, params }) => TaskService.getPersonal(params.taskId, user.id),
+    { auth: true }
+  )
   .patch(
     "/:taskId",
     ({ user, params, body }) =>

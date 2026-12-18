@@ -1,9 +1,12 @@
 import { PersonalTasksView } from "@/components/personal-tasks-view";
 
-export default function PersonalTasksPage() {
+export default async function PersonalTasksPage({
+  params,
+}: PageProps<"/[organizationId]/personal/task">) {
+  const { organizationId } = await params;
   return (
     <main className="flex w-full flex-col p-4">
-      <PersonalTasksView />
+      <PersonalTasksView organizationId={organizationId} />
     </main>
   );
 }

@@ -110,12 +110,7 @@ async function findPersonalTask(taskId: string, userId: string) {
   return row;
 }
 
-const personalColumns = {
-  id: task.id,
-  title: task.title,
-  organizationId: task.organizationId,
-  teamId: task.teamId,
-};
+const personalColumns = { ...taskColumns, organizationId: task.organizationId };
 
 const UNLINKED_FILE_GRACE_MS = 60 * 60 * 1000;
 
@@ -176,9 +171,14 @@ export abstract class TaskService {
   /** The user's personal tasks, each with its organization's title if one is picked. */
   static listPersonal(userId: string) {
     return db
-      .select({ ...personalColumns, organizationTitle: organization.title })
+      .select({
+        ...personalColumns,
+        organizationTitle: organization.title,
+        assigneeName: userTable.name,
+      })
       .from(task)
       .leftJoin(organization, eq(task.organizationId, organization.id))
+      .leftJoin(userTable, eq(task.assigneeId, userTable.id))
       .where(and(eq(task.creatorId, userId), isNull(task.teamId)))
       .orderBy(asc(task.createdAt), asc(task.id));
   }
@@ -193,6 +193,7 @@ export abstract class TaskService {
         .insert(task)
         .values({
           title: requireTitle(body.title),
+          description: body.description?.trim() ? body.description : null,
           creatorId: userId,
           assigneeId: userId,
           position: sql`(SELECT coalesce(max(${task.position}), -1) + 1 FROM ${task})`,
@@ -201,7 +202,27 @@ export abstract class TaskService {
     );
   }
 
-  /** Picks the organization, then a team of it; a team (of the picked or given organization) moves the task into it. */
+  static async getPersonal(taskId: string, userId: string) {
+    const found = await findPersonalTask(taskId, userId);
+    return one(
+      await db
+        .select({
+          ...personalColumns,
+          organizationTitle: organization.title,
+          assigneeName: userTable.name,
+        })
+        .from(task)
+        .leftJoin(organization, eq(task.organizationId, organization.id))
+        .leftJoin(userTable, eq(task.assigneeId, userTable.id))
+        .where(eq(task.id, found.id))
+        .limit(1)
+    );
+  }
+
+  /**
+   * Only the fields in the body change. Picks the organization, then a team of it;
+   * a team (of the picked or given organization) moves the task into it.
+   */
   static async updatePersonal(
     taskId: string,
     userId: string,
@@ -215,13 +236,26 @@ export abstract class TaskService {
         throw status(422, "Pick an organization first");
       }
       teamId = (await TeamService.find(organizationId, body.teamId, userId)).id;
-    } else if (organizationId) {
-      await OrganizationService.find(organizationId, userId);
+    } else if (body.organizationId !== undefined) {
+      await OrganizationService.find(body.organizationId, userId);
     }
+    const title =
+      body.title === undefined ? undefined : requireTitle(body.title);
+    let description: string | null | undefined;
+    if (body.description !== undefined) {
+      description = body.description.trim() ? body.description : null;
+    }
+    // shortcut: files unlinked from a personal description stay in storage (their organization is the page's, not the task's); clean up like team tasks if storage grows.
     return one(
       await db
         .update(task)
-        .set({ organizationId, teamId, updatedAt: new Date() })
+        .set({
+          title,
+          description,
+          organizationId,
+          teamId,
+          updatedAt: new Date(),
+        })
         .where(eq(task.id, found.id))
         .returning(personalColumns)
     );
