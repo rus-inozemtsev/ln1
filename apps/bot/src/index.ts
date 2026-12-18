@@ -37,7 +37,7 @@ const bot = new Bot(token)
   .command("start", async (ctx) => {
     if (ctx.chat.type !== "group" && ctx.chat.type !== "supergroup") {
       return ctx.send(
-        "Open the workspace or team settings in ln1 and click “Link Telegram chat”."
+        "Open the organization or team settings in ln1 and click “Link Telegram chat”."
       );
     }
     if (!ctx.args) {

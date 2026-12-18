@@ -13,22 +13,23 @@ import type { Project } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
-/** The workspace's projects, each with its lead and teams. */
+/** The organization's projects, each with its lead and teams. */
 export function ProjectsView({
   params,
 }: {
-  params: Promise<{ workspaceId: string }>;
+  params: Promise<{ organizationId: string }>;
 }) {
-  const { workspaceId } = use(params);
+  const { organizationId } = use(params);
   const router = useRouter();
   const t = useT();
   const { data, error } = useApi<Project[]>(
-    `/api/workspace/${workspaceId}/project`
+    `/api/organization/${organizationId}/project`
   );
 
   const onSaved = useCallback(
-    (project: Project) => router.push(`/${workspaceId}/project/${project.id}`),
-    [router, workspaceId]
+    (project: Project) =>
+      router.push(`/${organizationId}/project/${project.id}`),
+    [router, organizationId]
   );
 
   let body: ReactNode;
@@ -37,7 +38,7 @@ export function ProjectsView({
       <QueryStatus
         error={error}
         failed="Could not load projects."
-        notFound="Workspace not found."
+        notFound="Organization not found."
       />
     );
   } else if (data.length === 0) {
@@ -55,7 +56,7 @@ export function ProjectsView({
             <li key={project.id}>
               <Link
                 className="hover:bg-muted grid grid-cols-[1fr_auto] items-center gap-4 rounded-lg px-3 py-2 sm:grid-cols-[1fr_12rem_12rem]"
-                href={`/${workspaceId}/project/${project.id}`}
+                href={`/${organizationId}/project/${project.id}`}
               >
                 <span className="truncate font-medium">{project.title}</span>
                 <span className="text-muted-foreground hidden truncate sm:block">
@@ -84,7 +85,7 @@ export function ProjectsView({
   return (
     <div className="flex flex-col gap-4">
       <PageHeader crumbs={[{ title: t("Projects") }]}>
-        <ProjectDialog onSaved={onSaved} workspaceId={workspaceId} />
+        <ProjectDialog onSaved={onSaved} organizationId={organizationId} />
       </PageHeader>
       {body}
     </div>

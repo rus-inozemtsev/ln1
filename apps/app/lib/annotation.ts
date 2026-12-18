@@ -73,21 +73,22 @@ export const ARROW_HEAD = 4;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 
-/** The workspace, upload and annotation of an image URL (`/api/workspace/<ws>/file/<id>#annotation=<id>`); null for images that are not this app's uploads. */
+/** The organization, upload and annotation of an image URL (`/api/organization/<ws>/file/<id>#annotation=<id>`); null for images that are not this app's uploads. */
 export function parseImageUrl(url: string) {
   const [path, hash = ""] = url.split("#");
-  const [empty, api, ws, workspaceId, file, fileId, ...rest] = path.split("/");
+  const [empty, api, ws, organizationId, file, fileId, ...rest] =
+    path.split("/");
   const annotationId = hash.startsWith("annotation=")
     ? hash.slice("annotation=".length)
     : null;
   const ok =
     empty === "" &&
     api === "api" &&
-    ws === "workspace" &&
-    workspaceId &&
+    ws === "organization" &&
+    organizationId &&
     file === "file" &&
     UUID_RE.test(fileId ?? "") &&
     rest.length === 0 &&
     (annotationId === null || UUID_RE.test(annotationId));
-  return ok ? { workspaceId, fileId, annotationId } : null;
+  return ok ? { organizationId, fileId, annotationId } : null;
 }

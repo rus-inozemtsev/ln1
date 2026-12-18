@@ -5,13 +5,13 @@ const me = await createUser("Me");
 const api = as(me);
 
 test("an issue is created, edited, moved on the board and commented", async () => {
-  const ws = (await api("POST", "/workspace", { title: "WS" })).json;
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
   const team = (
-    await api("POST", `/workspace/${ws.id}/team`, { title: "Team" })
+    await api("POST", `/organization/${ws.id}/team`, { title: "Team" })
   ).json;
-  const path = `/workspace/${ws.id}/team/${team.id}/issue`;
+  const path = `/organization/${ws.id}/team/${team.id}/issue`;
   const [todo] = (
-    await api("GET", `/workspace/${ws.id}/team/${team.id}/status`)
+    await api("GET", `/organization/${ws.id}/team/${team.id}/status`)
   ).json;
 
   const issue = (await api("POST", path, { title: "Bug" })).json;
@@ -45,11 +45,11 @@ test("an issue is created, edited, moved on the board and commented", async () =
 
 // Storage is not reached: every case here stops before it.
 test("attachments are listed and removed only within the issue", async () => {
-  const ws = (await api("POST", "/workspace", { title: "WS" })).json;
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
   const team = (
-    await api("POST", `/workspace/${ws.id}/team`, { title: "Team" })
+    await api("POST", `/organization/${ws.id}/team`, { title: "Team" })
   ).json;
-  const path = `/workspace/${ws.id}/team/${team.id}/issue`;
+  const path = `/organization/${ws.id}/team/${team.id}/issue`;
   const issue = (await api("POST", path, { title: "Bug" })).json;
   const attachments = `${path}/${issue.id}/attachment`;
 

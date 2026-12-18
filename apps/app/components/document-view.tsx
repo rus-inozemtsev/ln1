@@ -13,16 +13,24 @@ import { useApi } from "@/lib/use-api";
 import { useAutosave } from "@/lib/use-autosave";
 import { useSend } from "@/lib/use-send";
 
-/** A document of the workspace, a team or the user's personal one. Title and content are saved on blur / while typing. */
+/** A document of the organization, a team or the user's personal one. Title and content are saved on blur / while typing. */
 export function DocumentView({
   params,
   personal = false,
 }: {
-  params: Promise<{ workspaceId: string; teamId?: string; documentId: string }>;
+  params: Promise<{
+    organizationId: string;
+    teamId?: string;
+    documentId: string;
+  }>;
   personal?: boolean;
 }) {
-  const { workspaceId, teamId, documentId } = use(params);
-  const { space, base, rootTitle } = driveSpace(workspaceId, personal, teamId);
+  const { organizationId, teamId, documentId } = use(params);
+  const { space, base, rootTitle } = driveSpace(
+    organizationId,
+    personal,
+    teamId
+  );
   const url = `/api/drive/${space}/document/${documentId}`;
   const { data, error, mutate } = useApi<Document>(url);
 

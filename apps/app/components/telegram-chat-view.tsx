@@ -11,18 +11,18 @@ import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
-/** Links and unlinks the Telegram chat of a workspace (no `teamId`) or of a team. */
+/** Links and unlinks the Telegram chat of an organization (no `teamId`) or of a team. */
 export function TelegramChatView({
   params,
 }: {
-  params: Promise<{ workspaceId: string; teamId?: string }>;
+  params: Promise<{ organizationId: string; teamId?: string }>;
 }) {
-  const { workspaceId, teamId } = use(params);
+  const { organizationId, teamId } = use(params);
   const send = useSend();
   const t = useT();
   const url = teamId
-    ? `/api/workspace/${workspaceId}/team/${teamId}/telegram`
-    : `/api/workspace/${workspaceId}/telegram`;
+    ? `/api/organization/${organizationId}/team/${teamId}/telegram`
+    : `/api/organization/${organizationId}/telegram`;
   // After "Link" is clicked, poll until the bot reports the chat.
   const [waiting, setWaiting] = useState(false);
   const { data, error, mutate } = useApi<TelegramSettings>(url, {
@@ -79,7 +79,7 @@ export function TelegramChatView({
       <div className="flex flex-col gap-2 text-sm">
         <p>{data.chat ? data.chat.title : t("No chat linked")}</p>
         <p className="text-muted-foreground">
-          {t("Only workspace admins can change this")}
+          {t("Only organization admins can change this")}
         </p>
       </div>
     );

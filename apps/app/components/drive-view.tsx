@@ -15,20 +15,24 @@ import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
-/** A folder (or the top level) of the workspace's, a team's (under its URL) or the user's personal documents: its folders, then its documents. */
+/** A folder (or the top level) of the organization's, a team's (under its URL) or the user's personal documents: its folders, then its documents. */
 export function DriveView({ personal = false }: { personal?: boolean }) {
   // From the router, not the page's `params`: moving between folders keeps this optional catch-all page mounted and it did not re-render.
   const {
-    workspaceId,
+    organizationId,
     teamId,
     folderId: segments,
   } = useParams<{
-    workspaceId: string;
+    organizationId: string;
     teamId?: string;
     folderId?: string[];
   }>();
   const folderId = segments?.[0] ?? null;
-  const { space, base, rootTitle } = driveSpace(workspaceId, personal, teamId);
+  const { space, base, rootTitle } = driveSpace(
+    organizationId,
+    personal,
+    teamId
+  );
   const router = useRouter();
   const send = useSend();
   const t = useT();

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
-import { RequireWorkspace } from "@/components/require-workspace";
+import { RequireOrganization } from "@/components/require-organization";
 import { Separator } from "@/components/ui/separator";
 import {
   SidebarInset,
@@ -12,7 +12,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <SidebarProvider>
       <Suspense>
-        <RequireWorkspace />
+        <RequireOrganization />
         <AppSidebar />
       </Suspense>
       <SidebarInset className="min-w-0">

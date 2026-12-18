@@ -5,7 +5,7 @@ import { useCallback, useState } from "react";
 import { FormDialog } from "@/components/form-dialog";
 import { MemberPicker } from "@/components/member-picker";
 import { Input } from "@/components/ui/input";
-import type { Project, WorkspaceWithTeams } from "@/lib/api-types";
+import type { OrganizationWithTeams, Project } from "@/lib/api-types";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -16,18 +16,18 @@ import { useSend } from "@/lib/use-send";
  * On success it closes and calls `onSaved` with the saved project.
  */
 export function ProjectDialog({
-  workspaceId,
+  organizationId,
   project,
   onSaved,
 }: {
-  workspaceId: string;
+  organizationId: string;
   project?: Project;
   onSaved: (project: Project) => void;
 }) {
   const send = useSend();
   const t = useT();
-  const { data: workspace } = useApi<WorkspaceWithTeams>(
-    `/api/workspace/${workspaceId}`
+  const { data: organization } = useApi<OrganizationWithTeams>(
+    `/api/organization/${organizationId}`
   );
   const { data: session } = useApi<{ user: { id: string } } | null>(
     "/api/auth/get-session"
@@ -50,7 +50,7 @@ export function ProjectDialog({
       if (teamIds.length === 0) {
         return t("Pick at least one team");
       }
-      const base = `/api/workspace/${workspaceId}/project`;
+      const base = `/api/organization/${organizationId}/project`;
       const res = await send(
         project ? "PATCH" : "POST",
         project ? `${base}/${project.id}` : base,
@@ -65,7 +65,7 @@ export function ProjectDialog({
       }
       onSaved(await res.json());
     },
-    [leadId, onSaved, project, send, t, workspaceId]
+    [leadId, onSaved, project, send, t, organizationId]
   );
 
   return (
@@ -91,14 +91,14 @@ export function ProjectDialog({
         <MemberPicker
           label={t("Lead")}
           onChange={setLeadId}
+          organizationId={organizationId}
           placeholder={t("No lead")}
           value={leadId === undefined ? (session?.user.id ?? null) : leadId}
-          workspaceId={workspaceId}
         />
       </div>
       <fieldset className="flex flex-col gap-1.5 text-sm">
         <legend className="mb-1.5">{t("Teams")}</legend>
-        {workspace?.teams.map((team) => (
+        {organization?.teams.map((team) => (
           <label className="flex items-center gap-2" key={team.id}>
             <input
               defaultChecked={project?.teams.some(

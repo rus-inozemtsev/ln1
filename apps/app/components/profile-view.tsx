@@ -22,9 +22,9 @@ type Session = { user: { name: string } } | null;
 export function ProfileView({
   params,
 }: {
-  params: Promise<{ workspaceId: string }>;
+  params: Promise<{ organizationId: string }>;
 }) {
-  const { workspaceId } = use(params);
+  const { organizationId } = use(params);
   const router = useRouter();
   const send = useSend();
   const t = useT();
@@ -117,7 +117,7 @@ export function ProfileView({
     <div className="flex flex-col gap-4">
       <PageHeader
         crumbs={[
-          { title: t("Settings"), href: `/${workspaceId}/settings` },
+          { title: t("Settings"), href: `/${organizationId}/settings` },
           { title: t("Profile settings") },
         ]}
       />

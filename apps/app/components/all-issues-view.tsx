@@ -6,20 +6,20 @@ import { IssueList } from "@/components/issue-list";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
-import type { WorkspaceIssue } from "@/lib/api-types";
+import type { OrganizationIssue } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
-/** Every issue in the workspace, each with its team. */
+/** Every issue in the organization, each with its team. */
 export function AllIssuesView({
   params,
 }: {
-  params: Promise<{ workspaceId: string }>;
+  params: Promise<{ organizationId: string }>;
 }) {
-  const { workspaceId } = use(params);
+  const { organizationId } = use(params);
   const t = useT();
-  const { data, error } = useApi<WorkspaceIssue[]>(
-    `/api/workspace/${workspaceId}/issue`
+  const { data, error } = useApi<OrganizationIssue[]>(
+    `/api/organization/${organizationId}/issue`
   );
 
   let body: ReactNode;
@@ -28,13 +28,13 @@ export function AllIssuesView({
       <QueryStatus
         error={error}
         failed="Could not load issues."
-        notFound="Workspace not found."
+        notFound="Organization not found."
       />
     );
   } else if (data.length === 0) {
     body = <PageStatus>{t("No issues yet.")}</PageStatus>;
   } else {
-    body = <IssueList issues={data} showTeam workspaceId={workspaceId} />;
+    body = <IssueList issues={data} organizationId={organizationId} showTeam />;
   }
 
   return (

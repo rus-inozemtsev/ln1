@@ -3,7 +3,7 @@ import { authService } from "@/modules/auth";
 import { InviteModel } from "@/modules/invite/model";
 import { InviteService } from "@/modules/invite/service";
 
-/** The invitee's side of an invite; workspace members create them under `/workspace/:id/invite`. */
+/** The invitee's side of an invite; organization members create them under `/organization/:id/invite`. */
 export const inviteController = new Elysia({ prefix: "/invite" })
   .use(authService)
   .get("", ({ user }) => InviteService.listMine(user.id), { auth: true })

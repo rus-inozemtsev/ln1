@@ -3,7 +3,7 @@ import { authService } from "@/modules/auth";
 import { DriveModel } from "@/modules/drive/model";
 import { DriveService } from "@/modules/drive/service";
 
-/** Folders and documents of a space: "personal", "team-<teamId>" or a workspace id. */
+/** Folders and documents of a space: "personal", "team-<teamId>" or an organization id. */
 export const driveController = new Elysia({ prefix: "/drive/:space" })
   .use(authService)
   .get(

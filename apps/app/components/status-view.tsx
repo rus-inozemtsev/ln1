@@ -19,13 +19,13 @@ function statusTitle(status: Status) {
 export function StatusView({
   params,
 }: {
-  params: Promise<{ workspaceId: string; teamId: string }>;
+  params: Promise<{ organizationId: string; teamId: string }>;
 }) {
-  const { workspaceId, teamId } = use(params);
+  const { organizationId, teamId } = use(params);
   const t = useT();
   const send = useSend();
   const { data, error, mutate } = useApi<Status[]>(
-    `/api/workspace/${workspaceId}/team/${teamId}/status`
+    `/api/organization/${organizationId}/team/${teamId}/status`
   );
   const refresh = useCallback(() => void mutate(), [mutate]);
   const [orderError, setOrderError] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export function StatusView({
       void mutate(next, { revalidate: false });
       const res = await send(
         "PUT",
-        `/api/workspace/${workspaceId}/team/${teamId}/status/order`,
+        `/api/organization/${organizationId}/team/${teamId}/status/order`,
         { ids: next.map((s) => s.id) }
       );
       if (!res?.ok) {
@@ -44,7 +44,7 @@ export function StatusView({
         void mutate();
       }
     },
-    [mutate, send, t, teamId, workspaceId]
+    [mutate, send, t, teamId, organizationId]
   );
 
   let body: ReactNode;
@@ -67,15 +67,15 @@ export function StatusView({
             <div className="flex shrink-0 items-center gap-2">
               <StatusDialog
                 onSaved={refresh}
+                organizationId={organizationId}
                 status={status}
                 teamId={teamId}
-                workspaceId={workspaceId}
               />
               <DeleteStatusDialog
                 onDeleted={refresh}
+                organizationId={organizationId}
                 status={status}
                 teamId={teamId}
-                workspaceId={workspaceId}
               />
             </div>
           </div>
@@ -90,8 +90,8 @@ export function StatusView({
         <div className="flex justify-end">
           <StatusDialog
             onSaved={refresh}
+            organizationId={organizationId}
             teamId={teamId}
-            workspaceId={workspaceId}
           />
         </div>
       ) : null}

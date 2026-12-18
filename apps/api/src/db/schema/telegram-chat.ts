@@ -1,9 +1,9 @@
 import { sql } from "drizzle-orm";
 import { pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { organization } from "@/db/schema/organization";
 import { team } from "@/db/schema/team";
-import { workspace } from "@/db/schema/workspace";
 
-/** A Telegram group linked to a workspace (`teamId` null) or to one of its teams. */
+/** A Telegram group linked to an organization (`teamId` null) or to one of its teams. */
 export const telegramChat = pgTable(
   "telegram_chat",
   {
@@ -13,9 +13,9 @@ export const telegramChat = pgTable(
     // Telegram chat ids exceed 2^53 in theory, so they are kept as text.
     chatId: text("chat_id").notNull(),
     title: text("title").notNull(),
-    workspaceId: text("workspace_id")
+    organizationId: text("organization_id")
       .notNull()
-      .references(() => workspace.id, { onDelete: "cascade" }),
+      .references(() => organization.id, { onDelete: "cascade" }),
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
@@ -24,8 +24,8 @@ export const telegramChat = pgTable(
   (table) => [
     uniqueIndex("telegram_chat_chatId_idx").on(table.chatId),
     uniqueIndex("telegram_chat_teamId_idx").on(table.teamId),
-    uniqueIndex("telegram_chat_workspace_idx")
-      .on(table.workspaceId)
+    uniqueIndex("telegram_chat_organization_idx")
+      .on(table.organizationId)
       .where(sql`${table.teamId} IS NULL`),
   ]
 );

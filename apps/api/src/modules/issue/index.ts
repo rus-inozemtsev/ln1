@@ -4,20 +4,20 @@ import { IssueModel } from "@/modules/issue/model";
 import { IssueService } from "@/modules/issue/service";
 
 export const issueController = new Elysia({
-  prefix: "/workspace/:workspaceId/team/:teamId/issue",
+  prefix: "/organization/:organizationId/team/:teamId/issue",
 })
   .use(authService)
   .post(
     "",
     ({ user, params, body }) =>
-      IssueService.create(params.workspaceId, params.teamId, user.id, body),
+      IssueService.create(params.organizationId, params.teamId, user.id, body),
     { auth: true, body: IssueModel.createBody }
   )
   .put(
     "/order",
     async ({ user, params, body, status }) => {
       await IssueService.reorder(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         user.id,
         body
@@ -30,7 +30,7 @@ export const issueController = new Elysia({
     "/:issueId",
     ({ user, params }) =>
       IssueService.get(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         params.issueId,
         user.id
@@ -41,7 +41,7 @@ export const issueController = new Elysia({
     "/:issueId",
     ({ user, params, body }) =>
       IssueService.update(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         params.issueId,
         user.id,
@@ -53,7 +53,7 @@ export const issueController = new Elysia({
     "/:issueId/comment",
     ({ user, params }) =>
       IssueService.listComments(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         params.issueId,
         user.id
@@ -64,7 +64,7 @@ export const issueController = new Elysia({
     "/:issueId/comment",
     ({ user, params, body }) =>
       IssueService.addComment(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         params.issueId,
         user.id,
@@ -77,7 +77,7 @@ export const issueController = new Elysia({
     "/:issueId/attachment",
     ({ user, params }) =>
       IssueService.listAttachments(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         params.issueId,
         user.id
@@ -88,7 +88,7 @@ export const issueController = new Elysia({
     "/:issueId/attachment",
     ({ user, params, body }) =>
       IssueService.addAttachments(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         params.issueId,
         user.id,
@@ -100,7 +100,7 @@ export const issueController = new Elysia({
     "/:issueId/attachment/:attachmentId",
     async ({ user, params, status }) => {
       await IssueService.removeAttachment(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         params.issueId,
         params.attachmentId,

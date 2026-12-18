@@ -5,11 +5,11 @@ const me = await createUser();
 const api = as(me);
 
 test("a project spans teams and lists their issues", async () => {
-  const ws = (await api("POST", "/workspace", { title: "WS" })).json;
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
   const team = (
-    await api("POST", `/workspace/${ws.id}/team`, { title: "Team" })
+    await api("POST", `/organization/${ws.id}/team`, { title: "Team" })
   ).json;
-  const path = `/workspace/${ws.id}/project`;
+  const path = `/organization/${ws.id}/project`;
 
   expect(
     (await api("POST", path, { title: "P", teamIds: [Bun.randomUUIDv7()] }))
@@ -25,7 +25,7 @@ test("a project spans teams and lists their issues", async () => {
   });
   expect((await api("GET", path)).json).toHaveLength(1);
 
-  await api("POST", `/workspace/${ws.id}/team/${team.id}/issue`, {
+  await api("POST", `/organization/${ws.id}/team/${team.id}/issue`, {
     title: "Ship",
     projectId: project.id,
   });

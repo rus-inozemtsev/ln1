@@ -30,16 +30,16 @@ export function BlockNoteEditor({
   /** The +/drag handles left of each block; off where they would stick out of a boxed field. */
   sideMenu?: boolean;
 }) {
-  const { workspaceId } = useParams<{ workspaceId: string }>();
+  const { organizationId } = useParams<{ organizationId: string }>();
   const locale = useLocale();
-  // Pasted or dropped images go to the workspace's file storage; the Markdown keeps only the link.
+  // Pasted or dropped images go to the organization's file storage; the Markdown keeps only the link.
   const editor = useCreateBlockNote({
     schema,
     dictionary: locale === "ru" ? ru : en,
     uploadFile: async (file) => {
       const body = new FormData();
       body.append("file", file);
-      const res = await fetch(`/api/workspace/${workspaceId}/file`, {
+      const res = await fetch(`/api/organization/${organizationId}/file`, {
         method: "POST",
         body,
       });

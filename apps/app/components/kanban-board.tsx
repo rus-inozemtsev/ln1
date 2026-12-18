@@ -62,14 +62,14 @@ function findColumn(cols: Columns, id: string) {
  * in their new order and status; `onRevert` reloads after a failed save.
  */
 export function KanbanBoard({
-  workspaceId,
+  organizationId,
   teamId,
   statuses,
   issues,
   onChange,
   onRevert,
 }: {
-  workspaceId: string;
+  organizationId: string;
   teamId: string;
   statuses: Status[];
   issues: IssueSummary[];
@@ -164,7 +164,7 @@ export function KanbanBoard({
       );
       const res = await send(
         "PUT",
-        `/api/workspace/${workspaceId}/team/${teamId}/issue/order`,
+        `/api/organization/${organizationId}/team/${teamId}/issue/order`,
         { statusId, ids: list.map((i) => i.id) }
       );
       if (!res?.ok) {
@@ -172,7 +172,7 @@ export function KanbanBoard({
         onRevert();
       }
     },
-    [dragColumns, onChange, onRevert, send, statuses, t, teamId, workspaceId]
+    [dragColumns, onChange, onRevert, send, statuses, t, teamId, organizationId]
   );
 
   const onDragCancel = useCallback(() => {
@@ -207,10 +207,10 @@ export function KanbanBoard({
           {visible.map((column) => (
             <Column
               id={column.id}
-              issueHref={`/${workspaceId}/${teamId}`}
+              issueHref={`/${organizationId}/${teamId}`}
               issues={columns[column.id] ?? []}
               key={column.id}
-              newHref={`/${workspaceId}/${teamId}/new${column.id === NONE ? "" : `?status=${column.id}`}`}
+              newHref={`/${organizationId}/${teamId}/new${column.id === NONE ? "" : `?status=${column.id}`}`}
               title={column.title}
             />
           ))}

@@ -1,4 +1,4 @@
-export interface Workspace {
+export interface Organization {
   id: string;
   title: string;
 }
@@ -8,7 +8,7 @@ export interface TeamSummary {
   title: string;
 }
 
-export type WorkspaceWithTeams = Workspace & {
+export type OrganizationWithTeams = Organization & {
   description: string | null;
   teams: TeamSummary[];
 };
@@ -16,8 +16,8 @@ export type WorkspaceWithTeams = Workspace & {
 export interface Team {
   description: string | null;
   id: string;
+  organizationId: string;
   title: string;
-  workspaceId: string;
 }
 
 export interface IssueSummary {
@@ -30,7 +30,7 @@ export interface IssueSummary {
   title: string;
 }
 
-export type WorkspaceIssue = IssueSummary & {
+export type OrganizationIssue = IssueSummary & {
   teamTitle: string;
 };
 
@@ -68,7 +68,7 @@ export interface UserHit {
   userId: string;
 }
 
-/** A workspace's pending invite, as its members see it. */
+/** An organization's pending invite, as its members see it. */
 export interface PendingInvite {
   createdAt: string;
   email: string;
@@ -84,9 +84,9 @@ export interface Invite {
   invitedByEmail: string;
   invitedByName: string;
   memberCount: number;
-  workspaceDescription: string | null;
-  workspaceId: string;
-  workspaceTitle: string;
+  organizationDescription: string | null;
+  organizationId: string;
+  organizationTitle: string;
 }
 
 export interface Attachment {
@@ -113,7 +113,7 @@ export interface Project {
 }
 
 export type ProjectWithIssues = Project & {
-  issues: WorkspaceIssue[];
+  issues: OrganizationIssue[];
 };
 
 export interface FolderSummary {
@@ -136,7 +136,7 @@ export interface Document {
   title: string;
 }
 
-/** Telegram chat of a workspace or a team; `canManage` is true for workspace owners and admins. */
+/** Telegram chat of an organization or a team; `canManage` is true for organization owners and admins. */
 export interface TelegramSettings {
   canManage: boolean;
   chat: { title: string } | null;
@@ -146,19 +146,19 @@ export interface TelegramSettings {
 export interface Notification {
   createdAt: string;
   id: string;
+  organizationId: string | null;
+  organizationTitle: string | null;
   readAt: string | null;
   teamId: string | null;
   teamTitle: string | null;
   title: string;
   type: "issue_created" | "comment_created" | "invite_created";
   url: string | null;
-  workspaceId: string | null;
-  workspaceTitle: string | null;
 }
 
-/** Unread notifications of one workspace and team (null = none). */
+/** Unread notifications of one organization and team (null = none). */
 export interface UnreadCount {
   count: number;
+  organizationId: string | null;
   teamId: string | null;
-  workspaceId: string | null;
 }

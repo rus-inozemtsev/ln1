@@ -6,16 +6,16 @@ import type { Project } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
-/** Picks an issue's project among the workspace projects that include the issue's team. */
+/** Picks an issue's project among the organization projects that include the issue's team. */
 export function ProjectSelect({
-  workspaceId,
+  organizationId,
   teamId,
   value,
   onChange,
   className,
   id,
 }: {
-  workspaceId: string;
+  organizationId: string;
   teamId: string;
   /** Project id; null = no project. */
   value: string | null;
@@ -24,7 +24,9 @@ export function ProjectSelect({
   id?: string;
 }) {
   const t = useT();
-  const { data } = useApi<Project[]>(`/api/workspace/${workspaceId}/project`);
+  const { data } = useApi<Project[]>(
+    `/api/organization/${organizationId}/project`
+  );
   const onSelectChange = useCallback(
     (e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value || null),
     [onChange]

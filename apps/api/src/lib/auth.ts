@@ -70,7 +70,7 @@ export const auth = betterAuth({
               heading: "Welcome to LN1",
               paragraphs: [
                 `Hi ${user.name}, your account is ready.`,
-                "Create a workspace, invite your team and start tracking issues, projects and documents in one place.",
+                "Create an organization, invite your team and start tracking issues, projects and documents in one place.",
               ],
               button: { label: "Open LN1", url: env.appUrl },
               footnote:

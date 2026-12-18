@@ -20,17 +20,17 @@ const LABELS: Record<Notification["type"], string> = {
 };
 
 /**
- * Notifications of a team, of a workspace (no `teamId`) or, with `personal`, of every workspace.
+ * Notifications of a team, of an organization (no `teamId`) or, with `personal`, of every organization.
  * Opening the list marks what it shows as read; unread ones keep their dot until the next load.
  */
 export function NotificationsView({
   params,
   personal = false,
 }: {
-  params: Promise<{ workspaceId: string; teamId?: string }>;
+  params: Promise<{ organizationId: string; teamId?: string }>;
   personal?: boolean;
 }) {
-  const { workspaceId, teamId } = use(params);
+  const { organizationId, teamId } = use(params);
   const t = useT();
   const locale = useLocale();
   const send = useSend();
@@ -38,8 +38,8 @@ export function NotificationsView({
     if (personal) {
       return {};
     }
-    return teamId ? { teamId } : { workspaceId };
-  }, [personal, teamId, workspaceId]);
+    return teamId ? { teamId } : { organizationId };
+  }, [personal, teamId, organizationId]);
   const query = new URLSearchParams(scope).toString();
   const { data, error } = useApi<Notification[]>(`/api/notification?${query}`, {
     revalidateOnFocus: false,
@@ -64,7 +64,10 @@ export function NotificationsView({
     body = (
       <ul className="flex flex-col">
         {data.map((n) => {
-          const where = [personal && n.workspaceTitle, !teamId && n.teamTitle]
+          const where = [
+            personal && n.organizationTitle,
+            !teamId && n.teamTitle,
+          ]
             .filter(Boolean)
             .join(" · ");
           const content = (

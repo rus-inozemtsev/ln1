@@ -1,5 +1,5 @@
 import { index, jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
-import { workspace } from "@/db/schema/workspace";
+import { organization } from "@/db/schema/organization";
 
 /** Shapes drawn over an uploaded image; the image itself is never changed. Linked from Markdown as the image URL's `#annotation=<id>`. */
 export const annotation = pgTable(
@@ -8,10 +8,10 @@ export const annotation = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => Bun.randomUUIDv7()),
-    workspaceId: text("workspace_id")
+    organizationId: text("organization_id")
       .notNull()
-      .references(() => workspace.id, { onDelete: "cascade" }),
-    /** The upload it is drawn over, `<workspaceId>/<fileId>` in storage. */
+      .references(() => organization.id, { onDelete: "cascade" }),
+    /** The upload it is drawn over, `<organizationId>/<fileId>` in storage. */
     fileId: text("file_id").notNull(),
     data: jsonb("data").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -22,5 +22,5 @@ export const annotation = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("annotation_workspaceId_idx").on(table.workspaceId)]
+  (table) => [index("annotation_organizationId_idx").on(table.organizationId)]
 );

@@ -30,7 +30,7 @@ export function fileKey(file: File) {
  */
 export function IssueAttachments({
   url,
-  workspaceId,
+  organizationId,
   pending,
   problems,
   onAdd,
@@ -38,7 +38,7 @@ export function IssueAttachments({
   onOpenChange,
 }: {
   url: string;
-  workspaceId: string;
+  organizationId: string;
   pending: File[] | null;
   /** Why some added files were left out, ready to show. */
   problems: string[];
@@ -141,7 +141,7 @@ export function IssueAttachments({
               file={file}
               key={file.id}
               onRemove={remove}
-              workspaceId={workspaceId}
+              organizationId={organizationId}
             />
           ))}
         </ul>
@@ -152,11 +152,11 @@ export function IssueAttachments({
 
 function AttachmentItem({
   file,
-  workspaceId,
+  organizationId,
   onRemove,
 }: {
   file: Attachment;
-  workspaceId: string;
+  organizationId: string;
   onRemove: (id: string) => Promise<void>;
 }) {
   const t = useT();
@@ -171,7 +171,7 @@ function AttachmentItem({
       <a
         className="truncate hover:underline"
         download={file.name}
-        href={`/api/workspace/${workspaceId}/file/${file.id}`}
+        href={`/api/organization/${organizationId}/file/${file.id}`}
       >
         {file.name}
       </a>

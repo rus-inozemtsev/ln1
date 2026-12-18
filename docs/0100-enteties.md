@@ -2,17 +2,17 @@
 
 Schema: [apps/api/src/db/schema/](../apps/api/src/db/schema/).
 
-## Workspace
+## Organization
 
-A workspace is a company or organization. It has members and teams.
+An organization is a company. It has members and teams.
 
 ## Team
 
-A team is a group inside a workspace that works on one area, for example Engineering or Design. It has its own statuses and issues.
+A team is a group inside an organization that works on one area, for example Engineering or Design. It has its own statuses and issues.
 
 ## Project
 
-A project is a larger piece of work in a workspace, for example a launch. It has a title, an optional lead and one or more teams working on it. The lead is a workspace member; a new project is led by its creator unless another member or nobody is picked.
+A project is a larger piece of work in an organization, for example a launch. It has a title, an optional lead and one or more teams working on it. The lead is an organization member; a new project is led by its creator unless another member or nobody is picked.
 
 ## Status
 
@@ -22,14 +22,14 @@ A status is a column of the team's board, for example Todo or Done. The team ord
 
 An issue is a task in a team. It has a title, a Markdown description, an optional status, an optional assignee and an optional project.
 
-- The assignee is a member of the workspace. A new issue is assigned to its creator unless another member or nobody is picked.
+- The assignee is a member of the organization. A new issue is assigned to its creator unless another member or nobody is picked.
 - The project must include the issue's team. Removing a team from a project takes that team's issues out of it.
 - Issues have an order within their team, shared by the team's list and board. A new issue goes last.
-- Files pasted or dropped into a description or a comment are stored in RustFS (S3-compatible storage); the Markdown keeps only a link. Only workspace members can open the file. A file whose link is removed from a description is deleted.
+- Files pasted or dropped into a description or a comment are stored in RustFS (S3-compatible storage); the Markdown keeps only a link. Only organization members can open the file. A file whose link is removed from a description is deleted.
 
 ## Attachment
 
-An attachment is a file attached to an issue, listed under its description. It is stored in RustFS like the files in a description; only workspace members can open it. Removing an attachment deletes the file.
+An attachment is a file attached to an issue, listed under its description. It is stored in RustFS like the files in a description; only organization members can open it. Removing an attachment deletes the file.
 
 - Files are attached from a modal: picked, or dragged onto the issue page. Images dropped into a description or a comment stay inline there; any other dropped file opens the modal.
 - Each file is at most 95 MB.
@@ -40,28 +40,28 @@ A comment is a Markdown message on an issue by a user, listed oldest first.
 
 ## Folder
 
-A folder holds documents and other folders, nested to any depth. It belongs either to a workspace, for its members, or personally to one user, who sees it in every workspace. A subfolder belongs to the same owner as its parent. Deleting a folder deletes its subfolders and documents.
+A folder holds documents and other folders, nested to any depth. It belongs either to an organization, for its members, or personally to one user, who sees it in every organization. A subfolder belongs to the same owner as its parent. Deleting a folder deletes its subfolders and documents.
 
 ## Document
 
-A document is a Markdown page with a title, in a folder or at the top level. Like a folder, it belongs either to a workspace or personally to one user, the same as its folder.
+A document is a Markdown page with a title, in a folder or at the top level. Like a folder, it belongs either to an organization or personally to one user, the same as its folder.
 
 ## Telegram chat
 
-A Telegram chat is a group in Telegram where the ln1 bot works for a workspace or for one of its teams. A workspace has at most one chat, and so does each team. A chat belongs to one workspace or one team, never to two. Only workspace owners and admins link and unlink chats. When an issue is created in a team, a link to it is posted to the team's chat.
+A Telegram chat is a group in Telegram where the ln1 bot works for an organization or for one of its teams. An organization has at most one chat, and so does each team. A chat belongs to one organization or one team, never to two. Only organization owners and admins link and unlink chats. When an issue is created in a team, a link to it is posted to the team's chat.
 
 ## Notification
 
-A notification tells one user that something happened. It may belong to a workspace or to one of its teams, and links to what happened. It is unread until the user opens a list that shows it. When an issue is created or commented on, every member of the workspace, the author included, gets a notification. Schema: [notification.ts](../apps/api/src/db/schema/notification.ts).
+A notification tells one user that something happened. It may belong to an organization or to one of its teams, and links to what happened. It is unread until the user opens a list that shows it. When an issue is created or commented on, every member of the organization, the author included, gets a notification. Schema: [notification.ts](../apps/api/src/db/schema/notification.ts).
 
 ## Diagram
 
 ```mermaid
 erDiagram
-  User ||--o{ WorkspaceMembership : has
-  Workspace ||--o{ WorkspaceMembership : has
-  Workspace ||--o{ Team : has
-  Workspace ||--o{ Project : has
+  User ||--o{ OrganizationMembership : has
+  Organization ||--o{ OrganizationMembership : has
+  Organization ||--o{ Team : has
+  Organization ||--o{ Project : has
   Project }o--o{ Team : "worked on by"
   User |o--o{ Project : leads
   Project |o--o{ Issue : has
@@ -74,15 +74,15 @@ erDiagram
   Issue ||--o{ Attachment : has
   User ||--o{ Attachment : uploads
   User ||--o{ Comment : writes
-  Workspace |o--o{ Folder : has
+  Organization |o--o{ Folder : has
   User |o--o{ Folder : "owns personally"
   Folder |o--o{ Folder : contains
   Folder |o--o{ Document : contains
-  Workspace |o--o{ Document : has
+  Organization |o--o{ Document : has
   User |o--o{ Document : "owns personally"
-  Workspace |o--o| TelegramChat : has
+  Organization |o--o| TelegramChat : has
   Team |o--o| TelegramChat : has
   User ||--o{ Notification : gets
-  Workspace |o--o{ Notification : has
+  Organization |o--o{ Notification : has
   Team |o--o{ Notification : has
 ```

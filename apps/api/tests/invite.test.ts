@@ -20,20 +20,22 @@ const invitee = as(inviteeId);
 const stranger = as(await createUser());
 
 test("an invite is found, notified, accepted as admin, then removed", async () => {
-  const ws = (await owner("POST", "/workspace", { title: "Acme" })).json;
+  const ws = (await owner("POST", "/organization", { title: "Acme" })).json;
   const email = await emailOf(inviteeId);
 
-  const found = (await owner("GET", `/workspace/${ws.id}/user?query=${email}`))
-    .json;
+  const found = (
+    await owner("GET", `/organization/${ws.id}/user?query=${email}`)
+  ).json;
   expect(found).toEqual([{ userId: inviteeId, name: "Invitee", email }]);
-  expect((await owner("GET", `/workspace/${ws.id}/user?query=a`)).json).toEqual(
-    []
-  );
-
-  const created = (await owner("POST", `/workspace/${ws.id}/invite`, { email }))
-    .json;
   expect(
-    (await owner("POST", `/workspace/${ws.id}/invite`, { email })).status
+    (await owner("GET", `/organization/${ws.id}/user?query=a`)).json
+  ).toEqual([]);
+
+  const created = (
+    await owner("POST", `/organization/${ws.id}/invite`, { email })
+  ).json;
+  expect(
+    (await owner("POST", `/organization/${ws.id}/invite`, { email })).status
   ).toBe(409);
 
   const notifications = (await invitee("GET", "/notification")).json;
@@ -43,42 +45,43 @@ test("an invite is found, notified, accepted as admin, then removed", async () =
     url: `/invite/${created.id}`,
   });
   expect((await invitee("GET", "/invite")).json).toEqual([
-    { id: created.id, workspaceId: ws.id },
+    { id: created.id, organizationId: ws.id },
   ]);
   expect((await stranger("GET", `/invite/${created.id}`)).status).toBe(404);
   expect((await invitee("GET", `/invite/${created.id}`)).json).toMatchObject({
-    workspaceTitle: "Acme",
+    organizationTitle: "Acme",
     invitedByName: "Owner",
     memberCount: 1,
   });
 
   expect((await invitee("POST", `/invite/${created.id}/accept`)).json).toEqual({
-    workspaceId: ws.id,
+    organizationId: ws.id,
   });
   expect((await invitee("GET", `/invite/${created.id}`)).status).toBe(404);
-  const members = (await owner("GET", `/workspace/${ws.id}/membership`)).json;
+  const members = (await owner("GET", `/organization/${ws.id}/membership`))
+    .json;
   expect(
     members.find((m: { userId: string }) => m.userId === inviteeId).role
   ).toBe("admin");
   expect(
-    (await owner("POST", `/workspace/${ws.id}/invite`, { email })).status
+    (await owner("POST", `/organization/${ws.id}/invite`, { email })).status
   ).toBe(409);
 
   expect(
-    (await invitee("DELETE", `/workspace/${ws.id}/membership/${ownerId}`))
+    (await invitee("DELETE", `/organization/${ws.id}/membership/${ownerId}`))
       .status
   ).toBe(409);
   expect(
-    (await owner("DELETE", `/workspace/${ws.id}/membership/${inviteeId}`))
+    (await owner("DELETE", `/organization/${ws.id}/membership/${inviteeId}`))
       .status
   ).toBe(204);
-  expect((await invitee("GET", `/workspace/${ws.id}`)).status).toBe(404);
+  expect((await invitee("GET", `/organization/${ws.id}`)).status).toBe(404);
 });
 
 test("a declined invite is gone and adds no member", async () => {
-  const ws = (await owner("POST", "/workspace", { title: "Beta" })).json;
+  const ws = (await owner("POST", "/organization", { title: "Beta" })).json;
   const created = (
-    await owner("POST", `/workspace/${ws.id}/invite`, {
+    await owner("POST", `/organization/${ws.id}/invite`, {
       email: await emailOf(inviteeId),
     })
   ).json;
@@ -88,16 +91,17 @@ test("a declined invite is gone and adds no member", async () => {
   expect((await invitee("POST", `/invite/${created.id}/accept`)).status).toBe(
     404
   );
-  expect((await invitee("GET", `/workspace/${ws.id}`)).status).toBe(404);
+  expect((await invitee("GET", `/organization/${ws.id}`)).status).toBe(404);
 });
 
 test("an email without an account waits for a verified sign-up", async () => {
-  const ws = (await owner("POST", "/workspace", { title: "Gamma" })).json;
+  const ws = (await owner("POST", "/organization", { title: "Gamma" })).json;
   const email = `${Bun.randomUUIDv7()}@example.com`;
-  const created = (await owner("POST", `/workspace/${ws.id}/invite`, { email }))
-    .json;
+  const created = (
+    await owner("POST", `/organization/${ws.id}/invite`, { email })
+  ).json;
   expect(created.userId).toBeNull();
-  expect((await owner("GET", `/workspace/${ws.id}/invite`)).json).toEqual([
+  expect((await owner("GET", `/organization/${ws.id}/invite`)).json).toEqual([
     expect.objectContaining({ id: created.id, email, invitedByName: "Owner" }),
   ]);
 
@@ -121,14 +125,14 @@ test("an email without an account waits for a verified sign-up", async () => {
     url: `/invite/${created.id}`,
   });
   expect((await newcomer("POST", `/invite/${created.id}/accept`)).json).toEqual(
-    { workspaceId: ws.id }
+    { organizationId: ws.id }
   );
 });
 
 test("the emailed token lets an account with another email take the invite", async () => {
-  const ws = (await owner("POST", "/workspace", { title: "Delta" })).json;
+  const ws = (await owner("POST", "/organization", { title: "Delta" })).json;
   const created = (
-    await owner("POST", `/workspace/${ws.id}/invite`, {
+    await owner("POST", `/organization/${ws.id}/invite`, {
       email: `${Bun.randomUUIDv7()}@example.com`,
     })
   ).json;
@@ -144,26 +148,30 @@ test("the emailed token lets an account with another email take the invite", asy
   expect(
     (await other("POST", `/invite/${created.id}/accept?token=${row?.token}`))
       .json
-  ).toEqual({ workspaceId: ws.id });
+  ).toEqual({ organizationId: ws.id });
 });
 
 test("a member resends and revokes an invite", async () => {
-  const ws = (await owner("POST", "/workspace", { title: "Epsilon" })).json;
+  const ws = (await owner("POST", "/organization", { title: "Epsilon" })).json;
   const created = (
-    await owner("POST", `/workspace/${ws.id}/invite`, {
+    await owner("POST", `/organization/${ws.id}/invite`, {
       email: await emailOf(inviteeId),
     })
   ).json;
   expect(
-    (await stranger("DELETE", `/workspace/${ws.id}/invite/${created.id}`))
+    (await stranger("DELETE", `/organization/${ws.id}/invite/${created.id}`))
       .status
   ).toBe(404);
   expect(
-    (await stranger("POST", `/workspace/${ws.id}/invite/${created.id}/resend`))
-      .status
+    (
+      await stranger(
+        "POST",
+        `/organization/${ws.id}/invite/${created.id}/resend`
+      )
+    ).status
   ).toBe(404);
   const resend = () =>
-    owner("POST", `/workspace/${ws.id}/invite/${created.id}/resend`);
+    owner("POST", `/organization/${ws.id}/invite/${created.id}/resend`);
   expect((await resend()).status).toBe(429);
   await db
     .update(invite)
@@ -172,13 +180,16 @@ test("a member resends and revokes an invite", async () => {
   expect((await resend()).status).toBe(204);
   expect((await resend()).status).toBe(429);
   expect(
-    (await owner("DELETE", `/workspace/${ws.id}/invite/${created.id}`)).status
+    (await owner("DELETE", `/organization/${ws.id}/invite/${created.id}`))
+      .status
   ).toBe(204);
   expect(
-    (await owner("POST", `/workspace/${ws.id}/invite/${created.id}/resend`))
+    (await owner("POST", `/organization/${ws.id}/invite/${created.id}/resend`))
       .status
   ).toBe(404);
-  expect((await owner("GET", `/workspace/${ws.id}/invite`)).json).toEqual([]);
+  expect((await owner("GET", `/organization/${ws.id}/invite`)).json).toEqual(
+    []
+  );
   expect((await invitee("GET", `/invite/${created.id}`)).status).toBe(404);
   const urls = (await invitee("GET", "/notification")).json.map(
     (n: { url: string }) => n.url
@@ -187,9 +198,9 @@ test("a member resends and revokes an invite", async () => {
 });
 
 test("an expired invite can be sent anew or renewed by a resend", async () => {
-  const ws = (await owner("POST", "/workspace", { title: "Zeta" })).json;
+  const ws = (await owner("POST", "/organization", { title: "Zeta" })).json;
   const created = (
-    await owner("POST", `/workspace/${ws.id}/invite`, {
+    await owner("POST", `/organization/${ws.id}/invite`, {
       email: await emailOf(inviteeId),
     })
   ).json;
@@ -207,14 +218,14 @@ test("an expired invite can be sent anew or renewed by a resend", async () => {
   ).not.toContain(created.id);
 
   const again = (
-    await owner("POST", `/workspace/${ws.id}/invite`, {
+    await owner("POST", `/organization/${ws.id}/invite`, {
       email: await emailOf(inviteeId),
     })
   ).json;
   expect(again.id).not.toBe(created.id);
   expect(
     (
-      await owner("POST", `/workspace/${ws.id}/invite`, {
+      await owner("POST", `/organization/${ws.id}/invite`, {
         email: await emailOf(inviteeId),
       })
     ).status
@@ -228,7 +239,7 @@ test("an expired invite can be sent anew or renewed by a resend", async () => {
     .set({ expiresAt: past, sentAt: new Date(0) })
     .where(eq(invite.id, again.id));
   expect(
-    (await owner("POST", `/workspace/${ws.id}/invite/${again.id}/resend`))
+    (await owner("POST", `/organization/${ws.id}/invite/${again.id}/resend`))
       .status
   ).toBe(204);
   const opened = (await invitee("GET", `/invite/${again.id}`)).json;

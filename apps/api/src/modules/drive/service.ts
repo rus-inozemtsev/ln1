@@ -4,59 +4,69 @@ import { db } from "@/db";
 import {
   document,
   folder,
+  organization,
+  organizationMembership,
   team,
-  workspace,
-  workspaceMembership,
 } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
 import type { DriveModel } from "@/modules/drive/model";
-import { WorkspaceService } from "@/modules/workspace/service";
+import { OrganizationService } from "@/modules/organization/service";
 
 /** Owner of folders and documents: exactly one of the three is set. */
 interface Space {
+  organizationId: string | null;
   teamId: string | null;
   userId: string | null;
-  workspaceId: string | null;
 }
 
 /**
- * Where folders and documents live: `space` is "personal" (the user's own, shown in every workspace),
- * "team-<teamId>" (a team's, for its workspace's members) or a workspace id (its members').
+ * Where folders and documents live: `space` is "personal" (the user's own, shown in every organization),
+ * "team-<teamId>" (a team's, for its organization's members) or an organization id (its members').
  * 404 when the user may not open it.
  */
 async function findSpace(space: string, userId: string): Promise<Space> {
   if (space === "personal") {
-    return { workspaceId: null, userId, teamId: null };
+    return { organizationId: null, userId, teamId: null };
   }
   if (space.startsWith("team-")) {
     const teamId = space.slice("team-".length);
     const [found] = isUuid(teamId)
       ? await db
-          .select({ id: team.id, workspaceId: team.workspaceId })
+          .select({ id: team.id, organizationId: team.organizationId })
           .from(team)
-          .innerJoin(workspace, eq(team.workspaceId, workspace.id))
-          .innerJoin(workspaceMembership, WorkspaceService.memberOf(userId))
+          .innerJoin(organization, eq(team.organizationId, organization.id))
+          .innerJoin(
+            organizationMembership,
+            OrganizationService.memberOf(userId)
+          )
           .where(eq(team.id, teamId))
           .limit(1)
       : [];
     if (!found) {
       throw status(404, "Not Found");
     }
-    return { workspaceId: found.workspaceId, userId: null, teamId: found.id };
+    return {
+      organizationId: found.organizationId,
+      userId: null,
+      teamId: found.id,
+    };
   }
-  const found = await WorkspaceService.find(space, userId);
-  return { workspaceId: found.id, userId: null, teamId: null };
+  const found = await OrganizationService.find(space, userId);
+  return { organizationId: found.id, userId: null, teamId: null };
 }
 
 function inSpace(table: typeof folder | typeof document, space: Space) {
   if (space.teamId) {
     return eq(table.teamId, space.teamId);
   }
-  // A workspace's own documents, not its teams'.
-  if (space.workspaceId) {
-    return and(eq(table.workspaceId, space.workspaceId), isNull(table.teamId));
+  // An organization's own documents, not its teams'.
+  if (space.organizationId) {
+    return and(
+      eq(table.organizationId, space.organizationId),
+      isNull(table.teamId)
+    );
   }
   if (!space.userId) {
     throw new Error("Space has no owner");

@@ -14,12 +14,12 @@ import { useApi } from "@/lib/use-api";
 export function ProjectView({
   params,
 }: {
-  params: Promise<{ workspaceId: string; projectId: string }>;
+  params: Promise<{ organizationId: string; projectId: string }>;
 }) {
-  const { workspaceId, projectId } = use(params);
+  const { organizationId, projectId } = use(params);
   const t = useT();
   const { data, error, mutate } = useApi<ProjectWithIssues>(
-    `/api/workspace/${workspaceId}/project/${projectId}`
+    `/api/organization/${organizationId}/project/${projectId}`
   );
   const onSaved = useCallback(() => void mutate(), [mutate]);
 
@@ -37,7 +37,7 @@ export function ProjectView({
     <div className="flex flex-col gap-4">
       <PageHeader
         crumbs={[
-          { title: t("Projects"), href: `/${workspaceId}/project` },
+          { title: t("Projects"), href: `/${organizationId}/project` },
           { title: data.title },
         ]}
       >
@@ -45,8 +45,8 @@ export function ProjectView({
         <ProjectDialog
           key={JSON.stringify([data.title, data.leadId, data.teams])}
           onSaved={onSaved}
+          organizationId={organizationId}
           project={data}
-          workspaceId={workspaceId}
         />
       </PageHeader>
       <p className="text-muted-foreground px-2 text-sm">
@@ -58,7 +58,11 @@ export function ProjectView({
       {data.issues.length === 0 ? (
         <PageStatus>{t("No issues in this project yet.")}</PageStatus>
       ) : (
-        <IssueList issues={data.issues} showTeam workspaceId={workspaceId} />
+        <IssueList
+          issues={data.issues}
+          organizationId={organizationId}
+          showTeam
+        />
       )}
     </div>
   );

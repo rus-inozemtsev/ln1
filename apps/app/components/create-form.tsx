@@ -25,34 +25,34 @@ import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
 
-/** Copy matches docs/pages/new-workspace.md and docs/pages/new-team.md. */
+/** Copy matches docs/pages/new-organization.md and docs/pages/new-team.md. */
 const COPY = {
-  workspace: {
-    title: "Create a workspace",
+  organization: {
+    title: "Create an organization",
     description:
-      "A workspace is your company or organization. It holds your teams and their issues. Everyone you add to it sees the same teams and issues.",
-    submit: "Create workspace",
-    failure: "Could not create workspace",
+      "An organization is your company. It holds your teams and their issues. Everyone you add to it sees the same teams and issues.",
+    submit: "Create organization",
+    failure: "Could not create organization",
   },
   team: {
     title: "Create a team",
     description:
-      "A team is a group inside a workspace that works on one area, for example Engineering or Design. It has its own statuses and issues.",
+      "A team is a group inside an organization that works on one area, for example Engineering or Design. It has its own statuses and issues.",
     submit: "Create team",
     failure: "Could not create team",
   },
 };
 
-/** Creates a workspace, or a team in the workspace of the URL, and opens it. */
+/** Creates an organization, or a team in the organization of the URL, and opens it. */
 export function CreateForm({ kind }: { kind: keyof typeof COPY }) {
   const router = useRouter();
   const send = useSend();
   const t = useT();
-  const { workspaceId } = useParams<{ workspaceId?: string }>();
+  const { organizationId } = useParams<{ organizationId?: string }>();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const copy = COPY[kind];
-  const base = kind === "team" ? `/${workspaceId}` : "";
+  const base = kind === "team" ? `/${organizationId}` : "";
 
   const onSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
@@ -64,8 +64,8 @@ export function CreateForm({ kind }: { kind: keyof typeof COPY }) {
       }
       setPending(true);
       setError(null);
-      // The list the new item joins; RequireWorkspace would send a stale empty one back here.
-      const list = `/api/workspace${base}`;
+      // The list the new item joins; RequireOrganization would send a stale empty one back here.
+      const list = `/api/organization${base}`;
       const res = await send("POST", kind === "team" ? `${list}/team` : list, {
         title,
       });

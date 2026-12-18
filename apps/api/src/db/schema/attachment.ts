@@ -2,7 +2,7 @@ import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { issue } from "@/db/schema/issue";
 import { user } from "@/db/schema/user";
 
-/** A file attached to an issue. The id is also its storage key, `<workspaceId>/<id>`. */
+/** A file attached to an issue. The id is also its storage key, `<organizationId>/<id>`. */
 export const attachment = pgTable(
   "attachment",
   {

@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { call, createUser } from "@tests/support";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { team, telegramChat, verification, workspace } from "@/db/tables";
+import { organization, team, telegramChat, verification } from "@/db/tables";
 import { one } from "@/lib/one";
 import { telegramBotController } from "@/modules/telegram";
 import { TelegramService } from "@/modules/telegram/service";
@@ -12,16 +12,16 @@ const { getLinkedChat, linkChat, migrateChat, unlinkChat } = TelegramService;
 const now = new Date();
 const userId = await createUser();
 const w = one(
-  await db.insert(workspace).values({ title: "Acme", userId }).returning()
+  await db.insert(organization).values({ title: "Acme", userId }).returning()
 );
 const t1 = one(
   await db
     .insert(team)
-    .values({ title: "Design", workspaceId: w.id })
+    .values({ title: "Design", organizationId: w.id })
     .returning()
 );
-const ws = { workspaceId: w.id, teamId: null };
-const tm = { workspaceId: w.id, teamId: t1.id };
+const ws = { organizationId: w.id, teamId: null };
+const tm = { organizationId: w.id, teamId: t1.id };
 
 async function code(target: object, ttlMs = 60_000) {
   const c = Bun.randomUUIDv7().replaceAll("-", "");
@@ -49,7 +49,7 @@ test("links once, rejects expired and reused codes", async () => {
   expect(await getLinkedChat(ws)).toEqual({ title: "Group" });
 });
 
-test("a chat linked to the workspace is not moved to a team", async () => {
+test("a chat linked to the organization is not moved to a team", async () => {
   expect(await linkChat(await code(tm), "-100", "Group")).toEqual({
     result: "taken",
     title: "Acme",
@@ -65,7 +65,7 @@ test("the newer link replaces the target's chat", async () => {
   const rows = await db
     .select()
     .from(telegramChat)
-    .where(eq(telegramChat.workspaceId, w.id));
+    .where(eq(telegramChat.organizationId, w.id));
   expect(rows.map((r) => r.chatId)).toEqual(["-200"]);
 });
 
@@ -79,19 +79,23 @@ test("migrate and unlink follow the chat id", async () => {
 test("members see the chat, only owners and admins change it", async () => {
   const owner = await createUser();
   const created = (
-    await call("POST", "/workspace", { body: { title: "WS" }, userId: owner })
+    await call("POST", "/organization", {
+      body: { title: "WS" },
+      userId: owner,
+    })
   ).json;
   expect(
-    await call("GET", `/workspace/${created.id}/telegram`, { userId: owner })
+    await call("GET", `/organization/${created.id}/telegram`, { userId: owner })
   ).toEqual({
     status: 200,
     json: { chat: null, canManage: true },
   });
   expect(
-    (await call("GET", `/workspace/${created.id}/telegram`, { userId })).status
+    (await call("GET", `/organization/${created.id}/telegram`, { userId }))
+      .status
   ).toBe(404);
   expect(
-    (await call("DELETE", `/workspace/${created.id}/telegram`, { userId }))
+    (await call("DELETE", `/organization/${created.id}/telegram`, { userId }))
       .status
   ).toBe(404);
 });

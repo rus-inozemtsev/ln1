@@ -23,14 +23,14 @@ function issueTitle(issue: Row) {
  * locally, `onRevert` reloads after a failed save.
  */
 export function IssueList<T extends Row>({
-  workspaceId,
+  organizationId,
   issues,
   statuses,
   showTeam = false,
   onChange,
   onRevert,
 }: {
-  workspaceId: string;
+  organizationId: string;
   issues: T[];
   statuses?: Status[];
   showTeam?: boolean;
@@ -52,7 +52,7 @@ export function IssueList<T extends Row>({
   const row = (issue: Row) => (
     <Link
       className="hover:bg-muted flex min-w-0 items-center gap-3 rounded-lg py-2 pr-3 pl-2 text-sm"
-      href={`/${workspaceId}/${issue.teamId}/${issue.id}`}
+      href={`/${organizationId}/${issue.teamId}/${issue.id}`}
     >
       {showTeam ? (
         <span className="text-muted-foreground w-24 shrink-0 truncate text-xs">
@@ -76,7 +76,7 @@ export function IssueList<T extends Row>({
   );
 
   const newIssueHref = (teamId: string, statusId?: string) =>
-    `/${workspaceId}/${teamId}/new${statusId ? `?status=${statusId}` : ""}`;
+    `/${organizationId}/${teamId}/new${statusId ? `?status=${statusId}` : ""}`;
 
   // Rows are grouped by status title, so the group's own issues tell which group it is.
   const reorder = useCallback(
@@ -94,7 +94,7 @@ export function IssueList<T extends Row>({
       onChange?.(next);
       const res = await send(
         "PUT",
-        `/api/workspace/${workspaceId}/team/${first.teamId}/issue/order`,
+        `/api/organization/${organizationId}/team/${first.teamId}/issue/order`,
         { ids: next.map((i) => i.id) }
       );
       if (!res?.ok) {
@@ -102,7 +102,7 @@ export function IssueList<T extends Row>({
         onRevert?.();
       }
     },
-    [groups, onChange, onRevert, send, t, workspaceId]
+    [groups, onChange, onRevert, send, t, organizationId]
   );
 
   if (!statuses) {

@@ -4,13 +4,13 @@ import { StatusModel } from "@/modules/status/model";
 import { StatusService } from "@/modules/status/service";
 
 export const statusController = new Elysia({
-  prefix: "/workspace/:workspaceId/team/:teamId/status",
+  prefix: "/organization/:organizationId/team/:teamId/status",
 })
   .use(authService)
   .get(
     "",
     ({ user, params }) =>
-      StatusService.list(params.workspaceId, params.teamId, user.id),
+      StatusService.list(params.organizationId, params.teamId, user.id),
     {
       auth: true,
     }
@@ -19,7 +19,7 @@ export const statusController = new Elysia({
     "",
     ({ user, params, body }) =>
       StatusService.create(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         user.id,
         body.title
@@ -30,7 +30,7 @@ export const statusController = new Elysia({
     "/order",
     async ({ user, params, body, status }) => {
       await StatusService.reorder(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         user.id,
         body.ids
@@ -43,7 +43,7 @@ export const statusController = new Elysia({
     "/:statusId",
     ({ user, params, body }) =>
       StatusService.rename(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         params.statusId,
         user.id,
@@ -55,7 +55,7 @@ export const statusController = new Elysia({
     "/:statusId",
     ({ user, params }) =>
       StatusService.remove(
-        params.workspaceId,
+        params.organizationId,
         params.teamId,
         params.statusId,
         user.id

@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 // Inner dividers only (3 columns from sm, 2 below): each cell draws its right (before) and bottom (after) line, each with its own neon glint running along it.
 const features = [
   [
-    "Workspaces",
+    "Organizations",
     "One place for all of your company's work",
     "before:via-rose-400 after:via-orange-400",
   ],
@@ -93,7 +93,7 @@ function dividers(i: number) {
 }
 
 const unlimited = [
-  "Unlimited workspaces",
+  "Unlimited organizations",
   "Unlimited teams",
   "Unlimited issues",
   "Unlimited documents",

@@ -10,30 +10,34 @@ const api = as(await createUser());
 const stranger = as(await createUser());
 
 // Storage is not reached: every case here stops before it.
-test("files are only for the workspace's members", async () => {
-  const ws = (await api("POST", "/workspace", { title: "WS" })).json;
-  expect((await api("GET", `/workspace/${ws.id}/file/not-a-uuid`)).status).toBe(
-    404
-  );
+test("files are only for the organization's members", async () => {
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
   expect(
-    (await stranger("GET", `/workspace/${ws.id}/file/${Bun.randomUUIDv7()}`))
+    (await api("GET", `/organization/${ws.id}/file/not-a-uuid`)).status
+  ).toBe(404);
+  expect(
+    (await stranger("GET", `/organization/${ws.id}/file/${Bun.randomUUIDv7()}`))
       .status
   ).toBe(404);
   expect(
-    (await stranger("DELETE", `/workspace/${ws.id}/file/${Bun.randomUUIDv7()}`))
-      .status
+    (
+      await stranger(
+        "DELETE",
+        `/organization/${ws.id}/file/${Bun.randomUUIDv7()}`
+      )
+    ).status
   ).toBe(404);
 });
 
 test("an upload unlinked from an issue is queued, and kept while a comment links it", async () => {
-  const ws = (await api("POST", "/workspace", { title: "WS" })).json;
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
   const team = (
-    await api("POST", `/workspace/${ws.id}/team`, { title: "Team" })
+    await api("POST", `/organization/${ws.id}/team`, { title: "Team" })
   ).json;
-  const path = `/workspace/${ws.id}/team/${team.id}/issue`;
+  const path = `/organization/${ws.id}/team/${team.id}/issue`;
   const issue = (await api("POST", path, { title: "Bug" })).json;
   const fileId = Bun.randomUUIDv7();
-  const link = `![](/api/workspace/${ws.id}/file/${fileId}#annotation=x)`;
+  const link = `![](/api/organization/${ws.id}/file/${fileId}#annotation=x)`;
   await api("PATCH", `${path}/${issue.id}`, { description: link });
   await api("POST", `${path}/${issue.id}/comment`, { body: link });
   await api("PATCH", `${path}/${issue.id}`, { description: "gone" });

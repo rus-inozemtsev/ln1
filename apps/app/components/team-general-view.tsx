@@ -26,14 +26,14 @@ import { useSend } from "@/lib/use-send";
 export function TeamGeneralView({
   params,
 }: {
-  params: Promise<{ workspaceId: string; teamId: string }>;
+  params: Promise<{ organizationId: string; teamId: string }>;
 }) {
-  const { workspaceId, teamId } = use(params);
+  const { organizationId, teamId } = use(params);
   const t = useT();
   const router = useRouter();
   const send = useSend();
   const { mutate: mutateKey } = useSWRConfig();
-  const url = `/api/workspace/${workspaceId}/team/${teamId}`;
+  const url = `/api/organization/${organizationId}/team/${teamId}`;
   const { data: team, error, mutate } = useApi<Team>(url);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -60,16 +60,16 @@ export function TeamGeneralView({
       }
       setSaved(true);
       void mutate();
-      // The sidebar lists team titles from the workspace.
-      void mutateKey(`/api/workspace/${workspaceId}`);
+      // The sidebar lists team titles from the organization.
+      void mutateKey(`/api/organization/${organizationId}`);
     },
-    [mutate, mutateKey, send, t, url, workspaceId]
+    [mutate, mutateKey, send, t, url, organizationId]
   );
 
   const onDeleted = useCallback(() => {
-    void mutateKey(`/api/workspace/${workspaceId}`);
-    router.replace(`/${workspaceId}`);
-  }, [mutateKey, router, workspaceId]);
+    void mutateKey(`/api/organization/${organizationId}`);
+    router.replace(`/${organizationId}`);
+  }, [mutateKey, router, organizationId]);
 
   if (error || !team) {
     return (

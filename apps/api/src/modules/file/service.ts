@@ -4,12 +4,12 @@ import { status } from "elysia";
 import { db } from "@/db";
 import { comment, document, issue } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
-import { WorkspaceService } from "@/modules/workspace/service";
+import { OrganizationService } from "@/modules/organization/service";
 
-/** File ids of this workspace's uploads linked from `markdown`. */
-function linkedFileIds(workspaceId: string, markdown: string | null) {
+/** File ids of this organization's uploads linked from `markdown`. */
+function linkedFileIds(organizationId: string, markdown: string | null) {
   const re = new RegExp(
-    `/api/workspace/${workspaceId}/file/[0-9a-f-]{36}`,
+    `/api/organization/${organizationId}/file/[0-9a-f-]{36}`,
     "giu"
   );
   // The id is the match's last 36 characters.
@@ -18,10 +18,10 @@ function linkedFileIds(workspaceId: string, markdown: string | null) {
   );
 }
 
-/** Uploads are stored in RustFS (Bun's `s3` reads the `S3_*` env) as `<workspaceId>/<fileId>`. */
+/** Uploads are stored in RustFS (Bun's `s3` reads the `S3_*` env) as `<organizationId>/<fileId>`. */
 export abstract class FileService {
-  static async upload(workspaceId: string, userId: string, file: File) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+  static async upload(organizationId: string, userId: string, file: File) {
+    const found = await OrganizationService.find(organizationId, userId);
     const fileId = Bun.randomUUIDv7();
     const what = `${found.id}/${fileId} "${file.name}" ${file.size}B ${file.type || "-"}`;
     const t = performance.now();
@@ -39,11 +39,11 @@ export abstract class FileService {
         throw err;
       });
     console.log(`s3 write done ${what} ${Math.round(performance.now() - t)}ms`);
-    return { id: fileId, url: `/api/workspace/${found.id}/file/${fileId}` };
+    return { id: fileId, url: `/api/organization/${found.id}/file/${fileId}` };
   }
 
-  static async get(workspaceId: string, fileId: string, userId: string) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+  static async get(organizationId: string, fileId: string, userId: string) {
+    const found = await OrganizationService.find(organizationId, userId);
     if (!isUuid(fileId)) {
       throw status(404, "Not Found");
     }
@@ -67,8 +67,8 @@ export abstract class FileService {
     });
   }
 
-  static async remove(workspaceId: string, fileId: string, userId: string) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+  static async remove(organizationId: string, fileId: string, userId: string) {
+    const found = await OrganizationService.find(organizationId, userId);
     if (!isUuid(fileId)) {
       throw status(404, "Not Found");
     }
@@ -77,19 +77,19 @@ export abstract class FileService {
 
   /** Ids of the uploads `before` linked and `after` no longer does. */
   static unlinked(
-    workspaceId: string,
+    organizationId: string,
     before: string | null,
     after: string | null
   ) {
-    const kept = linkedFileIds(workspaceId, after);
-    return [...linkedFileIds(workspaceId, before)].filter(
+    const kept = linkedFileIds(organizationId, after);
+    return [...linkedFileIds(organizationId, before)].filter(
       (id) => !kept.has(id)
     );
   }
 
   /** Deletes the upload unless an issue, comment or document links it; true if deleted. */
-  static async deleteIfUnlinked(workspaceId: string, fileId: string) {
-    const link = `%/api/workspace/${workspaceId}/file/${fileId}%`;
+  static async deleteIfUnlinked(organizationId: string, fileId: string) {
+    const link = `%/api/organization/${organizationId}/file/${fileId}%`;
     const found = await Promise.all([
       db
         .select({ id: issue.id })
@@ -110,7 +110,7 @@ export abstract class FileService {
     if (found.some((rows) => rows.length > 0)) {
       return false;
     }
-    await s3.delete(`${workspaceId}/${fileId}`);
+    await s3.delete(`${organizationId}/${fileId}`);
     return true;
   }
 }

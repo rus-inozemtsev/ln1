@@ -14,6 +14,7 @@ import { useParams } from "next/navigation";
 import type * as React from "react";
 import { NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
+import { OrganizationSwitcher } from "@/components/organization-switcher";
 import {
   Sidebar,
   SidebarContent,
@@ -21,21 +22,20 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import type {
+  Organization,
+  OrganizationWithTeams,
   UnreadCount,
-  Workspace,
-  WorkspaceWithTeams,
 } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { workspaceId } = useParams<{ workspaceId?: string }>();
+  const { organizationId } = useParams<{ organizationId?: string }>();
   const t = useT();
-  const { data: workspaces } = useApi<Workspace[]>("/api/workspace");
-  const { data: workspace } = useApi<WorkspaceWithTeams>(
-    workspaceId ? `/api/workspace/${workspaceId}` : null
+  const { data: organizations } = useApi<Organization[]>("/api/organization");
+  const { data: organization } = useApi<OrganizationWithTeams>(
+    organizationId ? `/api/organization/${organizationId}` : null
   );
   // Same key as NavUser's, so SWR fetches the session once.
   const { data: session } = useApi<{ user: { name: string } }>(
@@ -50,33 +50,33 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const unreadWhere = (match: (u: UnreadCount) => boolean) =>
     unread.filter(match).reduce((sum, u) => sum + u.count, 0);
 
-  const navMain = workspaceId
+  const navMain = organizationId
     ? [
         {
-          title: workspace?.title ?? t("Workspace"),
-          url: `/${workspaceId}`,
+          title: organization?.title ?? t("Organization"),
+          url: `/${organizationId}`,
           icon: <LayoutGridIcon />,
           isActive: true,
           items: [
             {
               title: t("Notifications"),
-              url: `/${workspaceId}/notification`,
+              url: `/${organizationId}/notification`,
               icon: <BellIcon />,
-              badge: unreadWhere((u) => u.workspaceId === workspaceId),
+              badge: unreadWhere((u) => u.organizationId === organizationId),
             },
             {
               title: t("Issues"),
-              url: `/${workspaceId}/issue`,
+              url: `/${organizationId}/issue`,
               icon: <ListTodoIcon />,
             },
             {
               title: t("Documents"),
-              url: `/${workspaceId}/folder`,
+              url: `/${organizationId}/folder`,
               icon: <FileTextIcon />,
             },
             {
               title: t("Settings"),
-              url: `/${workspaceId}/settings`,
+              url: `/${organizationId}/settings`,
               icon: <SettingsIcon />,
             },
           ],
@@ -84,59 +84,59 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       ]
     : [];
 
-  const teams = (workspace?.teams ?? []).map((team) => ({
+  const teams = (organization?.teams ?? []).map((team) => ({
     title: team.title,
-    url: `/${workspaceId}/${team.id}`,
+    url: `/${organizationId}/${team.id}`,
     icon: <UsersIcon />,
     isActive: true,
     items: [
       {
         title: t("Notifications"),
-        url: `/${workspaceId}/${team.id}/notification`,
+        url: `/${organizationId}/${team.id}/notification`,
         icon: <BellIcon />,
         badge: unreadWhere((u) => u.teamId === team.id),
       },
       {
         title: t("Issues"),
-        url: `/${workspaceId}/${team.id}`,
+        url: `/${organizationId}/${team.id}`,
         icon: <ListTodoIcon />,
       },
       {
         title: t("Board"),
-        url: `/${workspaceId}/${team.id}/board`,
+        url: `/${organizationId}/${team.id}/board`,
         icon: <KanbanIcon />,
       },
       {
         title: t("Documents"),
-        url: `/${workspaceId}/${team.id}/folder`,
+        url: `/${organizationId}/${team.id}/folder`,
         icon: <FileTextIcon />,
       },
       {
         title: t("Settings"),
-        url: `/${workspaceId}/${team.id}/settings`,
+        url: `/${organizationId}/${team.id}/settings`,
         icon: <SettingsIcon />,
       },
     ],
   }));
 
-  // The user's own things; the same in every workspace, so only the URL prefix changes.
-  const personal = workspaceId
+  // The user's own things; the same in every organization, so only the URL prefix changes.
+  const personal = organizationId
     ? [
         {
           title: session?.user.name ?? t("Personal"),
-          url: `/${workspaceId}/personal`,
+          url: `/${organizationId}/personal`,
           icon: <UserIcon />,
           isActive: true,
           items: [
             {
               title: t("Notifications"),
-              url: `/${workspaceId}/personal/notification`,
+              url: `/${organizationId}/personal/notification`,
               icon: <BellIcon />,
               badge: unreadWhere(() => true),
             },
             {
               title: t("Documents"),
-              url: `/${workspaceId}/personal/folder`,
+              url: `/${organizationId}/personal/folder`,
               icon: <FileTextIcon />,
             },
           ],
@@ -147,9 +147,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" variant="inset" {...props}>
       <SidebarHeader>
-        <WorkspaceSwitcher
-          activeWorkspaceId={workspaceId}
-          workspaces={workspaces ?? []}
+        <OrganizationSwitcher
+          activeOrganizationId={organizationId}
+          organizations={organizations ?? []}
         />
       </SidebarHeader>
       <SidebarContent>
@@ -157,7 +157,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           <NavMain items={personal} label={t("Personal")} />
         )}
         {navMain.length > 0 && (
-          <NavMain items={navMain} label={t("Workspace")} />
+          <NavMain items={navMain} label={t("Organization")} />
         )}
         {teams.length > 0 && <NavMain items={teams} label={t("Teams")} />}
       </SidebarContent>

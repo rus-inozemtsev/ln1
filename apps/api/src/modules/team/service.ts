@@ -3,37 +3,42 @@ import { status } from "elysia";
 import { db } from "@/db";
 import {
   issue,
+  organization,
+  organizationMembership,
   status as statusTable,
   team,
   user as userTable,
-  workspace,
-  workspaceMembership,
 } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
+import { OrganizationService } from "@/modules/organization/service";
 import type { TeamModel } from "@/modules/team/model";
-import { WorkspaceService } from "@/modules/workspace/service";
 
 /** Kanban columns every new team starts with, in board order. */
 const DEFAULT_STATUSES = ["Backlog", "Todo", "In Progress", "Done", "Canceled"];
 
 export abstract class TeamService {
-  /** The team when it is in the workspace and `userId` is a member of that; 404 otherwise. */
-  static async find(workspaceId: string, teamId: string, userId: string) {
+  /** The team when it is in the organization and `userId` is a member of that; 404 otherwise. */
+  static async find(organizationId: string, teamId: string, userId: string) {
     const [row] =
-      isUuid(workspaceId) && isUuid(teamId)
+      isUuid(organizationId) && isUuid(teamId)
         ? await db
             .select({
               id: team.id,
               title: team.title,
               description: team.description,
-              workspaceId: team.workspaceId,
+              organizationId: team.organizationId,
             })
             .from(team)
-            .innerJoin(workspace, eq(team.workspaceId, workspace.id))
-            .innerJoin(workspaceMembership, WorkspaceService.memberOf(userId))
-            .where(and(eq(team.id, teamId), eq(team.workspaceId, workspaceId)))
+            .innerJoin(organization, eq(team.organizationId, organization.id))
+            .innerJoin(
+              organizationMembership,
+              OrganizationService.memberOf(userId)
+            )
+            .where(
+              and(eq(team.id, teamId), eq(team.organizationId, organizationId))
+            )
             .limit(1)
         : [];
     if (!row) {
@@ -42,18 +47,22 @@ export abstract class TeamService {
     return row;
   }
 
-  static async create(workspaceId: string, userId: string, rawTitle: string) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+  static async create(
+    organizationId: string,
+    userId: string,
+    rawTitle: string
+  ) {
+    const found = await OrganizationService.find(organizationId, userId);
     const title = requireTitle(rawTitle);
     return db.transaction(async (tx) => {
       const created = one(
         await tx
           .insert(team)
-          .values({ title, workspaceId: found.id })
+          .values({ title, organizationId: found.id })
           .returning({
             id: team.id,
             title: team.title,
-            workspaceId: team.workspaceId,
+            organizationId: team.organizationId,
           })
       );
       await tx.insert(statusTable).values(
@@ -81,8 +90,8 @@ export abstract class TeamService {
   }
 
   /** The team with its statuses and its issues, both in board order. */
-  static async get(workspaceId: string, teamId: string, userId: string) {
-    const found = await TeamService.find(workspaceId, teamId, userId);
+  static async get(organizationId: string, teamId: string, userId: string) {
+    const found = await TeamService.find(organizationId, teamId, userId);
     const [statuses, issues] = await Promise.all([
       TeamService.statuses(found.id),
       db
@@ -106,12 +115,12 @@ export abstract class TeamService {
 
   /** Only the fields in the body change (undefined = keep); an empty description clears it. */
   static async update(
-    workspaceId: string,
+    organizationId: string,
     teamId: string,
     userId: string,
     body: TeamModel["updateBody"]
   ) {
-    const found = await TeamService.find(workspaceId, teamId, userId);
+    const found = await TeamService.find(organizationId, teamId, userId);
     const title =
       body.title === undefined ? undefined : requireTitle(body.title);
     const description =
@@ -127,13 +136,13 @@ export abstract class TeamService {
           id: team.id,
           title: team.title,
           description: team.description,
-          workspaceId: team.workspaceId,
+          organizationId: team.organizationId,
         })
     );
   }
 
-  static async remove(workspaceId: string, teamId: string, userId: string) {
-    const found = await TeamService.find(workspaceId, teamId, userId);
+  static async remove(organizationId: string, teamId: string, userId: string) {
+    const found = await TeamService.find(organizationId, teamId, userId);
     // Issues, statuses, documents, folders, notifications and chat links go with it (ON DELETE CASCADE).
     // shortcut: files uploaded into its issues and documents stay in storage, like for deleted documents.
     await db.delete(team).where(eq(team.id, found.id));

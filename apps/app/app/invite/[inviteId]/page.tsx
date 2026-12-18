@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { InviteView } from "@/components/invite-view";
 
-/** Outside the `(app)` group, so a user without a workspace is not sent to create one. */
+/** Outside the `(app)` group, so a user without an organization is not sent to create one. */
 export default function InvitePage({
   params,
 }: PageProps<"/invite/[inviteId]">) {

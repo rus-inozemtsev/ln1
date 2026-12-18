@@ -4,30 +4,30 @@ import { db } from "@/db";
 import { annotation } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
-import { WorkspaceService } from "@/modules/workspace/service";
+import { OrganizationService } from "@/modules/organization/service";
 
 // shortcut: rows stay when their image leaves the document; delete them in FileService.removeUnlinked if they pile up.
 export abstract class AnnotationService {
   static async create(
-    workspaceId: string,
+    organizationId: string,
     userId: string,
     fileId: string,
     data: unknown
   ) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+    const found = await OrganizationService.find(organizationId, userId);
     if (!isUuid(fileId)) {
       throw status(422, "fileId must be an upload's id");
     }
     return one(
       await db
         .insert(annotation)
-        .values({ workspaceId: found.id, fileId, data })
+        .values({ organizationId: found.id, fileId, data })
         .returning({ id: annotation.id })
     );
   }
 
-  static async get(workspaceId: string, id: string, userId: string) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+  static async get(organizationId: string, id: string, userId: string) {
+    const found = await OrganizationService.find(organizationId, userId);
     const [row] = isUuid(id)
       ? await db
           .select({
@@ -37,7 +37,7 @@ export abstract class AnnotationService {
           })
           .from(annotation)
           .where(
-            and(eq(annotation.id, id), eq(annotation.workspaceId, found.id))
+            and(eq(annotation.id, id), eq(annotation.organizationId, found.id))
           )
           .limit(1)
       : [];
@@ -48,18 +48,18 @@ export abstract class AnnotationService {
   }
 
   static async update(
-    workspaceId: string,
+    organizationId: string,
     id: string,
     userId: string,
     data: unknown
   ) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+    const found = await OrganizationService.find(organizationId, userId);
     const rows = isUuid(id)
       ? await db
           .update(annotation)
           .set({ data })
           .where(
-            and(eq(annotation.id, id), eq(annotation.workspaceId, found.id))
+            and(eq(annotation.id, id), eq(annotation.organizationId, found.id))
           )
           .returning({ id: annotation.id })
       : [];

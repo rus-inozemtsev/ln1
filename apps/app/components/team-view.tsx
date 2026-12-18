@@ -15,12 +15,12 @@ import { useApi } from "@/lib/use-api";
 export function TeamView({
   params,
 }: {
-  params: Promise<{ workspaceId: string; teamId: string }>;
+  params: Promise<{ organizationId: string; teamId: string }>;
 }) {
-  const { workspaceId, teamId } = use(params);
+  const { organizationId, teamId } = use(params);
   const t = useT();
   const { data, error, mutate } = useApi<TeamWithIssues>(
-    `/api/workspace/${workspaceId}/team/${teamId}`
+    `/api/organization/${organizationId}/team/${teamId}`
   );
 
   const onChange = useCallback(
@@ -47,7 +47,7 @@ export function TeamView({
       <PageHeader crumbs={[{ title: data.title }, { title: t("Issues") }]}>
         <Link
           className={buttonVariants({ variant: "ghost", size: "sm" })}
-          href={`/${data.workspaceId}/${data.id}/new`}
+          href={`/${data.organizationId}/${data.id}/new`}
         >
           <PlusIcon />
           {t("New issue")}
@@ -60,8 +60,8 @@ export function TeamView({
           issues={data.issues}
           onChange={onChange}
           onRevert={onRevert}
+          organizationId={data.organizationId}
           statuses={data.statuses}
-          workspaceId={data.workspaceId}
         />
       )}
     </div>

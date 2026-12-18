@@ -11,11 +11,11 @@ import {
 } from "@/db/tables";
 import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
+import { OrganizationService } from "@/modules/organization/service";
 import type { ProjectModel } from "@/modules/project/model";
-import { WorkspaceService } from "@/modules/workspace/service";
 
-/** Projects of the workspace (all, or the one `projectId`) with their lead and teams. */
-async function loadProjects(workspaceId: string, projectId?: string) {
+/** Projects of the organization (all, or the one `projectId`) with their lead and teams. */
+async function loadProjects(organizationId: string, projectId?: string) {
   const projects = await db
     .select({
       id: project.id,
@@ -27,7 +27,7 @@ async function loadProjects(workspaceId: string, projectId?: string) {
     .leftJoin(userTable, eq(project.leadId, userTable.id))
     .where(
       and(
-        eq(project.workspaceId, workspaceId),
+        eq(project.organizationId, organizationId),
         projectId ? eq(project.id, projectId) : undefined
       )
     )
@@ -57,23 +57,29 @@ async function loadProjects(workspaceId: string, projectId?: string) {
   }));
 }
 
-async function findProject(workspaceId: string, projectId: string) {
-  const [row] = await loadProjects(workspaceId, projectId);
+async function findProject(organizationId: string, projectId: string) {
+  const [row] = await loadProjects(organizationId, projectId);
   if (!row) {
     throw status(404, "Not Found");
   }
   return row;
 }
 
-/** 422 unless every id in `teamIds` (no repeats) is a team of the workspace. */
-async function requireWorkspaceTeams(workspaceId: string, teamIds: string[]) {
+/** 422 unless every id in `teamIds` (no repeats) is a team of the organization. */
+async function requireOrganizationTeams(
+  organizationId: string,
+  teamIds: string[]
+) {
   const rows =
     new Set(teamIds).size === teamIds.length
       ? await db
           .select({ id: team.id })
           .from(team)
           .where(
-            and(eq(team.workspaceId, workspaceId), inArray(team.id, teamIds))
+            and(
+              eq(team.organizationId, organizationId),
+              inArray(team.id, teamIds)
+            )
           )
       : [];
   if (rows.length !== teamIds.length) {
@@ -81,9 +87,9 @@ async function requireWorkspaceTeams(workspaceId: string, teamIds: string[]) {
   }
 }
 
-async function requireLead(workspaceId: string, leadId: string) {
-  if (!(await WorkspaceService.isMember(workspaceId, leadId))) {
-    throw status(422, "Lead is not a workspace member");
+async function requireLead(organizationId: string, leadId: string) {
+  if (!(await OrganizationService.isMember(organizationId, leadId))) {
+    throw status(422, "Lead is not an organization member");
   }
 }
 
@@ -103,19 +109,19 @@ export abstract class ProjectService {
     return Boolean(row);
   }
 
-  static async list(workspaceId: string, userId: string) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+  static async list(organizationId: string, userId: string) {
+    const found = await OrganizationService.find(organizationId, userId);
     return loadProjects(found.id);
   }
 
   static async create(
-    workspaceId: string,
+    organizationId: string,
     userId: string,
     body: ProjectModel["createBody"]
   ) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+    const found = await OrganizationService.find(organizationId, userId);
     const title = requireTitle(body.title);
-    await requireWorkspaceTeams(found.id, body.teamIds);
+    await requireOrganizationTeams(found.id, body.teamIds);
     // Led by the creator unless the body says otherwise (null = no lead).
     const leadId = body.leadId === undefined ? userId : body.leadId;
     if (leadId !== null) {
@@ -125,7 +131,7 @@ export abstract class ProjectService {
       const created = one(
         await tx
           .insert(project)
-          .values({ title, leadId, workspaceId: found.id })
+          .values({ title, leadId, organizationId: found.id })
           .returning({ id: project.id })
       );
       await tx
@@ -139,8 +145,8 @@ export abstract class ProjectService {
   }
 
   /** The project with its issues. */
-  static async get(workspaceId: string, projectId: string, userId: string) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+  static async get(organizationId: string, projectId: string, userId: string) {
+    const found = await OrganizationService.find(organizationId, userId);
     const row = await findProject(found.id, projectId);
     const issues = await db
       .select({
@@ -164,18 +170,18 @@ export abstract class ProjectService {
 
   /** Only the fields in the body change (undefined = keep); a null leadId clears the lead. */
   static async update(
-    workspaceId: string,
+    organizationId: string,
     projectId: string,
     userId: string,
     body: ProjectModel["updateBody"]
   ) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+    const found = await OrganizationService.find(organizationId, userId);
     const row = await findProject(found.id, projectId);
     const title =
       body.title === undefined ? undefined : requireTitle(body.title);
     const { teamIds, leadId } = body;
     if (teamIds) {
-      await requireWorkspaceTeams(found.id, teamIds);
+      await requireOrganizationTeams(found.id, teamIds);
     }
     if (leadId !== null && leadId !== undefined) {
       await requireLead(found.id, leadId);

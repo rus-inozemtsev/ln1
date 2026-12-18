@@ -16,9 +16,9 @@ import { db } from "@/db";
 import {
   invite,
   notification,
+  organization,
+  organizationMembership,
   user as userTable,
-  workspace,
-  workspaceMembership,
 } from "@/db/tables";
 import { emailLayout } from "@/lib/email-layout";
 import { env } from "@/lib/env";
@@ -26,7 +26,7 @@ import { inviteExpiry } from "@/lib/invite-expiry";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
 import { sendEmail } from "@/lib/send-email";
-import { WorkspaceService } from "@/modules/workspace/service";
+import { OrganizationService } from "@/modules/organization/service";
 
 const inviter = alias(userTable, "inviter");
 const RESEND_AFTER_MS = 60_000;
@@ -36,8 +36,12 @@ export abstract class InviteService {
    * Invites an email. A verified account with it gets a notification at once; otherwise the
    * invite waits for `claim`. Either way an email links to `/invite/<id>`.
    */
-  static async create(workspaceId: string, userId: string, rawEmail: string) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+  static async create(
+    organizationId: string,
+    userId: string,
+    rawEmail: string
+  ) {
+    const found = await OrganizationService.find(organizationId, userId);
     const email = rawEmail.trim().toLowerCase();
     const [invitee] = await db
       .select({
@@ -48,7 +52,7 @@ export abstract class InviteService {
       .from(userTable)
       .where(eq(userTable.email, email))
       .limit(1);
-    if (invitee && (await WorkspaceService.isMember(found.id, invitee.id))) {
+    if (invitee && (await OrganizationService.isMember(found.id, invitee.id))) {
       throw status(409, "Already a member");
     }
     // Only a verified email binds: else whoever signed up with someone else's address would get it.
@@ -58,7 +62,7 @@ export abstract class InviteService {
       .delete(invite)
       .where(
         and(
-          eq(invite.workspaceId, found.id),
+          eq(invite.organizationId, found.id),
           eq(invite.email, email),
           lte(invite.expiresAt, new Date())
         )
@@ -75,7 +79,7 @@ export abstract class InviteService {
     const [created] = await db
       .insert(invite)
       .values({
-        workspaceId: found.id,
+        organizationId: found.id,
         email,
         userId: inviteeId,
         invitedById: userId,
@@ -106,11 +110,11 @@ export abstract class InviteService {
         .select({
           email: invite.email,
           token: invite.token,
-          workspaceTitle: workspace.title,
+          organizationTitle: organization.title,
           invitedByName: inviter.name,
         })
         .from(invite)
-        .innerJoin(workspace, eq(invite.workspaceId, workspace.id))
+        .innerJoin(organization, eq(invite.organizationId, organization.id))
         .innerJoin(inviter, eq(invite.invitedById, inviter.id))
         .where(eq(invite.id, inviteId))
     );
@@ -120,8 +124,8 @@ export abstract class InviteService {
       .where(eq(userTable.email, row.email))
       .limit(1);
     const link = `/invite/${inviteId}?${new URLSearchParams({ token: row.token })}`;
-    const title = row.workspaceTitle;
-    const by = `${row.invitedByName} invited you to the workspace ${title} on LN1.`;
+    const title = row.organizationTitle;
+    const by = `${row.invitedByName} invited you to the organization ${title} on LN1.`;
     await sendEmail(
       row.email,
       `Join ${title} on LN1`,
@@ -152,12 +156,19 @@ export abstract class InviteService {
   }
 
   /** Any member sends a pending invite's email again, which renews it for 7 days, once a minute at most; 502 when the email fails, which lifts the wait. */
-  static async resend(workspaceId: string, userId: string, inviteId: string) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+  static async resend(
+    organizationId: string,
+    userId: string,
+    inviteId: string
+  ) {
+    const found = await OrganizationService.find(organizationId, userId);
     if (!isUuid(inviteId)) {
       throw status(404, "Not Found");
     }
-    const mine = and(eq(invite.id, inviteId), eq(invite.workspaceId, found.id));
+    const mine = and(
+      eq(invite.id, inviteId),
+      eq(invite.organizationId, found.id)
+    );
     // One update both checks and takes the minute, so two clicks at once send one email.
     const [row] = await db
       .update(invite)
@@ -186,12 +197,12 @@ export abstract class InviteService {
     });
   }
 
-  /** No workspaceId: the invitee is not a member yet, so it shows among their personal notifications. */
-  static async notify(userId: string, workspaceTitle: string, url: string) {
+  /** No organizationId: the invitee is not a member yet, so it shows among their personal notifications. */
+  static async notify(userId: string, organizationTitle: string, url: string) {
     await db.insert(notification).values({
       userId,
       type: "invite_created",
-      title: workspaceTitle,
+      title: organizationTitle,
       url,
     });
   }
@@ -219,9 +230,9 @@ export abstract class InviteService {
       return;
     }
     const rows = await db
-      .select({ id: invite.id, title: workspace.title })
+      .select({ id: invite.id, title: organization.title })
       .from(invite)
-      .innerJoin(workspace, eq(invite.workspaceId, workspace.id))
+      .innerJoin(organization, eq(invite.organizationId, organization.id))
       .where(
         inArray(
           invite.id,
@@ -241,7 +252,7 @@ export abstract class InviteService {
   /** The signed-in user's pending invites, newest first. */
   static listMine(userId: string) {
     return db
-      .select({ id: invite.id, workspaceId: invite.workspaceId })
+      .select({ id: invite.id, organizationId: invite.organizationId })
       .from(invite)
       .where(and(eq(invite.userId, userId), gt(invite.expiresAt, new Date())))
       .orderBy(desc(invite.createdAt));
@@ -258,14 +269,14 @@ export abstract class InviteService {
             id: invite.id,
             createdAt: invite.createdAt,
             expiresAt: invite.expiresAt,
-            workspaceId: workspace.id,
-            workspaceTitle: workspace.title,
-            workspaceDescription: workspace.description,
+            organizationId: organization.id,
+            organizationTitle: organization.title,
+            organizationDescription: organization.description,
             invitedByName: inviter.name,
             invitedByEmail: inviter.email,
           })
           .from(invite)
-          .innerJoin(workspace, eq(invite.workspaceId, workspace.id))
+          .innerJoin(organization, eq(invite.organizationId, organization.id))
           .innerJoin(inviter, eq(invite.invitedById, inviter.id))
           .where(
             and(
@@ -286,22 +297,22 @@ export abstract class InviteService {
     }
     const [members] = await db
       .select({ count: count() })
-      .from(workspaceMembership)
-      .where(eq(workspaceMembership.workspaceId, row.workspaceId));
+      .from(organizationMembership)
+      .where(eq(organizationMembership.organizationId, row.organizationId));
     return { ...row, memberCount: members?.count ?? 0 };
   }
 
-  /** Makes the invitee an `admin` of the workspace and deletes the invite. */
+  /** Makes the invitee an `admin` of the organization and deletes the invite. */
   static async accept(inviteId: string, userId: string, token?: string) {
     const found = await InviteService.get(inviteId, userId, token);
     await db.transaction(async (tx) => {
       await tx
-        .insert(workspaceMembership)
-        .values({ workspaceId: found.workspaceId, userId, role: "admin" })
+        .insert(organizationMembership)
+        .values({ organizationId: found.organizationId, userId, role: "admin" })
         .onConflictDoNothing();
       await tx.delete(invite).where(eq(invite.id, found.id));
     });
-    return { workspaceId: found.workspaceId };
+    return { organizationId: found.organizationId };
   }
 
   static async decline(inviteId: string, userId: string, token?: string) {
@@ -309,9 +320,9 @@ export abstract class InviteService {
     await db.delete(invite).where(eq(invite.id, found.id));
   }
 
-  /** The workspace's pending invites, for its members; the token stays out. */
-  static async listForWorkspace(workspaceId: string, userId: string) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+  /** The organization's pending invites, for its members; the token stays out. */
+  static async listForOrganization(organizationId: string, userId: string) {
+    const found = await OrganizationService.find(organizationId, userId);
     return db
       .select({
         id: invite.id,
@@ -322,17 +333,23 @@ export abstract class InviteService {
       })
       .from(invite)
       .innerJoin(inviter, eq(invite.invitedById, inviter.id))
-      .where(eq(invite.workspaceId, found.id))
+      .where(eq(invite.organizationId, found.id))
       .orderBy(desc(invite.createdAt));
   }
 
   /** Any member withdraws an invite; its notification goes with it. */
-  static async revoke(workspaceId: string, userId: string, inviteId: string) {
-    const found = await WorkspaceService.find(workspaceId, userId);
+  static async revoke(
+    organizationId: string,
+    userId: string,
+    inviteId: string
+  ) {
+    const found = await OrganizationService.find(organizationId, userId);
     const [deleted] = isUuid(inviteId)
       ? await db
           .delete(invite)
-          .where(and(eq(invite.id, inviteId), eq(invite.workspaceId, found.id)))
+          .where(
+            and(eq(invite.id, inviteId), eq(invite.organizationId, found.id))
+          )
           .returning({ id: invite.id })
       : [];
     if (!deleted) {

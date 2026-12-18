@@ -4,11 +4,11 @@ import { as, createUser } from "@tests/support";
 const api = as(await createUser());
 
 test("statuses are added, reordered, renamed and deleted", async () => {
-  const ws = (await api("POST", "/workspace", { title: "WS" })).json;
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
   const team = (
-    await api("POST", `/workspace/${ws.id}/team`, { title: "Team" })
+    await api("POST", `/organization/${ws.id}/team`, { title: "Team" })
   ).json;
-  const path = `/workspace/${ws.id}/team/${team.id}/status`;
+  const path = `/organization/${ws.id}/team/${team.id}/status`;
   const added = (await api("POST", path, { title: "Review" })).json;
   const ids = (await api("GET", path)).json.map((s: { id: string }) => s.id);
   expect(ids.at(-1)).toBe(added.id);

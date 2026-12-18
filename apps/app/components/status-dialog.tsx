@@ -14,12 +14,12 @@ import { useSend } from "@/lib/use-send";
  * The modal has no URL of its own; on success it closes and calls `onSaved`.
  */
 export function StatusDialog({
-  workspaceId,
+  organizationId,
   teamId,
   status,
   onSaved,
 }: {
-  workspaceId: string;
+  organizationId: string;
   teamId: string;
   status?: Status;
   onSaved: () => void;
@@ -34,7 +34,7 @@ export function StatusDialog({
       if (!title) {
         return t("Title is required");
       }
-      const base = `/api/workspace/${workspaceId}/team/${teamId}/status`;
+      const base = `/api/organization/${organizationId}/team/${teamId}/status`;
       const res = await send(
         status ? "PATCH" : "POST",
         status ? `${base}/${status.id}` : base,
@@ -50,7 +50,7 @@ export function StatusDialog({
       }
       onSaved();
     },
-    [onSaved, send, status, t, teamId, workspaceId]
+    [onSaved, send, status, t, teamId, organizationId]
   );
 
   return (

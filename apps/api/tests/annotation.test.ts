@@ -30,8 +30,8 @@ const data = {
 };
 
 test("an annotation is created, read and edited in place", async () => {
-  const ws = (await api("POST", "/workspace", { title: "WS" })).json;
-  const base = `/workspace/${ws.id}/annotation`;
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
+  const base = `/organization/${ws.id}/annotation`;
   const fileId = Bun.randomUUIDv7();
 
   const created = await api("POST", base, { fileId, data });
@@ -50,9 +50,9 @@ test("an annotation is created, read and edited in place", async () => {
   expect((await api("GET", `${base}/${id}`)).json.data).toEqual(edited);
 });
 
-test("annotations are only for the workspace's members", async () => {
-  const ws = (await api("POST", "/workspace", { title: "WS" })).json;
-  const base = `/workspace/${ws.id}/annotation`;
+test("annotations are only for the organization's members", async () => {
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
+  const base = `/organization/${ws.id}/annotation`;
   const { id } = (await api("POST", base, { fileId: Bun.randomUUIDv7(), data }))
     .json;
 
@@ -65,8 +65,8 @@ test("annotations are only for the workspace's members", async () => {
 });
 
 test("malformed shapes and file ids are refused", async () => {
-  const ws = (await api("POST", "/workspace", { title: "WS" })).json;
-  const base = `/workspace/${ws.id}/annotation`;
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
+  const base = `/organization/${ws.id}/annotation`;
   const fileId = Bun.randomUUIDv7();
 
   const bad = { v: 1, shapes: [{ type: "arrow", color: "pink" }] };

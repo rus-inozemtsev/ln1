@@ -1,11 +1,11 @@
 import { sql } from "drizzle-orm";
 import { check, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { folder } from "@/db/schema/folder";
+import { organization } from "@/db/schema/organization";
 import { team } from "@/db/schema/team";
 import { user } from "@/db/schema/user";
-import { workspace } from "@/db/schema/workspace";
 
-/** A Markdown document; belongs to a workspace (or one of its teams) or, personally, to a user, like its folder. */
+/** A Markdown document; belongs to an organization (or one of its teams) or, personally, to a user, like its folder. */
 export const document = pgTable(
   "document",
   {
@@ -18,11 +18,11 @@ export const document = pgTable(
     folderId: text("folder_id").references(() => folder.id, {
       onDelete: "cascade",
     }),
-    workspaceId: text("workspace_id").references(() => workspace.id, {
+    organizationId: text("organization_id").references(() => organization.id, {
       onDelete: "cascade",
     }),
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
-    /** Set for a team's own; then workspaceId is the team's workspace (for its files). */
+    /** Set for a team's own; then organizationId is the team's organization (for its files). */
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
@@ -34,12 +34,12 @@ export const document = pgTable(
   },
   (table) => [
     index("document_folderId_idx").on(table.folderId),
-    index("document_workspaceId_idx").on(table.workspaceId),
+    index("document_organizationId_idx").on(table.organizationId),
     index("document_userId_idx").on(table.userId),
     index("document_teamId_idx").on(table.teamId),
     check(
       "document_owner_check",
-      sql`(${table.workspaceId} IS NULL) <> (${table.userId} IS NULL)`
+      sql`(${table.organizationId} IS NULL) <> (${table.userId} IS NULL)`
     ),
   ]
 );

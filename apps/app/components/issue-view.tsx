@@ -20,14 +20,14 @@ import { useSend } from "@/lib/use-send";
 export function IssueView({
   params,
 }: {
-  params: Promise<{ workspaceId: string; teamId: string; issueId: string }>;
+  params: Promise<{ organizationId: string; teamId: string; issueId: string }>;
 }) {
-  const { workspaceId, teamId, issueId } = use(params);
-  const issueUrl = `/api/workspace/${workspaceId}/team/${teamId}/issue/${issueId}`;
+  const { organizationId, teamId, issueId } = use(params);
+  const issueUrl = `/api/organization/${organizationId}/team/${teamId}/issue/${issueId}`;
   const { data, error, mutate } = useApi<Issue>(issueUrl);
   // Fetched here, alongside the issue, rather than after it loads.
   const { data: statuses } = useApi<Status[]>(
-    `/api/workspace/${workspaceId}/team/${teamId}/status`
+    `/api/organization/${organizationId}/team/${teamId}/status`
   );
 
   if (error || !data) {
@@ -44,9 +44,9 @@ export function IssueView({
       issue={data}
       issueUrl={issueUrl}
       onSaved={mutate}
+      organizationId={organizationId}
       statuses={statuses}
       teamId={teamId}
-      workspaceId={workspaceId}
     />
   );
 }
@@ -61,7 +61,7 @@ function IssueEditor({
   issue,
   issueUrl,
   onSaved,
-  workspaceId,
+  organizationId,
   teamId,
   statuses,
 }: {
@@ -69,7 +69,7 @@ function IssueEditor({
   issue: Issue;
   issueUrl: string;
   onSaved: () => unknown;
-  workspaceId: string;
+  organizationId: string;
   teamId: string;
 }) {
   const send = useSend();
@@ -110,7 +110,7 @@ function IssueEditor({
         })
       );
       // Temporary diagnostics, to read in the API log.
-      void send("POST", `/api/workspace/${workspaceId}/file/log`, {
+      void send("POST", `/api/organization/${organizationId}/file/log`, {
         ua: navigator.userAgent,
         files: report,
       });
@@ -138,7 +138,7 @@ function IssueEditor({
         return [...all.values()];
       });
     },
-    [send, t, workspaceId]
+    [send, t, organizationId]
   );
   const removePending = useCallback(
     (file: File) =>
@@ -243,7 +243,7 @@ function IssueEditor({
     <div className="flex flex-col gap-2">
       <PageHeader
         crumbs={[
-          { title: t("Issues"), href: `/${workspaceId}/${teamId}` },
+          { title: t("Issues"), href: `/${organizationId}/${teamId}` },
           { title: t("Issue") },
         ]}
       />
@@ -259,10 +259,10 @@ function IssueEditor({
         onAdd={addPending}
         onOpenChange={onAttachOpenChange}
         onSent={removePending}
+        organizationId={organizationId}
         pending={pending}
         problems={problems}
         url={`${issueUrl}/attachment`}
-        workspaceId={workspaceId}
       />
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
         {statuses ? (
@@ -291,9 +291,9 @@ function IssueEditor({
             id={assigneeId}
             label={t("Assignee")}
             onChange={onAssigneeChange}
+            organizationId={organizationId}
             placeholder={t("Unassigned")}
             value={issue.assigneeId}
-            workspaceId={workspaceId}
           />
         </label>
         <label
@@ -305,9 +305,9 @@ function IssueEditor({
             className={fieldClass}
             id={projectId}
             onChange={onProjectChange}
+            organizationId={organizationId}
             teamId={teamId}
             value={issue.projectId}
-            workspaceId={workspaceId}
           />
         </label>
       </div>

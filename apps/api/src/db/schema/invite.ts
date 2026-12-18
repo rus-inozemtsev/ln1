@@ -5,12 +5,12 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { organization } from "@/db/schema/organization";
 import { user } from "@/db/schema/user";
-import { workspace } from "@/db/schema/workspace";
 import { inviteExpiry } from "@/lib/invite-expiry";
 
 /**
- * A pending invitation of `email` into a workspace; accepting or declining deletes it.
+ * A pending invitation of `email` into an organization; accepting or declining deletes it.
  * `userId` is the account with that email once it exists and the email is verified.
  */
 export const invite = pgTable(
@@ -19,9 +19,9 @@ export const invite = pgTable(
     id: text("id")
       .primaryKey()
       .$defaultFn(() => Bun.randomUUIDv7()),
-    workspaceId: text("workspace_id")
+    organizationId: text("organization_id")
       .notNull()
-      .references(() => workspace.id, { onDelete: "cascade" }),
+      .references(() => organization.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     // Secret in the emailed link: whoever opens it may take the invite, whatever their account's email.
@@ -48,8 +48,8 @@ export const invite = pgTable(
       .notNull(),
   },
   (table) => [
-    uniqueIndex("invite_workspaceId_email_idx").on(
-      table.workspaceId,
+    uniqueIndex("invite_organizationId_email_idx").on(
+      table.organizationId,
       table.email
     ),
     index("invite_userId_idx").on(table.userId),

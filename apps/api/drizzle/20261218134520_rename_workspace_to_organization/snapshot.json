@@ -1,0 +1,549 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "82341b43-1004-4176-a077-ce55ea64511e",
+  "prevIds": ["3aa6199e-075a-4057-81fc-e48d31b49b24"],
+  "footprints": [
+    {
+      "statementType": "rename_table",
+      "statementTarget": ["table", "public", "workspace_membership"],
+      "writes": [
+        "s|tbl|public.workspace_membership",
+        "n|tbl|public.workspace_membership",
+        "n|rel|public.workspace_membership",
+        "n|type|public.workspace_membership",
+        "s|tbl|public.organization_membership",
+        "n|tbl|public.organization_membership",
+        "n|rel|public.organization_membership",
+        "n|type|public.organization_membership"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "rename_table",
+      "statementTarget": ["table", "public", "workspace"],
+      "writes": [
+        "s|tbl|public.workspace",
+        "n|tbl|public.workspace",
+        "n|rel|public.workspace",
+        "n|type|public.workspace",
+        "s|tbl|public.organization",
+        "n|tbl|public.organization",
+        "n|rel|public.organization",
+        "n|type|public.organization"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": ["column", "public", "annotation", "workspace_id"],
+      "writes": [
+        "s|col|public.annotation.workspace_id",
+        "n|col|public.annotation.workspace_id",
+        "s|col|public.annotation.organization_id",
+        "n|col|public.annotation.organization_id"
+      ],
+      "reads": ["n|tbl|public.annotation", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": ["column", "public", "document", "workspace_id"],
+      "writes": [
+        "s|col|public.document.workspace_id",
+        "n|col|public.document.workspace_id",
+        "s|col|public.document.organization_id",
+        "n|col|public.document.organization_id"
+      ],
+      "reads": ["n|tbl|public.document", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": ["column", "public", "folder", "workspace_id"],
+      "writes": [
+        "s|col|public.folder.workspace_id",
+        "n|col|public.folder.workspace_id",
+        "s|col|public.folder.organization_id",
+        "n|col|public.folder.organization_id"
+      ],
+      "reads": ["n|tbl|public.folder", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": ["column", "public", "invite", "workspace_id"],
+      "writes": [
+        "s|col|public.invite.workspace_id",
+        "n|col|public.invite.workspace_id",
+        "s|col|public.invite.organization_id",
+        "n|col|public.invite.organization_id"
+      ],
+      "reads": ["n|tbl|public.invite", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": ["column", "public", "notification", "workspace_id"],
+      "writes": [
+        "s|col|public.notification.workspace_id",
+        "n|col|public.notification.workspace_id",
+        "s|col|public.notification.organization_id",
+        "n|col|public.notification.organization_id"
+      ],
+      "reads": ["n|tbl|public.notification", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "organization_membership",
+        "workspace_id"
+      ],
+      "writes": [
+        "s|col|public.organization_membership.workspace_id",
+        "n|col|public.organization_membership.workspace_id",
+        "s|col|public.organization_membership.organization_id",
+        "n|col|public.organization_membership.organization_id"
+      ],
+      "reads": ["n|tbl|public.organization_membership", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": ["column", "public", "project", "workspace_id"],
+      "writes": [
+        "s|col|public.project.workspace_id",
+        "n|col|public.project.workspace_id",
+        "s|col|public.project.organization_id",
+        "n|col|public.project.organization_id"
+      ],
+      "reads": ["n|tbl|public.project", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": ["column", "public", "team", "workspace_id"],
+      "writes": [
+        "s|col|public.team.workspace_id",
+        "n|col|public.team.workspace_id",
+        "s|col|public.team.organization_id",
+        "n|col|public.team.organization_id"
+      ],
+      "reads": ["n|tbl|public.team", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": ["column", "public", "telegram_chat", "workspace_id"],
+      "writes": [
+        "s|col|public.telegram_chat.workspace_id",
+        "n|col|public.telegram_chat.workspace_id",
+        "s|col|public.telegram_chat.organization_id",
+        "n|col|public.telegram_chat.organization_id"
+      ],
+      "reads": ["n|tbl|public.telegram_chat", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "annotation",
+        "annotation_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.annotation_workspaceId_idx",
+        "n|idx|public.annotation_workspaceId_idx",
+        "n|rel|public.annotation_workspaceId_idx",
+        "s|idx|public.annotation_organizationId_idx",
+        "n|idx|public.annotation_organizationId_idx",
+        "n|rel|public.annotation_organizationId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.annotation",
+        "n|sch|public",
+        "e|col|public.annotation.organization_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "document",
+        "document_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.document_workspaceId_idx",
+        "n|idx|public.document_workspaceId_idx",
+        "n|rel|public.document_workspaceId_idx",
+        "s|idx|public.document_organizationId_idx",
+        "n|idx|public.document_organizationId_idx",
+        "n|rel|public.document_organizationId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.document",
+        "n|sch|public",
+        "e|col|public.document.organization_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "folder",
+        "folder_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.folder_workspaceId_idx",
+        "n|idx|public.folder_workspaceId_idx",
+        "n|rel|public.folder_workspaceId_idx",
+        "s|idx|public.folder_organizationId_idx",
+        "n|idx|public.folder_organizationId_idx",
+        "n|rel|public.folder_organizationId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.folder",
+        "n|sch|public",
+        "e|col|public.folder.organization_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "invite",
+        "invite_workspaceId_email_idx"
+      ],
+      "writes": [
+        "s|idx|public.invite_workspaceId_email_idx",
+        "n|idx|public.invite_workspaceId_email_idx",
+        "n|rel|public.invite_workspaceId_email_idx",
+        "s|idx|public.invite_organizationId_email_idx",
+        "n|idx|public.invite_organizationId_email_idx",
+        "n|rel|public.invite_organizationId_email_idx"
+      ],
+      "reads": [
+        "e|tbl|public.invite",
+        "n|sch|public",
+        "e|col|public.invite.organization_id",
+        "e|col|public.invite.email"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "organization_membership",
+        "workspace_membership_workspaceId_userId_idx"
+      ],
+      "writes": [
+        "s|idx|public.workspace_membership_workspaceId_userId_idx",
+        "n|idx|public.workspace_membership_workspaceId_userId_idx",
+        "n|rel|public.workspace_membership_workspaceId_userId_idx",
+        "s|idx|public.organization_membership_organizationId_userId_idx",
+        "n|idx|public.organization_membership_organizationId_userId_idx",
+        "n|rel|public.organization_membership_organizationId_userId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.organization_membership",
+        "n|sch|public",
+        "e|col|public.organization_membership.organization_id",
+        "e|col|public.organization_membership.user_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "organization_membership",
+        "workspace_membership_userId_idx"
+      ],
+      "writes": [
+        "s|idx|public.workspace_membership_userId_idx",
+        "n|idx|public.workspace_membership_userId_idx",
+        "n|rel|public.workspace_membership_userId_idx",
+        "s|idx|public.organization_membership_userId_idx",
+        "n|idx|public.organization_membership_userId_idx",
+        "n|rel|public.organization_membership_userId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.organization_membership",
+        "n|sch|public",
+        "e|col|public.organization_membership.user_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "organization",
+        "workspace_userId_idx"
+      ],
+      "writes": [
+        "s|idx|public.workspace_userId_idx",
+        "n|idx|public.workspace_userId_idx",
+        "n|rel|public.workspace_userId_idx",
+        "s|idx|public.organization_userId_idx",
+        "n|idx|public.organization_userId_idx",
+        "n|rel|public.organization_userId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.organization",
+        "n|sch|public",
+        "e|col|public.organization.user_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "project",
+        "project_workspaceId_idx"
+      ],
+      "writes": [
+        "s|idx|public.project_workspaceId_idx",
+        "n|idx|public.project_workspaceId_idx",
+        "n|rel|public.project_workspaceId_idx",
+        "s|idx|public.project_organizationId_idx",
+        "n|idx|public.project_organizationId_idx",
+        "n|rel|public.project_organizationId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.project",
+        "n|sch|public",
+        "e|col|public.project.organization_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": ["index", "public", "team", "team_workspaceId_idx"],
+      "writes": [
+        "s|idx|public.team_workspaceId_idx",
+        "n|idx|public.team_workspaceId_idx",
+        "n|rel|public.team_workspaceId_idx",
+        "s|idx|public.team_organizationId_idx",
+        "n|idx|public.team_organizationId_idx",
+        "n|rel|public.team_organizationId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.team",
+        "n|sch|public",
+        "e|col|public.team.organization_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "telegram_chat",
+        "telegram_chat_workspace_idx"
+      ],
+      "writes": [
+        "s|idx|public.telegram_chat_workspace_idx",
+        "n|idx|public.telegram_chat_workspace_idx",
+        "n|rel|public.telegram_chat_workspace_idx",
+        "s|idx|public.telegram_chat_organization_idx",
+        "n|idx|public.telegram_chat_organization_idx",
+        "n|rel|public.telegram_chat_organization_idx"
+      ],
+      "reads": [
+        "e|tbl|public.telegram_chat",
+        "n|sch|public",
+        "e|col|public.telegram_chat.organization_id"
+      ]
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": ["table", "public", "document"],
+      "writes": ["s|ck|public.document.document_owner_check"],
+      "reads": [
+        "n|tbl|public.document",
+        "n|sch|public",
+        "n|col|public.document.organization_id",
+        "n|col|public.document.user_id",
+        "e|col|public.document.user_id"
+      ],
+      "sqlHash": "620cb778e4038f0b"
+    },
+    {
+      "statementType": "alter_check",
+      "statementTarget": ["table", "public", "folder"],
+      "writes": ["s|ck|public.folder.folder_owner_check"],
+      "reads": [
+        "n|tbl|public.folder",
+        "n|sch|public",
+        "n|col|public.folder.organization_id",
+        "n|col|public.folder.user_id",
+        "e|col|public.folder.user_id"
+      ],
+      "sqlHash": "0448415a93790fc1"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"workspace_membership\"]",
+      "set": {
+        "name": "organization_membership"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"workspace\"]",
+      "set": {
+        "name": "organization"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"annotation\",\"workspace_id\"]",
+      "set": {
+        "name": "organization_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"document\",\"workspace_id\"]",
+      "set": {
+        "name": "organization_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"folder\",\"workspace_id\"]",
+      "set": {
+        "name": "organization_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"invite\",\"workspace_id\"]",
+      "set": {
+        "name": "organization_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"notification\",\"workspace_id\"]",
+      "set": {
+        "name": "organization_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"organization_membership\",\"workspace_id\"]",
+      "set": {
+        "name": "organization_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"project\",\"workspace_id\"]",
+      "set": {
+        "name": "organization_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"team\",\"workspace_id\"]",
+      "set": {
+        "name": "organization_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"telegram_chat\",\"workspace_id\"]",
+      "set": {
+        "name": "organization_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"annotation_workspaceId_idx\"]",
+      "set": {
+        "name": "annotation_organizationId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"document_workspaceId_idx\"]",
+      "set": {
+        "name": "document_organizationId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"folder_workspaceId_idx\"]",
+      "set": {
+        "name": "folder_organizationId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"invite_workspaceId_email_idx\"]",
+      "set": {
+        "name": "invite_organizationId_email_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"workspace_membership_workspaceId_userId_idx\"]",
+      "set": {
+        "name": "organization_membership_organizationId_userId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"workspace_membership_userId_idx\"]",
+      "set": {
+        "name": "organization_membership_userId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"workspace_userId_idx\"]",
+      "set": {
+        "name": "organization_userId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"project_workspaceId_idx\"]",
+      "set": {
+        "name": "project_organizationId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"team_workspaceId_idx\"]",
+      "set": {
+        "name": "team_organizationId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"telegram_chat_workspace_idx\"]",
+      "set": {
+        "name": "telegram_chat_organization_idx"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"document\",\"document_owner_check\"]",
+      "set": {
+        "value": "(\"organization_id\" IS NULL) <> (\"user_id\" IS NULL)"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"folder\",\"folder_owner_check\"]",
+      "set": {
+        "value": "(\"organization_id\" IS NULL) <> (\"user_id\" IS NULL)"
+      }
+    }
+  ]
+}

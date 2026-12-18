@@ -19,7 +19,7 @@ import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
 const INVITE_ERRORS: Record<number, string> = {
-  404: "Workspace not found",
+  404: "Organization not found",
   409: "Already a member or invited",
   422: "Enter a valid email",
 };
@@ -68,7 +68,7 @@ function RemoveMemberDialog({
 
   return (
     <FormDialog
-      description={t("Remove {name} from the workspace?", {
+      description={t("Remove {name} from the organization?", {
         name: member.name,
       })}
       destructive
@@ -172,30 +172,30 @@ function RevokeInviteDialog({
   );
 }
 
-/** Workspace members, with removal, pending invites, with revoking, and a form that invites an existing user found by email. */
+/** Organization members, with removal, pending invites, with revoking, and a form that invites an existing user found by email. */
 export function MembershipView({
   params,
 }: {
-  params: Promise<{ workspaceId: string }>;
+  params: Promise<{ organizationId: string }>;
 }) {
-  const { workspaceId } = use(params);
+  const { organizationId } = use(params);
   const send = useSend();
   const t = useT();
   const locale = useLocale();
-  const url = `/api/workspace/${workspaceId}/membership`;
+  const url = `/api/organization/${organizationId}/membership`;
   const { data, error, mutate } = useApi<Member[]>(url);
   const [email, setEmail] = useState("");
   const query = email.trim();
   const { data: hits } = useApi<UserHit[]>(
     query.length >= 2
-      ? `/api/workspace/${workspaceId}/user?${new URLSearchParams({ query })}`
+      ? `/api/organization/${organizationId}/user?${new URLSearchParams({ query })}`
       : null,
     { keepPreviousData: true }
   );
   const [message, setMessage] = useState<{ error: boolean; text: string }>();
   const [pending, setPending] = useState(false);
   const refresh = useCallback(() => void mutate(), [mutate]);
-  const invitesUrl = `/api/workspace/${workspaceId}/invite`;
+  const invitesUrl = `/api/organization/${organizationId}/invite`;
   const { data: invites, mutate: mutateInvites } =
     useApi<PendingInvite[]>(invitesUrl);
   const refreshInvites = useCallback(
@@ -238,7 +238,7 @@ export function MembershipView({
       <QueryStatus
         error={error}
         failed="Could not load members."
-        notFound="Workspace not found."
+        notFound="Organization not found."
       />
     );
   } else {

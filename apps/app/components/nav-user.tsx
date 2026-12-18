@@ -43,7 +43,7 @@ export function NavUser() {
   const { isMobile } = useSidebar();
   const { data } = useApi<Session>("/api/auth/get-session");
   const t = useT();
-  const { workspaceId } = useParams<{ workspaceId?: string }>();
+  const { organizationId } = useParams<{ organizationId?: string }>();
   const user = data?.user;
 
   const signOut = useCallback(async () => {
@@ -99,9 +99,9 @@ export function NavUser() {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            {workspaceId ? (
+            {organizationId ? (
               <DropdownMenuItem
-                render={<Link href={`/${workspaceId}/settings/profile`} />}
+                render={<Link href={`/${organizationId}/settings/profile`} />}
               >
                 <SettingsIcon />
                 {t("Settings")}

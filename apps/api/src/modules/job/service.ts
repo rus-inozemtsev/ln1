@@ -5,15 +5,15 @@ import { FileService } from "@/modules/file/service";
 
 /** Each job type and its payload. Add a type here and its handler below. */
 interface JobPayloads {
-  "delete-unlinked-file": { workspaceId: string; fileId: string };
+  "delete-unlinked-file": { organizationId: string; fileId: string };
 }
 type JobType = keyof JobPayloads;
 
 const handlers: {
   [K in JobType]: (payload: JobPayloads[K]) => Promise<unknown>;
 } = {
-  "delete-unlinked-file": ({ workspaceId, fileId }) =>
-    FileService.deleteIfUnlinked(workspaceId, fileId),
+  "delete-unlinked-file": ({ organizationId, fileId }) =>
+    FileService.deleteIfUnlinked(organizationId, fileId),
 };
 
 const MAX_ATTEMPTS = 5;

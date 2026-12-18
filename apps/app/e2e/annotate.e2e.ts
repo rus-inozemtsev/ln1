@@ -24,14 +24,14 @@ test("an image in a document is annotated, saved and shown over the original", a
   });
   expect(signIn.ok(), await signIn.text()).toBe(true);
 
-  const workspaces = (await (
-    await page.request.get("/api/workspace")
+  const organizations = (await (
+    await page.request.get("/api/organization")
   ).json()) as { id: string }[];
-  const workspaceId =
-    workspaces[0]?.id ??
+  const organizationId =
+    organizations[0]?.id ??
     (
       (await (
-        await page.request.post("/api/workspace", { data: { title: "E2E" } })
+        await page.request.post("/api/organization", { data: { title: "E2E" } })
       ).json()) as { id: string }
     ).id;
 
@@ -52,15 +52,18 @@ test("an image in a document is annotated, saved and shown over the original", a
     g.stroke();
     return c.toDataURL("image/png").split(",")[1];
   });
-  const upload = await page.request.post(`/api/workspace/${workspaceId}/file`, {
-    multipart: {
-      file: {
-        name: "e2e.png",
-        mimeType: "image/png",
-        buffer: Buffer.from(png, "base64"),
+  const upload = await page.request.post(
+    `/api/organization/${organizationId}/file`,
+    {
+      multipart: {
+        file: {
+          name: "e2e.png",
+          mimeType: "image/png",
+          buffer: Buffer.from(png, "base64"),
+        },
       },
-    },
-  });
+    }
+  );
   expect(upload.ok(), await upload.text()).toBe(true);
   const { id: fileId, url } = (await upload.json()) as {
     id: string;
@@ -68,7 +71,7 @@ test("an image in a document is annotated, saved and shown over the original", a
   };
 
   const created = await page.request.post(
-    `/api/drive/${workspaceId}/document`,
+    `/api/drive/${organizationId}/document`,
     {
       data: { title: "E2E annotate" },
     }
@@ -78,12 +81,12 @@ test("an image in a document is annotated, saved and shown over the original", a
 
   try {
     await page.request.patch(
-      `/api/drive/${workspaceId}/document/${documentId}`,
+      `/api/drive/${organizationId}/document/${documentId}`,
       {
         data: { content: `![e2e](${url})` },
       }
     );
-    await page.goto(`/${workspaceId}/document/${documentId}`);
+    await page.goto(`/${organizationId}/document/${documentId}`);
 
     const image = page.locator(`img[src^="${url}"]`);
     await expect(image).toBeVisible();
@@ -127,7 +130,7 @@ test("an image in a document is annotated, saved and shown over the original", a
     await expect
       .poll(async () => {
         const doc = await page.request.get(
-          `/api/drive/${workspaceId}/document/${documentId}`
+          `/api/drive/${organizationId}/document/${documentId}`
         );
         return ((await doc.json()) as { content: string | null }).content ?? "";
       })
@@ -147,8 +150,10 @@ test("an image in a document is annotated, saved and shown over the original", a
     expect(errors).toEqual([]);
   } finally {
     await page.request.delete(
-      `/api/drive/${workspaceId}/document/${documentId}`
+      `/api/drive/${organizationId}/document/${documentId}`
     );
-    await page.request.delete(`/api/workspace/${workspaceId}/file/${fileId}`);
+    await page.request.delete(
+      `/api/organization/${organizationId}/file/${fileId}`
+    );
   }
 });

@@ -2,15 +2,15 @@ import { timingSafeEqual } from "node:crypto";
 import { and, eq, isNull, like, lt } from "drizzle-orm";
 import { status } from "elysia";
 import { db } from "@/db";
-import { team, telegramChat, verification, workspace } from "@/db/tables";
+import { organization, team, telegramChat, verification } from "@/db/tables";
 import { env } from "@/lib/env";
+import { OrganizationService } from "@/modules/organization/service";
 import { TeamService } from "@/modules/team/service";
-import { WorkspaceService } from "@/modules/workspace/service";
 
-/** Where a chat is linked: the workspace itself (`teamId` null) or one of its teams. */
+/** Where a chat is linked: the organization itself (`teamId` null) or one of its teams. */
 export interface ChatTarget {
+  organizationId: string;
   teamId: string | null;
-  workspaceId: string;
 }
 
 const CODE_PREFIX = "telegram-link:";
@@ -57,12 +57,12 @@ function chatWhere(target: ChatTarget) {
   return target.teamId
     ? eq(telegramChat.teamId, target.teamId)
     : and(
-        eq(telegramChat.workspaceId, target.workspaceId),
+        eq(telegramChat.organizationId, target.organizationId),
         isNull(telegramChat.teamId)
       );
 }
 
-/** Title of the workspace or team, or null when it no longer exists. */
+/** Title of the organization or team, or null when it no longer exists. */
 async function targetTitle(target: ChatTarget) {
   const [row] = target.teamId
     ? await db
@@ -71,9 +71,9 @@ async function targetTitle(target: ChatTarget) {
         .where(eq(team.id, target.teamId))
         .limit(1)
     : await db
-        .select({ title: workspace.title })
-        .from(workspace)
-        .where(eq(workspace.id, target.workspaceId))
+        .select({ title: organization.title })
+        .from(organization)
+        .where(eq(organization.id, target.organizationId))
         .limit(1);
   return row?.title ?? null;
 }
@@ -85,26 +85,34 @@ export type LinkResult =
 
 export abstract class TelegramService {
   /**
-   * The workspace (`teamId` null) or team whose chat the member works with, and whether they may
-   * change it (owners and admins only). 404 when the user is not a member or the team is not in the workspace.
+   * The organization (`teamId` null) or team whose chat the member works with, and whether they may
+   * change it (owners and admins only). 404 when the user is not a member or the team is not in the organization.
    */
   static async findTarget(
-    workspaceId: string,
+    organizationId: string,
     teamId: string | null,
     userId: string
   ) {
     if (teamId) {
-      await TeamService.find(workspaceId, teamId, userId);
+      await TeamService.find(organizationId, teamId, userId);
     } else {
-      await WorkspaceService.find(workspaceId, userId);
+      await OrganizationService.find(organizationId, userId);
     }
-    const role = await WorkspaceService.role(workspaceId, userId);
-    const target: ChatTarget = { workspaceId, teamId };
+    const role = await OrganizationService.role(organizationId, userId);
+    const target: ChatTarget = { organizationId, teamId };
     return { target, canManage: role === "owner" || role === "admin" };
   }
 
-  static async get(workspaceId: string, teamId: string | null, userId: string) {
-    const found = await TelegramService.findTarget(workspaceId, teamId, userId);
+  static async get(
+    organizationId: string,
+    teamId: string | null,
+    userId: string
+  ) {
+    const found = await TelegramService.findTarget(
+      organizationId,
+      teamId,
+      userId
+    );
     return {
       chat: await TelegramService.getLinkedChat(found.target),
       canManage: found.canManage,
@@ -113,11 +121,15 @@ export abstract class TelegramService {
 
   /** The target, when the user may change its chat; 403 otherwise. */
   static async manage(
-    workspaceId: string,
+    organizationId: string,
     teamId: string | null,
     userId: string
   ) {
-    const found = await TelegramService.findTarget(workspaceId, teamId, userId);
+    const found = await TelegramService.findTarget(
+      organizationId,
+      teamId,
+      userId
+    );
     if (!found.canManage) {
       throw status(403, "Forbidden");
     }
@@ -183,7 +195,7 @@ export abstract class TelegramService {
 
     const [existing] = await db
       .select({
-        workspaceId: telegramChat.workspaceId,
+        organizationId: telegramChat.organizationId,
         teamId: telegramChat.teamId,
       })
       .from(telegramChat)
@@ -191,7 +203,7 @@ export abstract class TelegramService {
       .limit(1);
     if (existing) {
       const same =
-        existing.workspaceId === target.workspaceId &&
+        existing.organizationId === target.organizationId &&
         existing.teamId === target.teamId;
       return {
         result: same ? "linked" : "taken",
@@ -242,7 +254,7 @@ export abstract class TelegramService {
 
   /** Posts a new issue's title and link to its team's chat, if the team has one. */
   static async notifyIssueCreated(
-    workspaceId: string,
+    organizationId: string,
     created: { id: string; title: string; teamId: string }
   ) {
     const [chat] = await db
@@ -255,7 +267,7 @@ export abstract class TelegramService {
     }
     await callTelegram("sendMessage", {
       chat_id: chat.chatId,
-      text: `New issue: ${created.title}\n${env.appUrl}/${workspaceId}/${created.teamId}/${created.id}`,
+      text: `New issue: ${created.title}\n${env.appUrl}/${organizationId}/${created.teamId}/${created.id}`,
       // The page needs a sign-in, so a preview would only show the login screen.
       link_preview_options: { is_disabled: true },
     });

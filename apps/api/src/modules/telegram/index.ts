@@ -3,15 +3,15 @@ import { authService } from "@/modules/auth";
 import { TelegramModel } from "@/modules/telegram/model";
 import { TelegramService } from "@/modules/telegram/service";
 
-/** The workspace's chat and each team's: anyone in the workspace sees it, owners and admins change it. */
+/** The organization's chat and each team's: anyone in the organization sees it, owners and admins change it. */
 export const telegramController = new Elysia({
-  prefix: "/workspace/:workspaceId",
+  prefix: "/organization/:organizationId",
 })
   .use(authService)
   .get(
     "/telegram",
     ({ user, params }) =>
-      TelegramService.get(params.workspaceId, null, user.id),
+      TelegramService.get(params.organizationId, null, user.id),
     {
       auth: true,
     }
@@ -20,7 +20,7 @@ export const telegramController = new Elysia({
     "/telegram/link",
     async ({ user, params }) => ({
       url: await TelegramService.createLinkUrl(
-        await TelegramService.manage(params.workspaceId, null, user.id)
+        await TelegramService.manage(params.organizationId, null, user.id)
       ),
     }),
     { auth: true }
@@ -29,7 +29,7 @@ export const telegramController = new Elysia({
     "/telegram",
     async ({ user, params, status }) => {
       await TelegramService.unlinkTarget(
-        await TelegramService.manage(params.workspaceId, null, user.id)
+        await TelegramService.manage(params.organizationId, null, user.id)
       );
       return status(204);
     },
@@ -38,14 +38,18 @@ export const telegramController = new Elysia({
   .get(
     "/team/:teamId/telegram",
     ({ user, params }) =>
-      TelegramService.get(params.workspaceId, params.teamId, user.id),
+      TelegramService.get(params.organizationId, params.teamId, user.id),
     { auth: true }
   )
   .post(
     "/team/:teamId/telegram/link",
     async ({ user, params }) => ({
       url: await TelegramService.createLinkUrl(
-        await TelegramService.manage(params.workspaceId, params.teamId, user.id)
+        await TelegramService.manage(
+          params.organizationId,
+          params.teamId,
+          user.id
+        )
       ),
     }),
     { auth: true }
@@ -54,7 +58,11 @@ export const telegramController = new Elysia({
     "/team/:teamId/telegram",
     async ({ user, params, status }) => {
       await TelegramService.unlinkTarget(
-        await TelegramService.manage(params.workspaceId, params.teamId, user.id)
+        await TelegramService.manage(
+          params.organizationId,
+          params.teamId,
+          user.id
+        )
       );
       return status(204);
     },

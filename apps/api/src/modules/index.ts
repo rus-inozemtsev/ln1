@@ -5,15 +5,15 @@ import { fileController } from "@/modules/file";
 import { inviteController } from "@/modules/invite";
 import { issueController } from "@/modules/issue";
 import { notificationController } from "@/modules/notification";
+import { organizationController } from "@/modules/organization";
 import { projectController } from "@/modules/project";
 import { statusController } from "@/modules/status";
 import { teamController } from "@/modules/team";
 import { telegramController } from "@/modules/telegram";
-import { workspaceController } from "@/modules/workspace";
 
 /** The REST routes users call, over HTTP or in-process from MCP tools. */
 export const api = new Elysia()
-  .use(workspaceController)
+  .use(organizationController)
   .use(teamController)
   .use(issueController)
   .use(statusController)

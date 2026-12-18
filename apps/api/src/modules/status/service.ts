@@ -21,18 +21,18 @@ export abstract class StatusService {
     return Boolean(row);
   }
 
-  static async list(workspaceId: string, teamId: string, userId: string) {
-    const found = await TeamService.find(workspaceId, teamId, userId);
+  static async list(organizationId: string, teamId: string, userId: string) {
+    const found = await TeamService.find(organizationId, teamId, userId);
     return TeamService.statuses(found.id);
   }
 
   static async create(
-    workspaceId: string,
+    organizationId: string,
     teamId: string,
     userId: string,
     rawTitle: string
   ) {
-    const found = await TeamService.find(workspaceId, teamId, userId);
+    const found = await TeamService.find(organizationId, teamId, userId);
     const title = requireTitle(rawTitle);
     return one(
       await db
@@ -49,12 +49,12 @@ export abstract class StatusService {
 
   /** `ids` must list every status of the team once, in the new order. */
   static async reorder(
-    workspaceId: string,
+    organizationId: string,
     teamId: string,
     userId: string,
     order: string[]
   ) {
-    const found = await TeamService.find(workspaceId, teamId, userId);
+    const found = await TeamService.find(organizationId, teamId, userId);
     const current = await db
       .select({ id: statusTable.id })
       .from(statusTable)
@@ -77,13 +77,13 @@ export abstract class StatusService {
   }
 
   static async rename(
-    workspaceId: string,
+    organizationId: string,
     teamId: string,
     statusId: string,
     userId: string,
     rawTitle: string
   ) {
-    const found = await TeamService.find(workspaceId, teamId, userId);
+    const found = await TeamService.find(organizationId, teamId, userId);
     if (!isUuid(statusId)) {
       throw status(404, "Not Found");
     }
@@ -102,12 +102,12 @@ export abstract class StatusService {
   }
 
   static async remove(
-    workspaceId: string,
+    organizationId: string,
     teamId: string,
     statusId: string,
     userId: string
   ) {
-    const found = await TeamService.find(workspaceId, teamId, userId);
+    const found = await TeamService.find(organizationId, teamId, userId);
     if (!isUuid(statusId)) {
       throw status(404, "Not Found");
     }

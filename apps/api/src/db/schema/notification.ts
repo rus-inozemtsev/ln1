@@ -1,9 +1,9 @@
 import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { organization } from "@/db/schema/organization";
 import { team } from "@/db/schema/team";
 import { user } from "@/db/schema/user";
-import { workspace } from "@/db/schema/workspace";
 
-/** A notice for one user, optionally about a workspace or one of its teams; unread while `readAt` is null. */
+/** A notice for one user, optionally about an organization or one of its teams; unread while `readAt` is null. */
 export const notification = pgTable(
   "notification",
   {
@@ -13,7 +13,7 @@ export const notification = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
-    workspaceId: text("workspace_id").references(() => workspace.id, {
+    organizationId: text("organization_id").references(() => organization.id, {
       onDelete: "cascade",
     }),
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
@@ -23,7 +23,7 @@ export const notification = pgTable(
     }).notNull(),
     // What it is about, e.g. the issue title.
     title: text("title").notNull(),
-    // App path to open, e.g. `/<workspaceId>/<teamId>/<issueId>#comment-<id>`.
+    // App path to open, e.g. `/<organizationId>/<teamId>/<issueId>#comment-<id>`.
     url: text("url"),
     readAt: timestamp("read_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

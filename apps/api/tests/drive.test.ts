@@ -3,10 +3,10 @@ import { as, createUser } from "@tests/support";
 
 const api = as(await createUser());
 
-test("team documents stay apart from the workspace's and go with the team", async () => {
-  const ws = (await api("POST", "/workspace", { title: "WS" })).json;
+test("team documents stay apart from the organization's and go with the team", async () => {
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
   const team = (
-    await api("POST", `/workspace/${ws.id}/team`, { title: "Team" })
+    await api("POST", `/organization/${ws.id}/team`, { title: "Team" })
   ).json;
   const space = `team-${team.id}`;
 
@@ -35,7 +35,7 @@ test("team documents stay apart from the workspace's and go with the team", asyn
   ).toBe(404);
 
   const patched = (
-    await api("PATCH", `/workspace/${ws.id}/team/${team.id}`, {
+    await api("PATCH", `/organization/${ws.id}/team/${team.id}`, {
       title: " Core ",
       description: "Ships it",
     })
@@ -43,18 +43,18 @@ test("team documents stay apart from the workspace's and go with the team", asyn
   expect(patched).toMatchObject({ title: "Core", description: "Ships it" });
   expect(
     (
-      await api("PATCH", `/workspace/${ws.id}/team/${team.id}`, {
+      await api("PATCH", `/organization/${ws.id}/team/${team.id}`, {
         description: "  ",
       })
     ).json.description
   ).toBeNull();
 
   expect(
-    (await api("DELETE", `/workspace/${ws.id}/team/${team.id}`)).status
+    (await api("DELETE", `/organization/${ws.id}/team/${team.id}`)).status
   ).toBe(204);
-  expect((await api("GET", `/workspace/${ws.id}/team/${team.id}`)).status).toBe(
-    404
-  );
+  expect(
+    (await api("GET", `/organization/${ws.id}/team/${team.id}`)).status
+  ).toBe(404);
   expect((await api("GET", `/drive/${space}/folder`)).status).toBe(404);
   expect(
     (await api("GET", `/drive/${ws.id}/folder`)).json.documents

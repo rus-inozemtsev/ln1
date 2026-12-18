@@ -42,16 +42,16 @@ function renderMember(member: Member) {
   );
 }
 
-/** Picks a workspace member (an assignee, a lead), filtered by name or email as you type. */
+/** Picks an organization member (an assignee, a lead), filtered by name or email as you type. */
 export function MemberPicker({
-  workspaceId,
+  organizationId,
   value,
   onChange,
   label,
   placeholder,
   id,
 }: {
-  workspaceId: string;
+  organizationId: string;
   /** For a `<label htmlFor>`. */
   id?: string;
   /** Accessible name, e.g. "Assignee". */
@@ -64,7 +64,7 @@ export function MemberPicker({
 }) {
   const t = useT();
   const { data: members } = useApi<Member[]>(
-    `/api/workspace/${workspaceId}/membership`
+    `/api/organization/${organizationId}/membership`
   );
   const onValueChange = useCallback(
     (member: Member | null) => onChange(member?.userId ?? null),

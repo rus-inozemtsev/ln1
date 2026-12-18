@@ -4,13 +4,13 @@ import { FileModel } from "@/modules/file/model";
 import { FileService } from "@/modules/file/service";
 
 export const fileController = new Elysia({
-  prefix: "/workspace/:workspaceId/file",
+  prefix: "/organization/:organizationId/file",
 })
   .use(authService)
   .post(
     "",
     ({ user, params, body }) =>
-      FileService.upload(params.workspaceId, user.id, body.file),
+      FileService.upload(params.organizationId, user.id, body.file),
     {
       auth: true,
       body: FileModel.uploadBody,
@@ -28,13 +28,13 @@ export const fileController = new Elysia({
   .get(
     "/:fileId",
     ({ user, params }) =>
-      FileService.get(params.workspaceId, params.fileId, user.id),
+      FileService.get(params.organizationId, params.fileId, user.id),
     { auth: true }
   )
   .delete(
     "/:fileId",
     async ({ user, params, status }) => {
-      await FileService.remove(params.workspaceId, params.fileId, user.id);
+      await FileService.remove(params.organizationId, params.fileId, user.id);
       return status(204);
     },
     { auth: true }

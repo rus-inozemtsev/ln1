@@ -13,29 +13,29 @@ import {
 import type { FolderSummary } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 
-/** The API space, page URL base and top-level title of the workspace's, a team's or the user's personal documents. */
+/** The API space, page URL base and top-level title of the organization's, a team's or the user's personal documents. */
 export function driveSpace(
-  workspaceId: string,
+  organizationId: string,
   personal: boolean,
   teamId?: string
 ) {
   if (personal) {
     return {
       space: "personal",
-      base: `/${workspaceId}/personal`,
+      base: `/${organizationId}/personal`,
       rootTitle: "Personal documents",
     };
   }
   if (teamId) {
     return {
       space: `team-${teamId}`,
-      base: `/${workspaceId}/${teamId}`,
+      base: `/${organizationId}/${teamId}`,
       rootTitle: "Team documents",
     };
   }
   return {
-    space: workspaceId,
-    base: `/${workspaceId}`,
+    space: organizationId,
+    base: `/${organizationId}`,
     rootTitle: "Documents",
   };
 }

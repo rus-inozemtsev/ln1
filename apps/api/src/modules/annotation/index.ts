@@ -4,14 +4,14 @@ import { AnnotationService } from "@/modules/annotation/service";
 import { authService } from "@/modules/auth";
 
 export const annotationController = new Elysia({
-  prefix: "/workspace/:workspaceId/annotation",
+  prefix: "/organization/:organizationId/annotation",
 })
   .use(authService)
   .post(
     "",
     ({ user, params, body }) =>
       AnnotationService.create(
-        params.workspaceId,
+        params.organizationId,
         user.id,
         body.fileId,
         body.data
@@ -21,14 +21,14 @@ export const annotationController = new Elysia({
   .get(
     "/:id",
     ({ user, params }) =>
-      AnnotationService.get(params.workspaceId, params.id, user.id),
+      AnnotationService.get(params.organizationId, params.id, user.id),
     { auth: true }
   )
   .put(
     "/:id",
     async ({ user, params, body, status }) => {
       await AnnotationService.update(
-        params.workspaceId,
+        params.organizationId,
         params.id,
         user.id,
         body.data

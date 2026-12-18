@@ -1,5 +1,5 @@
 import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
-import { workspace } from "@/db/schema/workspace";
+import { organization } from "@/db/schema/organization";
 
 export const team = pgTable(
   "team",
@@ -9,9 +9,9 @@ export const team = pgTable(
       .$defaultFn(() => Bun.randomUUIDv7()),
     title: text("title").notNull(),
     description: text("description"),
-    workspaceId: text("workspace_id")
+    organizationId: text("organization_id")
       .notNull()
-      .references(() => workspace.id, { onDelete: "cascade" }),
+      .references(() => organization.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
       .notNull(),
@@ -20,5 +20,5 @@ export const team = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("team_workspaceId_idx").on(table.workspaceId)]
+  (table) => [index("team_organizationId_idx").on(table.organizationId)]
 );

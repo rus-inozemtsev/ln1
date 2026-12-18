@@ -4,7 +4,7 @@ import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { uiTranslations } from "fumadocs-ui/i18n";
 
-// The locale comes from the app's `locale` cookie, never from the URL: `/[lang]` would clash with `/[workspaceId]`.
+// The locale comes from the app's `locale` cookie, never from the URL: `/[lang]` would clash with `/[organizationId]`.
 export const docsI18n = defineI18n({
   defaultLanguage: "en",
   languages: ["en", "ru"],

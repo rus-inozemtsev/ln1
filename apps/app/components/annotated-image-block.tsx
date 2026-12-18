@@ -50,7 +50,7 @@ function AnnotatedImage(props: Props) {
   const { url } = block.props;
   const upload = parseImageUrl(url);
   const key = upload?.annotationId
-    ? `/api/workspace/${upload.workspaceId}/annotation/${upload.annotationId}`
+    ? `/api/organization/${upload.organizationId}/annotation/${upload.annotationId}`
     : null;
   const annotation = useApi<{ data: Annotation }>(key);
   const shapes = annotation.data?.data.shapes ?? [];
@@ -61,7 +61,7 @@ function AnnotatedImage(props: Props) {
       if (!upload) {
         return;
       }
-      const base = `/api/workspace/${upload.workspaceId}/annotation`;
+      const base = `/api/organization/${upload.organizationId}/annotation`;
       const res = key
         ? await send("PUT", key, { data })
         : await send("POST", base, { fileId: upload.fileId, data });

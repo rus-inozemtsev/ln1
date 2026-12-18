@@ -18,7 +18,7 @@ import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
-/** The invitee's view of an invite: the workspace, who invited them, Decline and Accept. */
+/** The invitee's view of an invite: the organization, who invited them, Decline and Accept. */
 export function InviteView({
   params,
 }: {
@@ -49,10 +49,10 @@ export function InviteView({
         setFailed(true);
         return;
       }
-      await mutate("/api/workspace");
+      await mutate("/api/organization");
       router.replace(
         action === "accept"
-          ? `/${((await res.json()) as { workspaceId: string }).workspaceId}`
+          ? `/${((await res.json()) as { organizationId: string }).organizationId}`
           : "/"
       );
     },
@@ -77,10 +77,12 @@ export function InviteView({
         <CardDescription>
           {t("{name} invited you to", { name: data.invitedByName })}
         </CardDescription>
-        <CardTitle className="text-xl">{data.workspaceTitle}</CardTitle>
+        <CardTitle className="text-xl">{data.organizationTitle}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-2 text-sm">
-        {data.workspaceDescription ? <p>{data.workspaceDescription}</p> : null}
+        {data.organizationDescription ? (
+          <p>{data.organizationDescription}</p>
+        ) : null}
         <p className="text-muted-foreground">
           {t("Members: {count}", { count: data.memberCount })}
         </p>

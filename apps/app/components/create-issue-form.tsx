@@ -22,9 +22,9 @@ const inputClass =
 export function CreateIssueForm({
   params,
 }: {
-  params: Promise<{ workspaceId: string; teamId: string }>;
+  params: Promise<{ organizationId: string; teamId: string }>;
 }) {
-  const { workspaceId, teamId } = use(params);
+  const { organizationId, teamId } = use(params);
   const router = useRouter();
   const send = useSend();
   const t = useT();
@@ -39,14 +39,14 @@ export function CreateIssueForm({
     useSearchParams().get("status")
   );
   const { data: statuses } = useApi<Status[]>(
-    `/api/workspace/${workspaceId}/team/${teamId}/status`
+    `/api/organization/${organizationId}/team/${teamId}/status`
   );
   const { data: session } = useApi<{ user: { id: string } } | null>(
     "/api/auth/get-session"
   );
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const teamUrl = `/${workspaceId}/${teamId}`;
+  const teamUrl = `/${organizationId}/${teamId}`;
   const projectSelectId = useId();
 
   const onStatusChange = useCallback(
@@ -67,7 +67,7 @@ export function CreateIssueForm({
 
       const res = await send(
         "POST",
-        `/api/workspace/${workspaceId}/team/${teamId}/issue`,
+        `/api/organization/${organizationId}/team/${teamId}/issue`,
         { title, description, assigneeId, projectId, statusId }
       );
       if (!res?.ok) {
@@ -93,7 +93,7 @@ export function CreateIssueForm({
       t,
       teamId,
       teamUrl,
-      workspaceId,
+      organizationId,
     ]
   );
 
@@ -129,11 +129,11 @@ export function CreateIssueForm({
         <MemberPicker
           label={t("Assignee")}
           onChange={setAssigneeId}
+          organizationId={organizationId}
           placeholder={t("Unassigned")}
           value={
             assigneeId === undefined ? (session?.user.id ?? null) : assigneeId
           }
-          workspaceId={workspaceId}
         />
       </div>
       <label
@@ -145,9 +145,9 @@ export function CreateIssueForm({
           className={inputClass}
           id={projectSelectId}
           onChange={setProjectId}
+          organizationId={organizationId}
           teamId={teamId}
           value={projectId}
-          workspaceId={workspaceId}
         />
       </label>
       <div className="flex flex-col gap-1.5 text-sm">

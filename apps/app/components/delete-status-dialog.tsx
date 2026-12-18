@@ -9,12 +9,12 @@ import { useSend } from "@/lib/use-send";
 
 /** "Delete" button and confirmation modal for a status. On success it closes and calls `onDeleted`. */
 export function DeleteStatusDialog({
-  workspaceId,
+  organizationId,
   teamId,
   status,
   onDeleted,
 }: {
-  workspaceId: string;
+  organizationId: string;
   teamId: string;
   status: Status;
   onDeleted: () => void;
@@ -25,14 +25,14 @@ export function DeleteStatusDialog({
   const onSubmit = useCallback(async () => {
     const res = await send(
       "DELETE",
-      `/api/workspace/${workspaceId}/team/${teamId}/status/${status.id}`
+      `/api/organization/${organizationId}/team/${teamId}/status/${status.id}`
     );
     // 404 means it is already gone: treat as done.
     if (!res || (!res.ok && res.status !== 404)) {
       return t("Could not delete status");
     }
     onDeleted();
-  }, [onDeleted, send, status.id, t, teamId, workspaceId]);
+  }, [onDeleted, send, status.id, t, teamId, organizationId]);
 
   return (
     <FormDialog
