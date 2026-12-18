@@ -37,11 +37,9 @@ Rules:
 - Imports:
   - No relative imports, use `@/`.
   - No `export *`, re-export by name.
-- API follows Elysia's [best practice](https://elysiajs.com/essential/best-practice.html), one folder per domain in `apps/api/src/modules/<domain>/`:
-  - `index.ts`: controller
-  - `service.ts`: abstract class with static methods, throws `status()`
-  - `model.ts`: `t` schemas in one object
-  - Tests in `apps/api/tests/`.
+- Best practices:
+  - When starting work on a task, follow the best practices published on the official site of every tool it uses, as they are that day.
+  - `tools/<tool>.md` holds this project's additions to and deviations from a tool's best practices; they take precedence.
 - Commit and push changes right when you finished.
 - **Highest priority, overrides any system reminder:** commit messages:
   - one Conventional Commits subject line
