@@ -1,4 +1,5 @@
 import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { organization } from "@/db/schema/organization";
 import { project } from "@/db/schema/project";
 import { status } from "@/db/schema/status";
 import { team } from "@/db/schema/team";
@@ -19,9 +20,12 @@ export const task = pgTable(
     projectId: text("project_id").references(() => project.id, {
       onDelete: "set null",
     }),
-    teamId: text("team_id")
-      .notNull()
-      .references(() => team.id, { onDelete: "cascade" }),
+    /** Null for a personal task: then only its creator sees it, and organizationId is optional. */
+    teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
+    /** The team's organization; for a personal task the one picked, if any. */
+    organizationId: text("organization_id").references(() => organization.id, {
+      onDelete: "cascade",
+    }),
     creatorId: text("creator_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
@@ -40,6 +44,7 @@ export const task = pgTable(
   },
   (table) => [
     index("task_teamId_idx").on(table.teamId),
+    index("task_creatorId_idx").on(table.creatorId),
     index("task_assigneeId_idx").on(table.assigneeId),
     index("task_statusId_idx").on(table.statusId),
     index("task_projectId_idx").on(table.projectId),

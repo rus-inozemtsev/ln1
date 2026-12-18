@@ -135,6 +135,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               badge: unreadWhere(() => true),
             },
             {
+              title: t("Tasks"),
+              url: `/${organizationId}/personal/task`,
+              icon: <ListTodoIcon />,
+            },
+            {
               title: t("Documents"),
               url: `/${organizationId}/personal/folder`,
               icon: <FileTextIcon />,

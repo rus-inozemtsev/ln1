@@ -25,6 +25,10 @@ A task is a piece of work in a team. It has a title, a Markdown description, an 
 - The assignee is a member of the organization. A new task is assigned to its creator unless another member or nobody is picked.
 - The project must include the task's team. Removing a team from a project takes that team's tasks out of it.
 - Tasks have an order within their team, shared by the team's list and board. A new task goes last.
+- A personal task is in no team:
+  - Only its creator sees it, in their personal section, and it is always assigned to them.
+  - Its organization is picked under it, then optionally a team of that organization.
+  - Picking a team moves the task into it, out of the personal list.
 - Files pasted or dropped into a description or a comment are stored in RustFS (S3-compatible storage); the Markdown keeps only a link. Only organization members can open the file. A file whose link is removed from a description is deleted.
 
 ## Attachment

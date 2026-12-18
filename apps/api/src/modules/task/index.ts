@@ -110,3 +110,18 @@ export const taskController = new Elysia({
     },
     { auth: true }
   );
+
+/** The user's own tasks, outside any team. */
+export const personalTaskController = new Elysia({ prefix: "/personal/task" })
+  .use(authService)
+  .get("", ({ user }) => TaskService.listPersonal(user.id), { auth: true })
+  .post("", ({ user, body }) => TaskService.createPersonal(user.id, body), {
+    auth: true,
+    body: TaskModel.personalCreateBody,
+  })
+  .patch(
+    "/:taskId",
+    ({ user, params, body }) =>
+      TaskService.updatePersonal(params.taskId, user.id, body),
+    { auth: true, body: TaskModel.personalUpdateBody }
+  );

@@ -1,7 +1,13 @@
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { status } from "elysia";
 import { db } from "@/db";
-import { attachment, comment, task, user as userTable } from "@/db/tables";
+import {
+  attachment,
+  comment,
+  organization,
+  task,
+  user as userTable,
+} from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
@@ -83,6 +89,34 @@ async function findTask(
   return row;
 }
 
+/** The user's own task: created by them and not in a team; 404 otherwise. */
+async function findPersonalTask(taskId: string, userId: string) {
+  const [row] = isUuid(taskId)
+    ? await db
+        .select({ id: task.id, organizationId: task.organizationId })
+        .from(task)
+        .where(
+          and(
+            eq(task.id, taskId),
+            eq(task.creatorId, userId),
+            isNull(task.teamId)
+          )
+        )
+        .limit(1)
+    : [];
+  if (!row) {
+    throw status(404, "Not Found");
+  }
+  return row;
+}
+
+const personalColumns = {
+  id: task.id,
+  title: task.title,
+  organizationId: task.organizationId,
+  teamId: task.teamId,
+};
+
 const UNLINKED_FILE_GRACE_MS = 60 * 60 * 1000;
 
 export abstract class TaskService {
@@ -111,6 +145,7 @@ export abstract class TaskService {
           title,
           description,
           teamId: found.id,
+          organizationId: found.organizationId,
           creatorId: userId,
           assigneeId,
           projectId,
@@ -121,12 +156,14 @@ export abstract class TaskService {
         .returning(taskColumns)
     );
     // Not awaited: Telegram being slow or down must not delay or fail the creation.
-    void TelegramService.notifyTaskCreated(organizationId, created).catch(
-      (err) =>
-        console.error(
-          "Telegram notify failed:",
-          err instanceof Error ? err.message : err
-        )
+    void TelegramService.notifyTaskCreated(organizationId, {
+      ...created,
+      teamId: found.id,
+    }).catch((err) =>
+      console.error(
+        "Telegram notify failed:",
+        err instanceof Error ? err.message : err
+      )
     );
     await NotificationService.notifyMembers(organizationId, found.id, {
       type: "task_created",
@@ -134,6 +171,60 @@ export abstract class TaskService {
       url: `/${organizationId}/${found.id}/${created.id}`,
     });
     return created;
+  }
+
+  /** The user's personal tasks, each with its organization's title if one is picked. */
+  static listPersonal(userId: string) {
+    return db
+      .select({ ...personalColumns, organizationTitle: organization.title })
+      .from(task)
+      .leftJoin(organization, eq(task.organizationId, organization.id))
+      .where(and(eq(task.creatorId, userId), isNull(task.teamId)))
+      .orderBy(asc(task.createdAt), asc(task.id));
+  }
+
+  /** Always assigned to its creator. */
+  static async createPersonal(
+    userId: string,
+    body: TaskModel["personalCreateBody"]
+  ) {
+    return one(
+      await db
+        .insert(task)
+        .values({
+          title: requireTitle(body.title),
+          creatorId: userId,
+          assigneeId: userId,
+          position: sql`(SELECT coalesce(max(${task.position}), -1) + 1 FROM ${task})`,
+        })
+        .returning(personalColumns)
+    );
+  }
+
+  /** Picks the organization, then a team of it; a team (of the picked or given organization) moves the task into it. */
+  static async updatePersonal(
+    taskId: string,
+    userId: string,
+    body: TaskModel["personalUpdateBody"]
+  ) {
+    const found = await findPersonalTask(taskId, userId);
+    const organizationId = body.organizationId ?? found.organizationId;
+    let teamId: string | undefined;
+    if (body.teamId !== undefined) {
+      if (!organizationId) {
+        throw status(422, "Pick an organization first");
+      }
+      teamId = (await TeamService.find(organizationId, body.teamId, userId)).id;
+    } else if (organizationId) {
+      await OrganizationService.find(organizationId, userId);
+    }
+    return one(
+      await db
+        .update(task)
+        .set({ organizationId, teamId, updatedAt: new Date() })
+        .where(eq(task.id, found.id))
+        .returning(personalColumns)
+    );
   }
 
   /** The listed tasks swap the positions they already hold, so the team's other tasks keep their place. */

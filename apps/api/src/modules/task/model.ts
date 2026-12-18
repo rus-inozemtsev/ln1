@@ -21,6 +21,12 @@ export const TaskModel = {
     statusId: t.Optional(t.Nullable(t.String())),
     ids: t.Array(t.String()),
   }),
+  personalCreateBody: t.Object({ title: t.String({ minLength: 1 }) }),
+  /** A team moves the task into it, out of the personal list. */
+  personalUpdateBody: t.Object({
+    organizationId: t.Optional(t.String()),
+    teamId: t.Optional(t.String()),
+  }),
   commentBody: t.Object({ body: t.String({ minLength: 1 }) }),
   attachmentBody: t.Object({
     // Cloudflare, in front of the site, refuses requests over 100 MB.

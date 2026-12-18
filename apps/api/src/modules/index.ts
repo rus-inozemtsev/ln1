@@ -7,7 +7,7 @@ import { notificationController } from "@/modules/notification";
 import { organizationController } from "@/modules/organization";
 import { projectController } from "@/modules/project";
 import { statusController } from "@/modules/status";
-import { taskController } from "@/modules/task";
+import { personalTaskController, taskController } from "@/modules/task";
 import { teamController } from "@/modules/team";
 import { telegramController } from "@/modules/telegram";
 
@@ -16,6 +16,7 @@ export const api = new Elysia()
   .use(organizationController)
   .use(teamController)
   .use(taskController)
+  .use(personalTaskController)
   .use(statusController)
   .use(projectController)
   .use(fileController)

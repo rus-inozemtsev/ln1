@@ -58,3 +58,33 @@ test("attachments are listed and removed only within the task", async () => {
   ).toBe(404);
   expect((await api("POST", attachments)).status).toBe(422);
 });
+
+test("a personal task is only its creator's until moved into a team", async () => {
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
+  const team = (
+    await api("POST", `/organization/${ws.id}/team`, { title: "Team" })
+  ).json;
+  const task = (await api("POST", "/personal/task", { title: "Mine" })).json;
+  expect(task).toMatchObject({ organizationId: null, teamId: null });
+  expect((await as(await createUser())("GET", "/personal/task")).json).toEqual(
+    []
+  );
+  const path = `/personal/task/${task.id}`;
+  expect((await api("PATCH", path, { teamId: team.id })).status).toBe(422);
+  expect(
+    (await api("PATCH", path, { organizationId: Bun.randomUUIDv7() })).status
+  ).toBe(404);
+
+  await api("PATCH", path, { organizationId: ws.id });
+  expect((await api("GET", "/personal/task")).json).toMatchObject([
+    { id: task.id, organizationTitle: "WS" },
+  ]);
+  expect((await api("PATCH", path, { teamId: team.id })).json.teamId).toBe(
+    team.id
+  );
+  expect((await api("GET", "/personal/task")).json).toEqual([]);
+  expect(
+    (await api("GET", `/organization/${ws.id}/team/${team.id}/task/${task.id}`))
+      .json.assigneeId
+  ).toBe(me);
+});
