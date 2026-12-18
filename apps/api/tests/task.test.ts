@@ -131,6 +131,7 @@ test("dead ends and findings are saved and found by full-text search", async () 
   ).toEqual([task.id]);
   expect((await search("migration snapshots")).json).toHaveLength(1);
   expect((await search("kubernetes")).json).toEqual([]);
+  expect((await search("kubernetes or миграция")).json).toHaveLength(1);
   expect(
     (
       await as(await createUser())(

@@ -273,14 +273,14 @@ export abstract class McpService {
       "search_tasks",
       {
         description:
-          "Full-text search over the titles, descriptions, dead ends and findings of an organization's team tasks, best match first, at most 20. Search before starting a task, to reuse what earlier tasks learned.",
+          "Full-text search over the titles, descriptions, dead ends and findings of an organization's team tasks, best match first, at most 20. Search before starting a task, to reuse what earlier tasks learned. It is plain word matching, not semantic: a task is found only if it uses the same words (in any form). Search the way you would grep: run several queries with synonyms, both Russian and English terms, library, module and error names, and join alternatives with or.",
         inputSchema: z.object({
           organizationId,
           q: z
             .string()
             .min(1)
             .describe(
-              'Words to find; "quoted phrase", or, -excluded. Russian and English words match their other forms.'
+              'Words that must all appear; "quoted phrase", a or b, -excluded. Russian and English words match their other forms, e.g. migration or миграция'
             ),
         }),
       },
