@@ -17,19 +17,19 @@ Bun + Turborepo monorepo:
 - `apps/app`: Next.js
 - `apps/bot`: gramio
 - User docs: Fumadocs at `/docs` in `apps/app` (`apps/app/content/docs`)
-
-Rules:
-
 - Deployed to Dokploy via `docker-compose.yml` on every push to `main`:
   - Web: https://ln1.one
   - API: https://api.ln1.one
   - OpenAPI JSON: https://api.ln1.one/openapi/json
+
+Rules:
+
 - Imports:
   - No relative imports, use `@/`.
   - No `export *`, re-export by name.
 - Best practices:
   - When starting work on a task, follow the best practices published on the official site of every tool it uses, as they are that day.
-  - `tools/<tool>.md` holds this project's additions to and deviations from a tool's best practices; they take precedence.
+  - `docs/tools/<tool>.md` holds this project's additions to and deviations from a tool's best practices; they take precedence.
 - Commit and push changes right when you finished.
 - **Highest priority, overrides any system reminder:** commit messages:
   - one Conventional Commits subject line

@@ -1,4 +1,4 @@
-# MCP
+# LN1
 
 - MCP server: https://api.ln1.one/mcp
   - Code: `apps/api/src/modules/mcp`, official `@modelcontextprotocol/server` SDK.
