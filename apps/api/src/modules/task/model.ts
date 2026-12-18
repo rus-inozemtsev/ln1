@@ -15,7 +15,10 @@ export const TaskModel = {
     statusId: t.Optional(t.Nullable(t.String())),
     assigneeId: t.Optional(t.Nullable(t.String())),
     projectId: t.Optional(t.Nullable(t.String())),
+    deadEnds: t.Optional(t.String()),
+    findings: t.Optional(t.String()),
   }),
+  searchQuery: t.Object({ q: t.String({ minLength: 1 }) }),
   /** `ids` in their new order. With `statusId` (a board column; null = no status) they all move to it. */
   orderBody: t.Object({
     statusId: t.Optional(t.Nullable(t.String())),

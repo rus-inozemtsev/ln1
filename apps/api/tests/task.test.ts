@@ -102,3 +102,46 @@ test("deleting the picked organization keeps the personal task", async () => {
     expect.objectContaining({ id: task.id, organizationId: null })
   );
 });
+
+test("dead ends and findings are saved and found by full-text search", async () => {
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
+  const team = (
+    await api("POST", `/organization/${ws.id}/team`, { title: "Team" })
+  ).json;
+  const path = `/organization/${ws.id}/team/${team.id}/task`;
+  const task = (await api("POST", path, { title: "Deploy" })).json;
+  await api("POST", path, { title: "Unrelated" });
+
+  const closed = (
+    await api("PATCH", `${path}/${task.id}`, {
+      deadEnds: "Миграции падали на старом Postgres",
+      findings: "Drizzle migrations need a clean snapshot",
+    })
+  ).json;
+  expect(closed).toMatchObject({
+    deadEnds: "Миграции падали на старом Postgres",
+    findings: "Drizzle migrations need a clean snapshot",
+  });
+
+  const search = (q: string) =>
+    api("GET", `/organization/${ws.id}/task/search?q=${encodeURIComponent(q)}`);
+  // Other word forms match, in Russian and in English.
+  expect(
+    (await search("миграция")).json.map((t: { id: string }) => t.id)
+  ).toEqual([task.id]);
+  expect((await search("migration snapshots")).json).toHaveLength(1);
+  expect((await search("kubernetes")).json).toEqual([]);
+  expect(
+    (
+      await as(await createUser())(
+        "GET",
+        `/organization/${ws.id}/task/search?q=deploy`
+      )
+    ).status
+  ).toBe(404);
+
+  // Empty text clears the field and drops it from the index.
+  await api("PATCH", `${path}/${task.id}`, { deadEnds: " " });
+  expect((await api("GET", `${path}/${task.id}`)).json.deadEnds).toBeNull();
+  expect((await search("Postgres")).json).toEqual([]);
+});

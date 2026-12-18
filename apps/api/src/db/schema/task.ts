@@ -1,9 +1,22 @@
-import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import type { SQL } from "drizzle-orm";
+import { sql } from "drizzle-orm";
+import {
+  customType,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 import { organization } from "@/db/schema/organization";
 import { project } from "@/db/schema/project";
 import { status } from "@/db/schema/status";
 import { team } from "@/db/schema/team";
 import { user } from "@/db/schema/user";
+
+const tsvector = customType<{ data: string }>({
+  dataType: () => "tsvector",
+});
 
 export const task = pgTable(
   "task",
@@ -32,6 +45,15 @@ export const task = pgTable(
     assigneeId: text("assignee_id").references(() => user.id, {
       onDelete: "set null",
     }),
+    /** Markdown, filled when the task is closed: approaches that did not work, and why. */
+    deadEnds: text("dead_ends"),
+    /** Markdown, filled when the task is closed: what was learned that the next task can use. */
+    findings: text("findings"),
+    /** Full-text index of the text fields; the russian config stems Latin words as English. */
+    searchVector: tsvector("search_vector").generatedAlwaysAs(
+      (): SQL =>
+        sql`to_tsvector('russian', coalesce(${task.title}, '') || ' ' || coalesce(${task.description}, '') || ' ' || coalesce(${task.deadEnds}, '') || ' ' || coalesce(${task.findings}, ''))`
+    ),
     /** Order within the team's board columns; unique across all tasks. */
     position: integer("position").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -48,5 +70,6 @@ export const task = pgTable(
     index("task_assigneeId_idx").on(table.assigneeId),
     index("task_statusId_idx").on(table.statusId),
     index("task_projectId_idx").on(table.projectId),
+    index("task_searchVector_idx").using("gin", table.searchVector),
   ]
 );

@@ -228,7 +228,7 @@ export abstract class McpService {
       "update_task",
       {
         description:
-          "Update a task. Only the fields given change; null (or an empty description) clears a field.",
+          "Update a task. Only the fields given change; null (or empty text) clears a field. When closing a task, fill deadEnds and findings if there is something to say.",
         inputSchema: z.object({
           organizationId,
           teamId,
@@ -252,10 +252,43 @@ export abstract class McpService {
             .describe(
               "Project id from list_projects; it must include the team"
             ),
+          deadEnds: z
+            .string()
+            .optional()
+            .describe(
+              "Markdown: approaches tried that did not work, and why each failed"
+            ),
+          findings: z
+            .string()
+            .optional()
+            .describe(
+              "Markdown: non-obvious facts learned that would help a future task"
+            ),
         }),
       },
       ({ organizationId: w, teamId: t, taskId: i, ...body }) =>
         api("PATCH", `/organization/${w}/team/${t}/task/${i}`, body)
+    );
+    server.registerTool(
+      "search_tasks",
+      {
+        description:
+          "Full-text search over the titles, descriptions, dead ends and findings of an organization's team tasks, best match first, at most 20. Search before starting a task, to reuse what earlier tasks learned.",
+        inputSchema: z.object({
+          organizationId,
+          q: z
+            .string()
+            .min(1)
+            .describe(
+              'Words to find; "quoted phrase", or, -excluded. Russian and English words match their other forms.'
+            ),
+        }),
+      },
+      (a) =>
+        api(
+          "GET",
+          `/organization/${a.organizationId}/task/search?q=${encodeURIComponent(a.q)}`
+        )
     );
     server.registerTool(
       "list_statuses",

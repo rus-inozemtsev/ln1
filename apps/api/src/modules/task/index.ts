@@ -111,6 +111,18 @@ export const taskController = new Elysia({
     { auth: true }
   );
 
+/** Tasks across an organization's teams. */
+export const organizationTaskController = new Elysia({
+  prefix: "/organization/:organizationId/task",
+})
+  .use(authService)
+  .get(
+    "/search",
+    ({ user, params, query }) =>
+      TaskService.search(params.organizationId, user.id, query.q),
+    { auth: true, query: TaskModel.searchQuery }
+  );
+
 /** The user's own tasks, outside any team. */
 export const personalTaskController = new Elysia({ prefix: "/personal/task" })
   .use(authService)

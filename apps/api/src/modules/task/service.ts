@@ -1,4 +1,13 @@
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  sql,
+} from "drizzle-orm";
 import { status } from "elysia";
 import { db } from "@/db";
 import {
@@ -29,7 +38,14 @@ const taskColumns = {
   assigneeId: task.assigneeId,
   projectId: task.projectId,
   teamId: task.teamId,
+  deadEnds: task.deadEnds,
+  findings: task.findings,
 };
+
+/** Empty text clears the field; undefined keeps it. */
+function textOrNull(value: string | undefined) {
+  return value === undefined ? undefined : value.trim() || null;
+}
 
 /** 422 unless each id given (null and undefined skip the check) fits the team's tasks. */
 async function checkLinks(
@@ -337,6 +353,8 @@ export abstract class TaskService {
       description = body.description.trim() ? body.description : null;
     }
     const { statusId, assigneeId, projectId } = body;
+    const deadEnds = textOrNull(body.deadEnds);
+    const findings = textOrNull(body.findings);
     await checkLinks(organizationId, found.id, {
       assigneeId,
       projectId,
@@ -352,6 +370,8 @@ export abstract class TaskService {
         statusId,
         assigneeId,
         projectId,
+        deadEnds,
+        findings,
         updatedAt: new Date(),
       })
       .where(eq(task.id, before.id))
@@ -373,6 +393,27 @@ export abstract class TaskService {
       );
     }
     return updated;
+  }
+
+  /** The organization's team tasks matching `q` (web search syntax), best first. */
+  static async search(organizationId: string, userId: string, q: string) {
+    const found = await OrganizationService.find(organizationId, userId);
+    const query = sql`websearch_to_tsquery('russian', ${q})`;
+    return db
+      .select(taskColumns)
+      .from(task)
+      .where(
+        and(
+          eq(task.organizationId, found.id),
+          isNotNull(task.teamId),
+          sql`${task.searchVector} @@ ${query}`
+        )
+      )
+      .orderBy(
+        desc(sql`ts_rank(${task.searchVector}, ${query})`),
+        desc(task.updatedAt)
+      )
+      .limit(20);
   }
 
   static async listComments(
