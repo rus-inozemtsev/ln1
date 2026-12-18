@@ -1,7 +1,7 @@
 # Docs
 
 - [Overview](0000-overview.md)
-- [Entities](0100-enteties.md)
+- [Entities](0100-entities.md)
 - [Membership](0200-membership.md)
 - [Invites](0300-invites.md)
 - [Tasks](tasks.md)
