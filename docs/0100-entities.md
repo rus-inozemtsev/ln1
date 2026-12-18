@@ -29,6 +29,7 @@ A task is a piece of work in a team. It has a title, a Markdown description, an 
   - Only its creator sees it, in their personal section, and it is always assigned to them.
   - Its organization is picked under it, then optionally a team of that organization.
   - Picking a team moves the task into it, out of the personal list.
+  - Deleting its organization keeps the task and clears the pick.
 - Files pasted or dropped into a description or a comment are stored in RustFS (S3-compatible storage); the Markdown keeps only a link. Only organization members can open the file. A file whose link is removed from a description is deleted.
 
 ## Attachment

@@ -22,9 +22,9 @@ export const task = pgTable(
     }),
     /** Null for a personal task: then only its creator sees it, and organizationId is optional. */
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
-    /** The team's organization; for a personal task the one picked, if any. */
+    /** The team's organization; for a personal task the one picked, if any (deleting it only unpicks it). */
     organizationId: text("organization_id").references(() => organization.id, {
-      onDelete: "cascade",
+      onDelete: "set null",
     }),
     creatorId: text("creator_id")
       .notNull()

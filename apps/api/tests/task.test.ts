@@ -88,3 +88,13 @@ test("a personal task is only its creator's until moved into a team", async () =
       .json.assigneeId
   ).toBe(me);
 });
+
+test("deleting the picked organization keeps the personal task", async () => {
+  const ws = (await api("POST", "/organization", { title: "WS" })).json;
+  const task = (await api("POST", "/personal/task", { title: "Keep" })).json;
+  await api("PATCH", `/personal/task/${task.id}`, { organizationId: ws.id });
+  await api("DELETE", `/organization/${ws.id}`);
+  expect((await api("GET", "/personal/task")).json).toContainEqual(
+    expect.objectContaining({ id: task.id, organizationId: null })
+  );
+});

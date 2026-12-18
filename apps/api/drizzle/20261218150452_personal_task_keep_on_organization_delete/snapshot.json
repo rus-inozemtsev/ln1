@@ -1,0 +1,38 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9fc7234e-16d4-4419-a4e1-6b791b69e6ec",
+  "prevIds": ["8fdd0705-c4f1-47f7-ac2d-992fded04995"],
+  "footprints": [
+    {
+      "statementType": "recreate_fk",
+      "statementTarget": ["table", "public", "task"],
+      "writes": [
+        "s|fk|public.task.task_organization_id_organization_id_fkey",
+        "n|fk|public.task.task_organization_id_organization_id_fkey",
+        "e|fk|public.task.task_organization_id_organization_id_fkey",
+        "n|con|public.task.task_organization_id_organization_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.task",
+        "n|sch|public",
+        "n|tbl|public.organization",
+        "n|sch|public",
+        "n|col|public.task.organization_id",
+        "n|col|public.organization.id",
+        "e|uniqueness|public.organization.id"
+      ],
+      "sqlHash": "0f143ce32a658067"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "fks\u0000[\"public\",\"task\",\"task_organization_id_organization_id_fkey\"]",
+      "set": {
+        "onDelete": "SET NULL"
+      }
+    }
+  ]
+}
