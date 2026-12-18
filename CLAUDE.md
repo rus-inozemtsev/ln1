@@ -1,7 +1,8 @@
 # LN1
 
 - **One session, one task.**
-  - Before any other work in a new session, create a task for the user's request in LN1:
+  - Discussion, questions and exploring the code need no task.
+  - Before you start implementing (editing files, committing), create a task for the user's request in LN1:
     - MCP `create_task`
     - organization Plan9
     - team Development
