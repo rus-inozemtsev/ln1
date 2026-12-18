@@ -1,22 +1,22 @@
 import { Elysia } from "elysia";
 import { authService } from "@/modules/auth";
-import { IssueModel } from "@/modules/issue/model";
-import { IssueService } from "@/modules/issue/service";
+import { TaskModel } from "@/modules/task/model";
+import { TaskService } from "@/modules/task/service";
 
-export const issueController = new Elysia({
-  prefix: "/organization/:organizationId/team/:teamId/issue",
+export const taskController = new Elysia({
+  prefix: "/organization/:organizationId/team/:teamId/task",
 })
   .use(authService)
   .post(
     "",
     ({ user, params, body }) =>
-      IssueService.create(params.organizationId, params.teamId, user.id, body),
-    { auth: true, body: IssueModel.createBody }
+      TaskService.create(params.organizationId, params.teamId, user.id, body),
+    { auth: true, body: TaskModel.createBody }
   )
   .put(
     "/order",
     async ({ user, params, body, status }) => {
-      await IssueService.reorder(
+      await TaskService.reorder(
         params.organizationId,
         params.teamId,
         user.id,
@@ -24,85 +24,85 @@ export const issueController = new Elysia({
       );
       return status(204);
     },
-    { auth: true, body: IssueModel.orderBody }
+    { auth: true, body: TaskModel.orderBody }
   )
   .get(
-    "/:issueId",
+    "/:taskId",
     ({ user, params }) =>
-      IssueService.get(
+      TaskService.get(
         params.organizationId,
         params.teamId,
-        params.issueId,
+        params.taskId,
         user.id
       ),
     { auth: true }
   )
   .patch(
-    "/:issueId",
+    "/:taskId",
     ({ user, params, body }) =>
-      IssueService.update(
+      TaskService.update(
         params.organizationId,
         params.teamId,
-        params.issueId,
+        params.taskId,
         user.id,
         body
       ),
-    { auth: true, body: IssueModel.updateBody }
+    { auth: true, body: TaskModel.updateBody }
   )
   .get(
-    "/:issueId/comment",
+    "/:taskId/comment",
     ({ user, params }) =>
-      IssueService.listComments(
+      TaskService.listComments(
         params.organizationId,
         params.teamId,
-        params.issueId,
+        params.taskId,
         user.id
       ),
     { auth: true }
   )
   .post(
-    "/:issueId/comment",
+    "/:taskId/comment",
     ({ user, params, body }) =>
-      IssueService.addComment(
+      TaskService.addComment(
         params.organizationId,
         params.teamId,
-        params.issueId,
+        params.taskId,
         user.id,
         body.body
       ),
-    { auth: true, body: IssueModel.commentBody }
+    { auth: true, body: TaskModel.commentBody }
   )
 
   .get(
-    "/:issueId/attachment",
+    "/:taskId/attachment",
     ({ user, params }) =>
-      IssueService.listAttachments(
+      TaskService.listAttachments(
         params.organizationId,
         params.teamId,
-        params.issueId,
+        params.taskId,
         user.id
       ),
     { auth: true }
   )
   .post(
-    "/:issueId/attachment",
+    "/:taskId/attachment",
     ({ user, params, body }) =>
-      IssueService.addAttachments(
+      TaskService.addAttachments(
         params.organizationId,
         params.teamId,
-        params.issueId,
+        params.taskId,
         user.id,
         body.files
       ),
-    { auth: true, body: IssueModel.attachmentBody }
+    { auth: true, body: TaskModel.attachmentBody }
   )
   .delete(
-    "/:issueId/attachment/:attachmentId",
+    "/:taskId/attachment/:attachmentId",
     async ({ user, params, status }) => {
-      await IssueService.removeAttachment(
+      await TaskService.removeAttachment(
         params.organizationId,
         params.teamId,
-        params.issueId,
+        params.taskId,
         params.attachmentId,
         user.id
       );

@@ -8,7 +8,7 @@ export const ru: Record<string, string> = {
   "Could not load organization.": "Не удалось загрузить организацию.",
   "Danger zone": "Опасная зона",
   "Delete this team": "Удалить эту команду",
-  "Its issues, statuses and documents are deleted for good. This cannot be undone.":
+  "Its tasks, statuses and documents are deleted for good. This cannot be undone.":
     "Её задачи, статусы и документы удалятся навсегда. Это нельзя отменить.",
   "Could not delete team": "Не удалось удалить команду",
   "Delete team": "Удалить команду",
@@ -24,7 +24,7 @@ export const ru: Record<string, string> = {
   "Add member": "Добавить участника",
   "Could not load notifications.": "Не удалось загрузить уведомления.",
   "New comment on {title}": "Новый комментарий к «{title}»",
-  "New issue: {title}": "Новая задача: {title}",
+  "New task: {title}": "Новая задача: {title}",
   "No notifications yet.": "Уведомлений пока нет.",
   Notifications: "Уведомления",
   Unread: "Не прочитано",
@@ -47,10 +47,10 @@ export const ru: Record<string, string> = {
   "Could not load members.": "Не удалось загрузить участников.",
   "Could not load projects.": "Не удалось загрузить проекты.",
   "Could not load the folder.": "Не удалось загрузить папку.",
-  "Could not load the issue.": "Не удалось загрузить задачу.",
+  "Could not load the task.": "Не удалось загрузить задачу.",
   "Could not load the project.": "Не удалось загрузить проект.",
   "Could not rename": "Не удалось переименовать",
-  "Could not save issue": "Не удалось сохранить задачу",
+  "Could not save task": "Не удалось сохранить задачу",
   "Could not save project": "Не удалось сохранить проект",
   Create: "Создать",
   "Create an account": "Создайте аккаунт",
@@ -72,7 +72,7 @@ export const ru: Record<string, string> = {
   Email: "Эл. почта",
   "Folder not found.": "Папка не найдена.",
   "Invalid value": "Недопустимое значение",
-  "Issue not found.": "Задача не найдена.",
+  "Task not found.": "Задача не найдена.",
   "Last modified": "Изменено",
   Lead: "Руководитель",
   "Lead: {lead} · Teams: {teams}": "Руководитель: {lead} · Команды: {teams}",
@@ -83,7 +83,7 @@ export const ru: Record<string, string> = {
   Name: "Название",
   "Name is required": "Укажите название",
   "New document": "Новый документ",
-  "No issues in this project yet.": "В этом проекте пока нет задач.",
+  "No tasks in this project yet.": "В этом проекте пока нет задач.",
   "No lead": "Без руководителя",
   "No project": "Без проекта",
   "No projects yet.": "Проектов пока нет.",
@@ -104,9 +104,9 @@ export const ru: Record<string, string> = {
   Docs: "Документация",
   Blog: "Блог",
   Search: "Поиск",
-  Issues: "Задачи",
-  Issue: "Задача",
-  "New issue": "Новая задача",
+  Tasks: "Задачи",
+  Task: "Задача",
+  "New task": "Новая задача",
   "Image annotations": "Аннотации к изображениям",
   "Telegram & Slack": "Telegram и Slack",
   "AI agent": "ИИ-агент",
@@ -115,7 +115,7 @@ export const ru: Record<string, string> = {
   Pricing: "Тарифы",
   "Unlimited organizations": "Неограниченно организаций",
   "Unlimited teams": "Неограниченно команд",
-  "Unlimited issues": "Неограниченно задач",
+  "Unlimited tasks": "Неограниченно задач",
   "Unlimited documents": "Неограниченно документов",
   "5 GB storage": "5 ГБ на диске",
   "80 GB storage": "80 ГБ на диске",
@@ -140,15 +140,14 @@ export const ru: Record<string, string> = {
   "Each team with its own statuses and board":
     "У каждой команды свои статусы и доска",
   "A list and a kanban board of tasks": "Список задач и канбан-доска",
-  "Specs and notes right next to the issues":
-    "Спеки и заметки рядом с задачами",
-  "Mark up screenshots right in the issue":
+  "Specs and notes right next to the tasks": "Спеки и заметки рядом с задачами",
+  "Mark up screenshots right in the task":
     "Пометки на скриншотах прямо в задаче",
-  "Claude and other agents work with your issues":
+  "Claude and other agents work with your tasks":
     "Claude и другие агенты работают с вашими задачами",
-  "Issue updates in your team chat": "Обновления задач в чате команды",
-  "Picks up issues and does them on its own": "Сам берёт задачи и выполняет их",
-  "Issue tracker for the AI era: your team and your agents work on the same issues.":
+  "Task updates in your team chat": "Обновления задач в чате команды",
+  "Picks up tasks and does them on its own": "Сам берёт задачи и выполняет их",
+  "Task tracker for the AI era: your team and your agents work on the same tasks.":
     "Трекер задач для эпохи ИИ: ваша команда и ваши агенты работают над одними задачами.",
   "Sign up with your email": "Зарегистрируйтесь с помощью эл. почты",
   "Something went wrong": "Что-то пошло не так",
@@ -198,15 +197,15 @@ export const ru: Record<string, string> = {
   "The browser could not read: {names}": "Браузер не смог прочитать: {names}",
   "Over 95 MB, not added: {names}": "Больше 95 МБ, не добавлены: {names}",
   "Each file must be at most 95 MB": "Каждый файл должен быть не больше 95 МБ",
-  "Could not create issue": "Не удалось создать задачу",
-  "Create issue": "Создать задачу",
+  "Could not create task": "Не удалось создать задачу",
+  "Create task": "Создать задачу",
   "Description (optional)": "Описание (необязательно)",
   "Document not found.": "Документ не найден.",
   "Could not load the document.": "Не удалось загрузить документ.",
   "Could not save document": "Не удалось сохранить документ",
   "Could not delete status": "Не удалось удалить статус",
   "Delete status": "Удалить статус",
-  "Delete “{title}”? Issues with this status will be left without a status.":
+  "Delete “{title}”? Tasks with this status will be left without a status.":
     "Удалить «{title}»? Задачи с этим статусом останутся без статуса.",
   "Could not save the new order.": "Не удалось сохранить новый порядок.",
   "Back to settings": "Назад к настройкам",
@@ -221,12 +220,12 @@ export const ru: Record<string, string> = {
   "Create an organization": "Создайте организацию",
   "Create a team": "Создайте команду",
   "Create organization": "Создать организацию",
-  "An organization is your company. It holds your teams and their issues. Everyone you add to it sees the same teams and issues.":
+  "An organization is your company. It holds your teams and their tasks. Everyone you add to it sees the same teams and tasks.":
     "Организация — это ваша компания. В ней находятся ваши команды и их задачи. Все, кого вы добавите, видят одни и те же команды и задачи.",
-  "A team is a group inside an organization that works on one area, for example Engineering or Design. It has its own statuses and issues.":
+  "A team is a group inside an organization that works on one area, for example Engineering or Design. It has its own statuses and tasks.":
     "Команда — это группа внутри организации, которая занимается одним направлением, например разработкой или дизайном. У неё свои статусы и задачи.",
-  "Could not load issues.": "Не удалось загрузить задачи.",
-  "No issues yet.": "Задач пока нет.",
+  "Could not load tasks.": "Не удалось загрузить задачи.",
+  "No tasks yet.": "Задач пока нет.",
   "Could not load the organization.": "Не удалось загрузить организацию.",
   "No teams yet.": "Команд пока нет.",
   "Could not load the team.": "Не удалось загрузить команду.",

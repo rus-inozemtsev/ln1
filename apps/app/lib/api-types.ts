@@ -20,7 +20,7 @@ export interface Team {
   title: string;
 }
 
-export interface IssueSummary {
+export interface TaskSummary {
   assigneeId: string | null;
   assigneeName: string | null;
   id: string;
@@ -30,16 +30,16 @@ export interface IssueSummary {
   title: string;
 }
 
-export type OrganizationIssue = IssueSummary & {
+export type OrganizationTask = TaskSummary & {
   teamTitle: string;
 };
 
-export type TeamWithIssues = Team & {
+export type TeamWithTasks = Team & {
   statuses: Status[];
-  issues: IssueSummary[];
+  tasks: TaskSummary[];
 };
 
-export interface Issue {
+export interface Task {
   assigneeId: string | null;
   description: string | null;
   id: string;
@@ -112,8 +112,8 @@ export interface Project {
   title: string;
 }
 
-export type ProjectWithIssues = Project & {
-  issues: OrganizationIssue[];
+export type ProjectWithTasks = Project & {
+  tasks: OrganizationTask[];
 };
 
 export interface FolderSummary {
@@ -152,7 +152,7 @@ export interface Notification {
   teamId: string | null;
   teamTitle: string | null;
   title: string;
-  type: "issue_created" | "comment_created" | "invite_created";
+  type: "task_created" | "comment_created" | "invite_created";
   url: string | null;
 }
 

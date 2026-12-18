@@ -4,8 +4,8 @@ import { status } from "@/db/schema/status";
 import { team } from "@/db/schema/team";
 import { user } from "@/db/schema/user";
 
-export const issue = pgTable(
-  "issue",
+export const task = pgTable(
+  "task",
   {
     id: text("id")
       .primaryKey()
@@ -15,7 +15,7 @@ export const issue = pgTable(
     statusId: text("status_id").references(() => status.id, {
       onDelete: "set null",
     }),
-    /** Optional; the project must include the issue's team. */
+    /** Optional; the project must include the task's team. */
     projectId: text("project_id").references(() => project.id, {
       onDelete: "set null",
     }),
@@ -28,7 +28,7 @@ export const issue = pgTable(
     assigneeId: text("assignee_id").references(() => user.id, {
       onDelete: "set null",
     }),
-    /** Order within the team's board columns; unique across all issues. */
+    /** Order within the team's board columns; unique across all tasks. */
     position: integer("position").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true })
       .$defaultFn(() => new Date())
@@ -39,9 +39,9 @@ export const issue = pgTable(
       .notNull(),
   },
   (table) => [
-    index("issue_teamId_idx").on(table.teamId),
-    index("issue_assigneeId_idx").on(table.assigneeId),
-    index("issue_statusId_idx").on(table.statusId),
-    index("issue_projectId_idx").on(table.projectId),
+    index("task_teamId_idx").on(table.teamId),
+    index("task_assigneeId_idx").on(table.assigneeId),
+    index("task_statusId_idx").on(table.statusId),
+    index("task_projectId_idx").on(table.projectId),
   ]
 );

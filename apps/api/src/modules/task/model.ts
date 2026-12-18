@@ -1,7 +1,7 @@
 import type { UnwrapSchema } from "elysia";
 import { t } from "elysia";
 
-export const IssueModel = {
+export const TaskModel = {
   createBody: t.Object({
     title: t.String({ minLength: 1 }),
     description: t.Optional(t.String()),
@@ -28,6 +28,6 @@ export const IssueModel = {
   }),
 } as const;
 
-export type IssueModel = {
-  [k in keyof typeof IssueModel]: UnwrapSchema<(typeof IssueModel)[k]>;
+export type TaskModel = {
+  [k in keyof typeof TaskModel]: UnwrapSchema<(typeof TaskModel)[k]>;
 };

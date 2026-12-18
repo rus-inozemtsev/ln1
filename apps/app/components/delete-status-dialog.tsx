@@ -37,7 +37,7 @@ export function DeleteStatusDialog({
   return (
     <FormDialog
       description={t(
-        "Delete “{title}”? Issues with this status will be left without a status.",
+        "Delete “{title}”? Tasks with this status will be left without a status.",
         { title: status.title }
       )}
       destructive

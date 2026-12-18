@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "LN1 - Issue Tracker For AI Era",
+    name: "LN1 - Task Tracker For AI Era",
     short_name: "LN1",
     start_url: "/",
     display: "standalone",

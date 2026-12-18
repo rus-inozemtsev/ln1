@@ -104,8 +104,8 @@ export const organizationController = new Elysia({ prefix: "/organization" })
     { auth: true, query: OrganizationModel.userQuery }
   )
   .get(
-    "/:organizationId/issue",
+    "/:organizationId/task",
     ({ user, params }) =>
-      OrganizationService.listIssues(params.organizationId, user.id),
+      OrganizationService.listTasks(params.organizationId, user.id),
     { auth: true }
   );

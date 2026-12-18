@@ -28,24 +28,24 @@ import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import type { IssueSummary, Status } from "@/lib/api-types";
+import type { Status, TaskSummary } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
 import { cn } from "@/lib/utils";
 
-/** Column key for issues without a status. */
+/** Column key for tasks without a status. */
 const NONE = "none";
 
-type Columns = Record<string, IssueSummary[]>;
+type Columns = Record<string, TaskSummary[]>;
 
-function group(statuses: Status[], issues: IssueSummary[]): Columns {
-  const none: IssueSummary[] = [];
+function group(statuses: Status[], tasks: TaskSummary[]): Columns {
+  const none: TaskSummary[] = [];
   const columns: Columns = { [NONE]: none };
   for (const s of statuses) {
     columns[s.id] = [];
   }
-  for (const issue of issues) {
-    (columns[issue.statusId ?? NONE] ?? none).push(issue);
+  for (const task of tasks) {
+    (columns[task.statusId ?? NONE] ?? none).push(task);
   }
   return columns;
 }
@@ -57,23 +57,23 @@ function findColumn(cols: Columns, id: string) {
 }
 
 /**
- * The team's issues in one column per status (in status order), plus "No status" when it has issues.
- * Dragging a card reorders its column or moves it to another status. `onChange` gets the team's issues
+ * The team's tasks in one column per status (in status order), plus "No status" when it has tasks.
+ * Dragging a card reorders its column or moves it to another status. `onChange` gets the team's tasks
  * in their new order and status; `onRevert` reloads after a failed save.
  */
 export function KanbanBoard({
   organizationId,
   teamId,
   statuses,
-  issues,
+  tasks,
   onChange,
   onRevert,
 }: {
   organizationId: string;
   teamId: string;
   statuses: Status[];
-  issues: IssueSummary[];
-  onChange: (issues: IssueSummary[]) => void;
+  tasks: TaskSummary[];
+  onChange: (tasks: TaskSummary[]) => void;
   onRevert: () => void;
 }) {
   // Columns while a drag is in progress; otherwise derived from props.
@@ -82,9 +82,9 @@ export function KanbanBoard({
   const [error, setError] = useState<string | null>(null);
   const t = useT();
   const send = useSend();
-  const columns = dragColumns ?? group(statuses, issues);
+  const columns = dragColumns ?? group(statuses, tasks);
   const sensors = useSensors(
-    // A short move starts a drag, so a plain click still opens the issue.
+    // A short move starts a drag, so a plain click still opens the task.
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     // Press and hold on touch, so swiping still scrolls the board.
     useSensor(TouchSensor, {
@@ -97,9 +97,9 @@ export function KanbanBoard({
     ({ active }: DragStartEvent) => {
       setError(null);
       setActiveId(String(active.id));
-      setDragColumns(group(statuses, issues));
+      setDragColumns(group(statuses, tasks));
     },
-    [issues, statuses]
+    [tasks, statuses]
   );
 
   // Moving over another column moves the card there right away, so that column makes room for it.
@@ -164,7 +164,7 @@ export function KanbanBoard({
       );
       const res = await send(
         "PUT",
-        `/api/organization/${organizationId}/team/${teamId}/issue/order`,
+        `/api/organization/${organizationId}/team/${teamId}/task/order`,
         { statusId, ids: list.map((i) => i.id) }
       );
       if (!res?.ok) {
@@ -180,12 +180,12 @@ export function KanbanBoard({
     setDragColumns(null);
   }, []);
 
-  const activeIssue = activeId
-    ? issues.find((i) => i.id === activeId)
+  const activeTask = activeId
+    ? tasks.find((i) => i.id === activeId)
     : undefined;
   const visible = [
-    // Decided from the saved issues, so the column doesn't vanish mid-drag.
-    ...(issues.some(
+    // Decided from the saved tasks, so the column doesn't vanish mid-drag.
+    ...(tasks.some(
       (i) => !(i.statusId && statuses.some((s) => s.id === i.statusId))
     )
       ? [{ id: NONE, title: t("No status") }]
@@ -207,18 +207,16 @@ export function KanbanBoard({
           {visible.map((column) => (
             <Column
               id={column.id}
-              issueHref={`/${organizationId}/${teamId}`}
-              issues={columns[column.id] ?? []}
               key={column.id}
               newHref={`/${organizationId}/${teamId}/new${column.id === NONE ? "" : `?status=${column.id}`}`}
+              taskHref={`/${organizationId}/${teamId}`}
+              tasks={columns[column.id] ?? []}
               title={column.title}
             />
           ))}
         </div>
         <DragOverlay>
-          {activeIssue ? (
-            <Card className="shadow-lg" issue={activeIssue} />
-          ) : null}
+          {activeTask ? <Card className="shadow-lg" task={activeTask} /> : null}
         </DragOverlay>
       </DndContext>
       {error ? <p className="text-destructive text-sm">{error}</p> : null}
@@ -229,16 +227,16 @@ export function KanbanBoard({
 function Column({
   id,
   title,
-  issues,
-  issueHref,
+  tasks,
+  taskHref,
   newHref,
 }: {
   id: string;
   title: string;
-  issues: IssueSummary[];
-  /** An issue's link is this plus `/<issue id>`. */
-  issueHref: string;
-  /** Creates an issue already in this column's status. */
+  tasks: TaskSummary[];
+  /** A task's link is this plus `/<task id>`. */
+  taskHref: string;
+  /** Creates a task already in this column's status. */
   newHref: string;
 }) {
   const t = useT();
@@ -248,9 +246,9 @@ function Column({
     <section className="bg-muted/50 flex w-64 shrink-0 flex-col gap-2 rounded-lg p-2">
       <h2 className="flex items-center gap-2 px-1 text-sm font-medium">
         {title}
-        <span className="text-muted-foreground">{issues.length}</span>
+        <span className="text-muted-foreground">{tasks.length}</span>
         <Link
-          aria-label={t("New issue")}
+          aria-label={t("New task")}
           className={buttonVariants({
             variant: "ghost",
             size: "icon-xs",
@@ -263,15 +261,15 @@ function Column({
       </h2>
       <SortableContext
         id={id}
-        items={issues}
+        items={tasks}
         strategy={verticalListSortingStrategy}
       >
         <ul className="flex min-h-16 flex-col gap-2" ref={setNodeRef}>
-          {issues.map((issue) => (
+          {tasks.map((task) => (
             <SortableCard
-              href={`${issueHref}/${issue.id}`}
-              issue={issue}
-              key={issue.id}
+              href={`${taskHref}/${task.id}`}
+              key={task.id}
+              task={task}
             />
           ))}
         </ul>
@@ -280,7 +278,7 @@ function Column({
   );
 }
 
-function SortableCard({ issue, href }: { issue: IssueSummary; href: string }) {
+function SortableCard({ task, href }: { task: TaskSummary; href: string }) {
   const {
     attributes,
     listeners,
@@ -289,7 +287,7 @@ function SortableCard({ issue, href }: { issue: IssueSummary; href: string }) {
     transition,
     isDragging,
   } = useSortable({
-    id: issue.id,
+    id: task.id,
   });
   return (
     <li
@@ -303,19 +301,13 @@ function SortableCard({ issue, href }: { issue: IssueSummary; href: string }) {
         className="block"
         role={undefined}
       >
-        <Card className={cn(isDragging && "opacity-40")} issue={issue} />
+        <Card className={cn(isDragging && "opacity-40")} task={task} />
       </Link>
     </li>
   );
 }
 
-function Card({
-  issue,
-  className,
-}: {
-  issue: IssueSummary;
-  className?: string;
-}) {
+function Card({ task, className }: { task: TaskSummary; className?: string }) {
   const t = useT();
   return (
     <div
@@ -324,9 +316,9 @@ function Card({
         className
       )}
     >
-      <span className="font-medium">{issue.title}</span>
+      <span className="font-medium">{task.title}</span>
       <span className="text-muted-foreground text-xs">
-        {issue.assigneeName ?? t("Unassigned")}
+        {task.assigneeName ?? t("Unassigned")}
       </span>
     </div>
   );

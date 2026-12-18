@@ -2,10 +2,10 @@ import { and, asc, eq, inArray, notInArray } from "drizzle-orm";
 import { status } from "elysia";
 import { db } from "@/db";
 import {
-  issue,
   project,
   projectTeam,
   status as statusTable,
+  task,
   team,
   user as userTable,
 } from "@/db/tables";
@@ -94,7 +94,7 @@ async function requireLead(organizationId: string, leadId: string) {
 }
 
 export abstract class ProjectService {
-  /** Whether the project includes the team, so the team's issues may belong to it. */
+  /** Whether the project includes the team, so the team's tasks may belong to it. */
   static async hasTeam(projectId: string, teamId: string) {
     const [row] = await db
       .select({ projectId: projectTeam.projectId })
@@ -144,28 +144,28 @@ export abstract class ProjectService {
     return findProject(found.id, id);
   }
 
-  /** The project with its issues. */
+  /** The project with its tasks. */
   static async get(organizationId: string, projectId: string, userId: string) {
     const found = await OrganizationService.find(organizationId, userId);
     const row = await findProject(found.id, projectId);
-    const issues = await db
+    const tasks = await db
       .select({
-        id: issue.id,
-        title: issue.title,
-        statusId: issue.statusId,
+        id: task.id,
+        title: task.title,
+        statusId: task.statusId,
         statusTitle: statusTable.title,
         teamId: team.id,
         teamTitle: team.title,
-        assigneeId: issue.assigneeId,
+        assigneeId: task.assigneeId,
         assigneeName: userTable.name,
       })
-      .from(issue)
-      .innerJoin(team, eq(issue.teamId, team.id))
-      .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
-      .leftJoin(userTable, eq(issue.assigneeId, userTable.id))
-      .where(eq(issue.projectId, row.id))
-      .orderBy(asc(issue.createdAt), asc(issue.id));
-    return { ...row, issues };
+      .from(task)
+      .innerJoin(team, eq(task.teamId, team.id))
+      .leftJoin(statusTable, eq(task.statusId, statusTable.id))
+      .leftJoin(userTable, eq(task.assigneeId, userTable.id))
+      .where(eq(task.projectId, row.id))
+      .orderBy(asc(task.createdAt), asc(task.id));
+    return { ...row, tasks };
   }
 
   /** Only the fields in the body change (undefined = keep); a null leadId clears the lead. */
@@ -198,12 +198,12 @@ export abstract class ProjectService {
       await tx
         .insert(projectTeam)
         .values(teamIds.map((teamId) => ({ projectId: row.id, teamId })));
-      // Issues of teams no longer in the project leave it.
+      // Tasks of teams no longer in the project leave it.
       await tx
-        .update(issue)
+        .update(task)
         .set({ projectId: null })
         .where(
-          and(eq(issue.projectId, row.id), notInArray(issue.teamId, teamIds))
+          and(eq(task.projectId, row.id), notInArray(task.teamId, teamIds))
         );
     });
     return findProject(found.id, row.id);

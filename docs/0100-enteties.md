@@ -8,7 +8,7 @@ An organization is a company. It has members and teams.
 
 ## Team
 
-A team is a group inside an organization that works on one area, for example Engineering or Design. It has its own statuses and issues.
+A team is a group inside an organization that works on one area, for example Engineering or Design. It has its own statuses and tasks.
 
 ## Project
 
@@ -18,25 +18,25 @@ A project is a larger piece of work in an organization, for example a launch. It
 
 A status is a column of the team's board, for example Todo or Done. The team orders its statuses; the board shows its columns in that order.
 
-## Issue
+## Task
 
-An issue is a task in a team. It has a title, a Markdown description, an optional status, an optional assignee and an optional project.
+A task is a piece of work in a team. It has a title, a Markdown description, an optional status, an optional assignee and an optional project.
 
-- The assignee is a member of the organization. A new issue is assigned to its creator unless another member or nobody is picked.
-- The project must include the issue's team. Removing a team from a project takes that team's issues out of it.
-- Issues have an order within their team, shared by the team's list and board. A new issue goes last.
+- The assignee is a member of the organization. A new task is assigned to its creator unless another member or nobody is picked.
+- The project must include the task's team. Removing a team from a project takes that team's tasks out of it.
+- Tasks have an order within their team, shared by the team's list and board. A new task goes last.
 - Files pasted or dropped into a description or a comment are stored in RustFS (S3-compatible storage); the Markdown keeps only a link. Only organization members can open the file. A file whose link is removed from a description is deleted.
 
 ## Attachment
 
-An attachment is a file attached to an issue, listed under its description. It is stored in RustFS like the files in a description; only organization members can open it. Removing an attachment deletes the file.
+An attachment is a file attached to a task, listed under its description. It is stored in RustFS like the files in a description; only organization members can open it. Removing an attachment deletes the file.
 
-- Files are attached from a modal: picked, or dragged onto the issue page. Images dropped into a description or a comment stay inline there; any other dropped file opens the modal.
+- Files are attached from a modal: picked, or dragged onto the task page. Images dropped into a description or a comment stay inline there; any other dropped file opens the modal.
 - Each file is at most 95 MB.
 
 ## Comment
 
-A comment is a Markdown message on an issue by a user, listed oldest first.
+A comment is a Markdown message on a task by a user, listed oldest first.
 
 ## Folder
 
@@ -48,11 +48,11 @@ A document is a Markdown page with a title, in a folder or at the top level. Lik
 
 ## Telegram chat
 
-A Telegram chat is a group in Telegram where the ln1 bot works for an organization or for one of its teams. An organization has at most one chat, and so does each team. A chat belongs to one organization or one team, never to two. Only organization owners and admins link and unlink chats. When an issue is created in a team, a link to it is posted to the team's chat.
+A Telegram chat is a group in Telegram where the ln1 bot works for an organization or for one of its teams. An organization has at most one chat, and so does each team. A chat belongs to one organization or one team, never to two. Only organization owners and admins link and unlink chats. When a task is created in a team, a link to it is posted to the team's chat.
 
 ## Notification
 
-A notification tells one user that something happened. It may belong to an organization or to one of its teams, and links to what happened. It is unread until the user opens a list that shows it. When an issue is created or commented on, every member of the organization, the author included, gets a notification. Schema: [notification.ts](../apps/api/src/db/schema/notification.ts).
+A notification tells one user that something happened. It may belong to an organization or to one of its teams, and links to what happened. It is unread until the user opens a list that shows it. When a task is created or commented on, every member of the organization, the author included, gets a notification. Schema: [notification.ts](../apps/api/src/db/schema/notification.ts).
 
 ## Diagram
 
@@ -64,14 +64,14 @@ erDiagram
   Organization ||--o{ Project : has
   Project }o--o{ Team : "worked on by"
   User |o--o{ Project : leads
-  Project |o--o{ Issue : has
+  Project |o--o{ Task : has
   Team ||--o{ Status : has
-  Team ||--o{ Issue : has
-  Status |o--o{ Issue : has
-  User ||--o{ Issue : creates
-  User |o--o{ Issue : "assigned to"
-  Issue ||--o{ Comment : has
-  Issue ||--o{ Attachment : has
+  Team ||--o{ Task : has
+  Status |o--o{ Task : has
+  User ||--o{ Task : creates
+  User |o--o{ Task : "assigned to"
+  Task ||--o{ Comment : has
+  Task ||--o{ Attachment : has
   User ||--o{ Attachment : uploads
   User ||--o{ Comment : writes
   Organization |o--o{ Folder : has

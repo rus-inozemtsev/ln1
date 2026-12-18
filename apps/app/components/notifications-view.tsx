@@ -14,7 +14,7 @@ import { useSend } from "@/lib/use-send";
 import { cn } from "@/lib/utils";
 
 const LABELS: Record<Notification["type"], string> = {
-  issue_created: "New issue: {title}",
+  task_created: "New task: {title}",
   comment_created: "New comment on {title}",
   invite_created: "Invite to {title}",
 };

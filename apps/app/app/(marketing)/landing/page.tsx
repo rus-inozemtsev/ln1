@@ -27,33 +27,33 @@ const features = [
     "before:via-orange-400 after:via-amber-400",
   ],
   [
-    "Issues",
+    "Tasks",
     "A list and a kanban board of tasks",
     "before:via-amber-400 after:via-pink-400",
   ],
   [
     "Documents",
-    "Specs and notes right next to the issues",
+    "Specs and notes right next to the tasks",
     "before:via-lime-400 after:via-yellow-400",
   ],
   [
     "Image annotations",
-    "Mark up screenshots right in the issue",
+    "Mark up screenshots right in the task",
     "before:via-pink-400 after:via-rose-400",
   ],
   [
     "MCP",
-    "Claude and other agents work with your issues",
+    "Claude and other agents work with your tasks",
     "before:via-fuchsia-400 after:via-lime-400",
   ],
   [
     "Telegram & Slack",
-    "Issue updates in your team chat",
+    "Task updates in your team chat",
     "before:via-yellow-400 after:via-fuchsia-400",
   ],
   [
     "AI agent",
-    "Picks up issues and does them on its own",
+    "Picks up tasks and does them on its own",
     "before:via-orange-400 after:via-fuchsia-400",
   ],
   [
@@ -95,7 +95,7 @@ function dividers(i: number) {
 const unlimited = [
   "Unlimited organizations",
   "Unlimited teams",
-  "Unlimited issues",
+  "Unlimited tasks",
   "Unlimited documents",
 ];
 
@@ -151,8 +151,8 @@ export default function LandingPage() {
       <div className="mx-auto flex w-full max-w-4xl flex-col items-center justify-center gap-8 px-6 pt-16 text-center">
         <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-balance text-stone-900 sm:text-4xl">
           <T>
-            Issue tracker for the AI era: your team and your agents work on the
-            same issues.
+            Task tracker for the AI era: your team and your agents work on the
+            same tasks.
           </T>
         </h1>
         <ul className="grid w-full grid-cols-2 sm:grid-cols-3">

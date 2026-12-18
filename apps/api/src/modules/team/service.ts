@@ -2,10 +2,10 @@ import { and, asc, eq } from "drizzle-orm";
 import { status } from "elysia";
 import { db } from "@/db";
 import {
-  issue,
   organization,
   organizationMembership,
   status as statusTable,
+  task,
   team,
   user as userTable,
 } from "@/db/tables";
@@ -89,28 +89,28 @@ export abstract class TeamService {
       );
   }
 
-  /** The team with its statuses and its issues, both in board order. */
+  /** The team with its statuses and its tasks, both in board order. */
   static async get(organizationId: string, teamId: string, userId: string) {
     const found = await TeamService.find(organizationId, teamId, userId);
-    const [statuses, issues] = await Promise.all([
+    const [statuses, tasks] = await Promise.all([
       TeamService.statuses(found.id),
       db
         .select({
-          id: issue.id,
-          title: issue.title,
-          statusId: issue.statusId,
+          id: task.id,
+          title: task.title,
+          statusId: task.statusId,
           statusTitle: statusTable.title,
-          teamId: issue.teamId,
-          assigneeId: issue.assigneeId,
+          teamId: task.teamId,
+          assigneeId: task.assigneeId,
           assigneeName: userTable.name,
         })
-        .from(issue)
-        .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
-        .leftJoin(userTable, eq(issue.assigneeId, userTable.id))
-        .where(eq(issue.teamId, found.id))
-        .orderBy(asc(issue.position), asc(issue.createdAt), asc(issue.id)),
+        .from(task)
+        .leftJoin(statusTable, eq(task.statusId, statusTable.id))
+        .leftJoin(userTable, eq(task.assigneeId, userTable.id))
+        .where(eq(task.teamId, found.id))
+        .orderBy(asc(task.position), asc(task.createdAt), asc(task.id)),
     ]);
-    return { ...found, statuses, issues };
+    return { ...found, statuses, tasks };
   }
 
   /** Only the fields in the body change (undefined = keep); an empty description clears it. */
@@ -143,8 +143,8 @@ export abstract class TeamService {
 
   static async remove(organizationId: string, teamId: string, userId: string) {
     const found = await TeamService.find(organizationId, teamId, userId);
-    // Issues, statuses, documents, folders, notifications and chat links go with it (ON DELETE CASCADE).
-    // shortcut: files uploaded into its issues and documents stay in storage, like for deleted documents.
+    // Tasks, statuses, documents, folders, notifications and chat links go with it (ON DELETE CASCADE).
+    // shortcut: files uploaded into its tasks and documents stay in storage, like for deleted documents.
     await db.delete(team).where(eq(team.id, found.id));
   }
 }

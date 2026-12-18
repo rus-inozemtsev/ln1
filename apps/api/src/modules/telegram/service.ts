@@ -252,8 +252,8 @@ export abstract class TelegramService {
       .where(eq(telegramChat.chatId, chatId));
   }
 
-  /** Posts a new issue's title and link to its team's chat, if the team has one. */
-  static async notifyIssueCreated(
+  /** Posts a new task's title and link to its team's chat, if the team has one. */
+  static async notifyTaskCreated(
     organizationId: string,
     created: { id: string; title: string; teamId: string }
   ) {
@@ -267,7 +267,7 @@ export abstract class TelegramService {
     }
     await callTelegram("sendMessage", {
       chat_id: chat.chatId,
-      text: `New issue: ${created.title}\n${env.appUrl}/${organizationId}/${created.teamId}/${created.id}`,
+      text: `New task: ${created.title}\n${env.appUrl}/${organizationId}/${created.teamId}/${created.id}`,
       // The page needs a sign-in, so a preview would only show the login screen.
       link_preview_options: { is_disabled: true },
     });

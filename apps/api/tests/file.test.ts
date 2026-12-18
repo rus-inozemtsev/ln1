@@ -29,18 +29,18 @@ test("files are only for the organization's members", async () => {
   ).toBe(404);
 });
 
-test("an upload unlinked from an issue is queued, and kept while a comment links it", async () => {
+test("an upload unlinked from a task is queued, and kept while a comment links it", async () => {
   const ws = (await api("POST", "/organization", { title: "WS" })).json;
   const team = (
     await api("POST", `/organization/${ws.id}/team`, { title: "Team" })
   ).json;
-  const path = `/organization/${ws.id}/team/${team.id}/issue`;
-  const issue = (await api("POST", path, { title: "Bug" })).json;
+  const path = `/organization/${ws.id}/team/${team.id}/task`;
+  const task = (await api("POST", path, { title: "Bug" })).json;
   const fileId = Bun.randomUUIDv7();
   const link = `![](/api/organization/${ws.id}/file/${fileId}#annotation=x)`;
-  await api("PATCH", `${path}/${issue.id}`, { description: link });
-  await api("POST", `${path}/${issue.id}/comment`, { body: link });
-  await api("PATCH", `${path}/${issue.id}`, { description: "gone" });
+  await api("PATCH", `${path}/${task.id}`, { description: link });
+  await api("POST", `${path}/${task.id}/comment`, { body: link });
+  await api("PATCH", `${path}/${task.id}`, { description: "gone" });
 
   const queued = () =>
     db.select().from(job).where(sql`${job.payload}->>'fileId' = ${fileId}`);

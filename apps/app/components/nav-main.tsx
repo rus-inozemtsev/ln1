@@ -38,7 +38,7 @@ export function NavMain({
   }[];
 }) {
   const pathname = usePathname();
-  // The open page's link is the longest one the path starts with, so /team/board picks Board over Issues (/team).
+  // The open page's link is the longest one the path starts with, so /team/board picks Board over Tasks (/team).
   const [active] = items
     .flatMap((item) => item.items ?? [])
     .map((subItem) => subItem.url)

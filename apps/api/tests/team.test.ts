@@ -11,7 +11,7 @@ test("a team is created with the default board, renamed and deleted", async () =
   ).json;
   const path = `/organization/${ws.id}/team/${team.id}`;
   const got = (await api("GET", path)).json;
-  expect(got).toMatchObject({ title: "Core", issues: [] });
+  expect(got).toMatchObject({ title: "Core", tasks: [] });
   expect(got.statuses.map((s: { title: string }) => s.title)).toEqual([
     "Backlog",
     "Todo",

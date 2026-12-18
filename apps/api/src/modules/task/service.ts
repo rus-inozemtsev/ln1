@@ -1,31 +1,31 @@
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { status } from "elysia";
 import { db } from "@/db";
-import { attachment, comment, issue, user as userTable } from "@/db/tables";
+import { attachment, comment, task, user as userTable } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
 import { FileService } from "@/modules/file/service";
-import type { IssueModel } from "@/modules/issue/model";
 import { JobService } from "@/modules/job/service";
 import { NotificationService } from "@/modules/notification/service";
 import { OrganizationService } from "@/modules/organization/service";
 import { ProjectService } from "@/modules/project/service";
 import { StatusService } from "@/modules/status/service";
+import type { TaskModel } from "@/modules/task/model";
 import { TeamService } from "@/modules/team/service";
 import { TelegramService } from "@/modules/telegram/service";
 
-const issueColumns = {
-  id: issue.id,
-  title: issue.title,
-  description: issue.description,
-  statusId: issue.statusId,
-  assigneeId: issue.assigneeId,
-  projectId: issue.projectId,
-  teamId: issue.teamId,
+const taskColumns = {
+  id: task.id,
+  title: task.title,
+  description: task.description,
+  statusId: task.statusId,
+  assigneeId: task.assigneeId,
+  projectId: task.projectId,
+  teamId: task.teamId,
 };
 
-/** 422 unless each id given (null and undefined skip the check) fits the team's issues. */
+/** 422 unless each id given (null and undefined skip the check) fits the team's tasks. */
 async function checkLinks(
   organizationId: string,
   teamId: string,
@@ -58,23 +58,23 @@ async function checkLinks(
   }
 }
 
-/** The issue of a team the user can open; 404 otherwise. */
-async function findIssue(
+/** The task of a team the user can open; 404 otherwise. */
+async function findTask(
   organizationId: string,
   teamId: string,
-  issueId: string,
+  taskId: string,
   userId: string
 ) {
   const found = await TeamService.find(organizationId, teamId, userId);
-  const [row] = isUuid(issueId)
+  const [row] = isUuid(taskId)
     ? await db
         .select({
-          id: issue.id,
-          title: issue.title,
-          description: issue.description,
+          id: task.id,
+          title: task.title,
+          description: task.description,
         })
-        .from(issue)
-        .where(and(eq(issue.id, issueId), eq(issue.teamId, found.id)))
+        .from(task)
+        .where(and(eq(task.id, taskId), eq(task.teamId, found.id)))
         .limit(1)
     : [];
   if (!row) {
@@ -85,12 +85,12 @@ async function findIssue(
 
 const UNLINKED_FILE_GRACE_MS = 60 * 60 * 1000;
 
-export abstract class IssueService {
+export abstract class TaskService {
   static async create(
     organizationId: string,
     teamId: string,
     userId: string,
-    body: IssueModel["createBody"]
+    body: TaskModel["createBody"]
   ) {
     const found = await TeamService.find(organizationId, teamId, userId);
     const title = requireTitle(body.title);
@@ -106,7 +106,7 @@ export abstract class IssueService {
     });
     const created = one(
       await db
-        .insert(issue)
+        .insert(task)
         .values({
           title,
           description,
@@ -115,13 +115,13 @@ export abstract class IssueService {
           assigneeId,
           projectId,
           statusId,
-          // New issues go last.
-          position: sql`(SELECT coalesce(max(${issue.position}), -1) + 1 FROM ${issue})`,
+          // New tasks go last.
+          position: sql`(SELECT coalesce(max(${task.position}), -1) + 1 FROM ${task})`,
         })
-        .returning(issueColumns)
+        .returning(taskColumns)
     );
     // Not awaited: Telegram being slow or down must not delay or fail the creation.
-    void TelegramService.notifyIssueCreated(organizationId, created).catch(
+    void TelegramService.notifyTaskCreated(organizationId, created).catch(
       (err) =>
         console.error(
           "Telegram notify failed:",
@@ -129,19 +129,19 @@ export abstract class IssueService {
         )
     );
     await NotificationService.notifyMembers(organizationId, found.id, {
-      type: "issue_created",
+      type: "task_created",
       title: created.title,
       url: `/${organizationId}/${found.id}/${created.id}`,
     });
     return created;
   }
 
-  /** The listed issues swap the positions they already hold, so the team's other issues keep their place. */
+  /** The listed tasks swap the positions they already hold, so the team's other tasks keep their place. */
   static async reorder(
     organizationId: string,
     teamId: string,
     userId: string,
-    body: IssueModel["orderBody"]
+    body: TaskModel["orderBody"]
   ) {
     const found = await TeamService.find(organizationId, teamId, userId);
     if (new Set(body.ids).size !== body.ids.length) {
@@ -157,21 +157,21 @@ export abstract class IssueService {
     }
     const rows = body.ids.length
       ? await db
-          .select({ position: issue.position })
-          .from(issue)
-          .where(and(eq(issue.teamId, found.id), inArray(issue.id, body.ids)))
+          .select({ position: task.position })
+          .from(task)
+          .where(and(eq(task.teamId, found.id), inArray(task.id, body.ids)))
       : [];
     if (rows.length !== body.ids.length) {
-      throw status(422, "Unknown issue");
+      throw status(422, "Unknown task");
     }
     const positions = rows.map((r) => r.position).sort((a, b) => a - b);
     await db.transaction(async (tx) => {
       await Promise.all(
         body.ids.map((id, i) =>
           tx
-            .update(issue)
+            .update(task)
             .set({ position: positions[i], statusId })
-            .where(eq(issue.id, id))
+            .where(eq(task.id, id))
         )
       );
     });
@@ -180,15 +180,15 @@ export abstract class IssueService {
   static async get(
     organizationId: string,
     teamId: string,
-    issueId: string,
+    taskId: string,
     userId: string
   ) {
-    const found = await findIssue(organizationId, teamId, issueId, userId);
+    const found = await findTask(organizationId, teamId, taskId, userId);
     return one(
       await db
-        .select(issueColumns)
-        .from(issue)
-        .where(eq(issue.id, found.id))
+        .select(taskColumns)
+        .from(task)
+        .where(eq(task.id, found.id))
         .limit(1)
     );
   }
@@ -197,12 +197,12 @@ export abstract class IssueService {
   static async update(
     organizationId: string,
     teamId: string,
-    issueId: string,
+    taskId: string,
     userId: string,
-    body: IssueModel["updateBody"]
+    body: TaskModel["updateBody"]
   ) {
     const found = await TeamService.find(organizationId, teamId, userId);
-    if (!isUuid(issueId)) {
+    if (!isUuid(taskId)) {
       throw status(404, "Not Found");
     }
     const title =
@@ -217,9 +217,9 @@ export abstract class IssueService {
       projectId,
       statusId,
     });
-    const before = await findIssue(organizationId, teamId, issueId, userId);
+    const before = await findTask(organizationId, teamId, taskId, userId);
     const [updated] = await db
-      .update(issue)
+      .update(task)
       // updatedAt keeps the set non-empty when the body changes nothing.
       .set({
         title,
@@ -229,8 +229,8 @@ export abstract class IssueService {
         projectId,
         updatedAt: new Date(),
       })
-      .where(eq(issue.id, before.id))
-      .returning(issueColumns);
+      .where(eq(task.id, before.id))
+      .returning(taskColumns);
     if (!updated) {
       throw status(404, "Not Found");
     }
@@ -253,10 +253,10 @@ export abstract class IssueService {
   static async listComments(
     organizationId: string,
     teamId: string,
-    issueId: string,
+    taskId: string,
     userId: string
   ) {
-    const found = await findIssue(organizationId, teamId, issueId, userId);
+    const found = await findTask(organizationId, teamId, taskId, userId);
     return db
       .select({
         id: comment.id,
@@ -267,18 +267,18 @@ export abstract class IssueService {
       })
       .from(comment)
       .innerJoin(userTable, eq(comment.userId, userTable.id))
-      .where(eq(comment.issueId, found.id))
+      .where(eq(comment.taskId, found.id))
       .orderBy(asc(comment.createdAt), asc(comment.id));
   }
 
   static async addComment(
     organizationId: string,
     teamId: string,
-    issueId: string,
+    taskId: string,
     userId: string,
     body: string
   ) {
-    const found = await findIssue(organizationId, teamId, issueId, userId);
+    const found = await findTask(organizationId, teamId, taskId, userId);
     const text = body.trim();
     if (!text) {
       throw status(422, "Comment is required");
@@ -286,7 +286,7 @@ export abstract class IssueService {
     const created = one(
       await db
         .insert(comment)
-        .values({ body: text, issueId: found.id, userId })
+        .values({ body: text, taskId: found.id, userId })
         .returning({
           id: comment.id,
           body: comment.body,
@@ -310,10 +310,10 @@ export abstract class IssueService {
   static async listAttachments(
     organizationId: string,
     teamId: string,
-    issueId: string,
+    taskId: string,
     userId: string
   ) {
-    const found = await findIssue(organizationId, teamId, issueId, userId);
+    const found = await findTask(organizationId, teamId, taskId, userId);
     return db
       .select({
         id: attachment.id,
@@ -322,22 +322,22 @@ export abstract class IssueService {
         createdAt: attachment.createdAt,
       })
       .from(attachment)
-      .where(eq(attachment.issueId, found.id))
+      .where(eq(attachment.taskId, found.id))
       .orderBy(asc(attachment.createdAt), asc(attachment.id));
   }
 
   static async addAttachments(
     organizationId: string,
     teamId: string,
-    issueId: string,
+    taskId: string,
     userId: string,
     files: File[]
   ) {
-    const found = await findIssue(organizationId, teamId, issueId, userId);
+    const found = await findTask(organizationId, teamId, taskId, userId);
     const uploaded = await Promise.all(
       files.map(async (file) => ({
         id: (await FileService.upload(organizationId, userId, file)).id,
-        issueId: found.id,
+        taskId: found.id,
         userId,
         name: file.name,
         size: file.size,
@@ -354,15 +354,15 @@ export abstract class IssueService {
   static async removeAttachment(
     organizationId: string,
     teamId: string,
-    issueId: string,
+    taskId: string,
     attachmentId: string,
     userId: string
   ) {
-    const found = await findIssue(organizationId, teamId, issueId, userId);
+    const found = await findTask(organizationId, teamId, taskId, userId);
     const [removed] = await db
       .delete(attachment)
       .where(
-        and(eq(attachment.id, attachmentId), eq(attachment.issueId, found.id))
+        and(eq(attachment.id, attachmentId), eq(attachment.taskId, found.id))
       )
       .returning({ id: attachment.id });
     if (!removed) {

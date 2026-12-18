@@ -41,7 +41,7 @@ test("an organization is created, listed, renamed and shared", async () => {
       })
     ).status
   ).toBe(422);
-  expect((await api("GET", `/organization/${ws.id}/issue`)).json).toEqual([]);
+  expect((await api("GET", `/organization/${ws.id}/task`)).json).toEqual([]);
 });
 
 test("only members get in, and only with a session", async () => {

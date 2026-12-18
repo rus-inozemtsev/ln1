@@ -127,7 +127,7 @@ export function TeamGeneralView({
             <span className="text-sm font-medium">{t("Delete this team")}</span>
             <span className="text-muted-foreground text-sm">
               {t(
-                "Its issues, statuses and documents are deleted for good. This cannot be undone."
+                "Its tasks, statuses and documents are deleted for good. This cannot be undone."
               )}
             </span>
           </div>
@@ -170,7 +170,7 @@ function DeleteTeamDialog({
   return (
     <FormDialog
       description={t(
-        "Its issues, statuses and documents are deleted for good. This cannot be undone."
+        "Its tasks, statuses and documents are deleted for good. This cannot be undone."
       )}
       destructive
       disabled={typed !== team.title}

@@ -7,11 +7,11 @@ import { KanbanBoard } from "@/components/kanban-board";
 import { PageHeader } from "@/components/page-header";
 import { QueryStatus } from "@/components/query-status";
 import { buttonVariants } from "@/components/ui/button";
-import type { IssueSummary, TeamWithIssues } from "@/lib/api-types";
+import type { TaskSummary, TeamWithTasks } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
-/** The team's issues as a kanban board, one column per status. */
+/** The team's tasks as a kanban board, one column per status. */
 export function BoardView({
   params,
 }: {
@@ -19,13 +19,13 @@ export function BoardView({
 }) {
   const { organizationId, teamId } = use(params);
   const t = useT();
-  const { data, error, mutate } = useApi<TeamWithIssues>(
+  const { data, error, mutate } = useApi<TeamWithTasks>(
     `/api/organization/${organizationId}/team/${teamId}`
   );
   const onChange = useCallback(
-    (issues: IssueSummary[]) => {
+    (tasks: TaskSummary[]) => {
       if (data) {
-        void mutate({ ...data, issues }, { revalidate: false });
+        void mutate({ ...data, tasks }, { revalidate: false });
       }
     },
     [data, mutate]
@@ -55,15 +55,15 @@ export function BoardView({
           href={`/${data.organizationId}/${data.id}/new`}
         >
           <PlusIcon />
-          {t("New issue")}
+          {t("New task")}
         </Link>
       </PageHeader>
       <KanbanBoard
-        issues={data.issues}
         onChange={onChange}
         onRevert={onRevert}
         organizationId={data.organizationId}
         statuses={data.statuses}
+        tasks={data.tasks}
         teamId={data.id}
       />
     </div>

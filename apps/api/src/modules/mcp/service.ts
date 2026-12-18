@@ -33,7 +33,7 @@ async function callApi(
 
 const organizationId = z.string().describe("Organization id");
 const teamId = z.string().describe("Team id");
-const issueId = z.string().describe("Issue id");
+const taskId = z.string().describe("Task id");
 const projectId = z.string().describe("Project id");
 const space = z
   .string()
@@ -91,7 +91,7 @@ export abstract class McpService {
     server.registerTool(
       "get_project",
       {
-        description: "Get a project with its lead, teams and issues",
+        description: "Get a project with its lead, teams and tasks",
         inputSchema: z.object({ organizationId, projectId }),
       },
       (a) =>
@@ -120,7 +120,7 @@ export abstract class McpService {
       "update_project",
       {
         description:
-          "Update a project. Only the fields given change; leadId null clears the lead. Issues of teams taken off the project leave it.",
+          "Update a project. Only the fields given change; leadId null clears the lead. Tasks of teams taken off the project leave it.",
         inputSchema: z.object({
           organizationId,
           projectId,
@@ -165,36 +165,36 @@ export abstract class McpService {
       "delete_team",
       {
         description:
-          "Delete a team for good, with its issues, statuses, documents and folders. Confirm with the user first: it cannot be undone.",
+          "Delete a team for good, with its tasks, statuses, documents and folders. Confirm with the user first: it cannot be undone.",
         inputSchema: z.object({ organizationId, teamId }),
         annotations: { destructiveHint: true },
       },
       (a) => api("DELETE", `/organization/${a.organizationId}/team/${a.teamId}`)
     );
     server.registerTool(
-      "list_issues",
+      "list_tasks",
       {
-        description: "Get a team with its statuses and issues",
+        description: "Get a team with its statuses and tasks",
         inputSchema: z.object({ organizationId, teamId }),
       },
       (a) => api("GET", `/organization/${a.organizationId}/team/${a.teamId}`)
     );
     server.registerTool(
-      "get_issue",
+      "get_task",
       {
-        description: "Get an issue",
-        inputSchema: z.object({ organizationId, teamId, issueId }),
+        description: "Get a task",
+        inputSchema: z.object({ organizationId, teamId, taskId }),
       },
       (a) =>
         api(
           "GET",
-          `/organization/${a.organizationId}/team/${a.teamId}/issue/${a.issueId}`
+          `/organization/${a.organizationId}/team/${a.teamId}/task/${a.taskId}`
         )
     );
     server.registerTool(
-      "create_issue",
+      "create_task",
       {
-        description: "Create an issue in a team",
+        description: "Create a task in a team",
         inputSchema: z.object({
           organizationId,
           teamId,
@@ -222,17 +222,17 @@ export abstract class McpService {
         }),
       },
       ({ organizationId: w, teamId: t, ...body }) =>
-        api("POST", `/organization/${w}/team/${t}/issue`, body)
+        api("POST", `/organization/${w}/team/${t}/task`, body)
     );
     server.registerTool(
-      "update_issue",
+      "update_task",
       {
         description:
-          "Update an issue. Only the fields given change; null (or an empty description) clears a field.",
+          "Update a task. Only the fields given change; null (or an empty description) clears a field.",
         inputSchema: z.object({
           organizationId,
           teamId,
-          issueId,
+          taskId,
           title: z.string().min(1).optional(),
           description: z.string().optional(),
           statusId: z
@@ -254,13 +254,13 @@ export abstract class McpService {
             ),
         }),
       },
-      ({ organizationId: w, teamId: t, issueId: i, ...body }) =>
-        api("PATCH", `/organization/${w}/team/${t}/issue/${i}`, body)
+      ({ organizationId: w, teamId: t, taskId: i, ...body }) =>
+        api("PATCH", `/organization/${w}/team/${t}/task/${i}`, body)
     );
     server.registerTool(
       "list_statuses",
       {
-        description: "List a team's issue statuses",
+        description: "List a team's task statuses",
         inputSchema: z.object({ organizationId, teamId }),
       },
       (a) =>
@@ -269,28 +269,28 @@ export abstract class McpService {
     server.registerTool(
       "list_comments",
       {
-        description: "List an issue's comments, oldest first",
-        inputSchema: z.object({ organizationId, teamId, issueId }),
+        description: "List a task's comments, oldest first",
+        inputSchema: z.object({ organizationId, teamId, taskId }),
       },
       (a) =>
         api(
           "GET",
-          `/organization/${a.organizationId}/team/${a.teamId}/issue/${a.issueId}/comment`
+          `/organization/${a.organizationId}/team/${a.teamId}/task/${a.taskId}/comment`
         )
     );
     server.registerTool(
       "create_comment",
       {
-        description: "Add a comment to an issue",
+        description: "Add a comment to a task",
         inputSchema: z.object({
           organizationId,
           teamId,
-          issueId,
+          taskId,
           body: z.string().min(1),
         }),
       },
-      ({ organizationId: w, teamId: t, issueId: i, ...body }) =>
-        api("POST", `/organization/${w}/team/${t}/issue/${i}/comment`, body)
+      ({ organizationId: w, teamId: t, taskId: i, ...body }) =>
+        api("POST", `/organization/${w}/team/${t}/task/${i}/comment`, body)
     );
     server.registerTool(
       "list_folder",

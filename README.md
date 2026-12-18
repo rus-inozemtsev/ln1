@@ -1,6 +1,6 @@
 # LN1
 
-An open source alternative to [Linear](https://linear.app): an issue tracker built for the AI era.
+An open source alternative to [Linear](https://linear.app): a task tracker built for the AI era.
 
 Live at [ln1.one](https://ln1.one). API docs: [api.ln1.one/openapi](https://api.ln1.one/openapi).
 
@@ -12,7 +12,7 @@ Its data lives in a persistent Docker volume (`postgres-data`), so redeploys kee
 
 ## Connect your AI agent
 
-LN1 has an MCP server at `https://api.ln1.one/mcp`. Your agent can read organizations, teams and issues, and create or update issues. You sign in to LN1 in the browser and approve access, so you never share your password with the agent.
+LN1 has an MCP server at `https://api.ln1.one/mcp`. Your agent can read organizations, teams and tasks, and create or update tasks. You sign in to LN1 in the browser and approve access, so you never share your password with the agent.
 
 ### Claude Code, Cursor, Codex and other MCP clients
 
@@ -44,7 +44,7 @@ Then tell me how to start the sign-in. A browser window opens on ln1.one, where 
 
 ### Available MCP tools
 
-Once connected, the agent gets these tools: `list_organizations`, `get_organization`, `list_issues`, `get_issue`, `create_issue`, `update_issue`, `list_statuses`, `list_comments`, `create_comment`.
+Once connected, the agent gets these tools: `list_organizations`, `get_organization`, `list_tasks`, `get_task`, `create_task`, `update_task`, `list_statuses`, `list_comments`, `create_comment`.
 
 ## Development
 

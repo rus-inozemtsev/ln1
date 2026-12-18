@@ -17,9 +17,9 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const title = "LN1 - Issue Tracker For AI Era";
+const title = "LN1 - Task Tracker For AI Era";
 const description =
-  "Issue tracker for the AI era: your team and your agents work on the same issues.";
+  "Task tracker for the AI era: your team and your agents work on the same tasks.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ln1.one"),

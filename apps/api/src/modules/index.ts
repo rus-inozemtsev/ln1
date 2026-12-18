@@ -3,11 +3,11 @@ import { annotationController } from "@/modules/annotation";
 import { driveController } from "@/modules/drive";
 import { fileController } from "@/modules/file";
 import { inviteController } from "@/modules/invite";
-import { issueController } from "@/modules/issue";
 import { notificationController } from "@/modules/notification";
 import { organizationController } from "@/modules/organization";
 import { projectController } from "@/modules/project";
 import { statusController } from "@/modules/status";
+import { taskController } from "@/modules/task";
 import { teamController } from "@/modules/team";
 import { telegramController } from "@/modules/telegram";
 
@@ -15,7 +15,7 @@ import { telegramController } from "@/modules/telegram";
 export const api = new Elysia()
   .use(organizationController)
   .use(teamController)
-  .use(issueController)
+  .use(taskController)
   .use(statusController)
   .use(projectController)
   .use(fileController)

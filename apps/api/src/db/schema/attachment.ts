@@ -1,15 +1,15 @@
 import { index, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
-import { issue } from "@/db/schema/issue";
+import { task } from "@/db/schema/task";
 import { user } from "@/db/schema/user";
 
-/** A file attached to an issue. The id is also its storage key, `<organizationId>/<id>`. */
+/** A file attached to a task. The id is also its storage key, `<organizationId>/<id>`. */
 export const attachment = pgTable(
   "attachment",
   {
     id: text("id").primaryKey(),
-    issueId: text("issue_id")
+    taskId: text("task_id")
       .notNull()
-      .references(() => issue.id, { onDelete: "cascade" }),
+      .references(() => task.id, { onDelete: "cascade" }),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
@@ -19,5 +19,5 @@ export const attachment = pgTable(
       .$defaultFn(() => new Date())
       .notNull(),
   },
-  (table) => [index("attachment_issueId_idx").on(table.issueId)]
+  (table) => [index("attachment_taskId_idx").on(table.taskId)]
 );

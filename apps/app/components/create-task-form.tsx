@@ -9,7 +9,7 @@ import { MemberPicker } from "@/components/member-picker";
 import { PageHeader } from "@/components/page-header";
 import { ProjectSelect } from "@/components/project-select";
 import { Button, buttonVariants } from "@/components/ui/button";
-import type { Issue, Status } from "@/lib/api-types";
+import type { Status, Task } from "@/lib/api-types";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -18,8 +18,8 @@ import { useSend } from "@/lib/use-send";
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** Create issue form. On success it navigates to the new issue. */
-export function CreateIssueForm({
+/** Create task form. On success it navigates to the new task. */
+export function CreateTaskForm({
   params,
 }: {
   params: Promise<{ organizationId: string; teamId: string }>;
@@ -67,20 +67,18 @@ export function CreateIssueForm({
 
       const res = await send(
         "POST",
-        `/api/organization/${organizationId}/team/${teamId}/issue`,
+        `/api/organization/${organizationId}/team/${teamId}/task`,
         { title, description, assigneeId, projectId, statusId }
       );
       if (!res?.ok) {
         setError(
-          res?.status === 404
-            ? t("Team not found")
-            : t("Could not create issue")
+          res?.status === 404 ? t("Team not found") : t("Could not create task")
         );
         setPending(false);
         return;
       }
-      const issue: Issue = await res.json();
-      router.push(`${teamUrl}/${issue.id}`);
+      const task: Task = await res.json();
+      router.push(`${teamUrl}/${task.id}`);
     },
     [
       assigneeId,
@@ -101,8 +99,8 @@ export function CreateIssueForm({
     <form className="flex flex-col gap-4" onSubmit={onSubmit}>
       <PageHeader
         crumbs={[
-          { title: t("Issues"), href: teamUrl },
-          { title: t("New issue") },
+          { title: t("Tasks"), href: teamUrl },
+          { title: t("New task") },
         ]}
       />
       <label className="flex flex-col gap-1.5 text-sm">

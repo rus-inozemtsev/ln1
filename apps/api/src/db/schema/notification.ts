@@ -19,11 +19,11 @@ export const notification = pgTable(
     teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
     // The app words it from the type, so it follows the reader's language.
     type: text("type", {
-      enum: ["issue_created", "comment_created", "invite_created"],
+      enum: ["task_created", "comment_created", "invite_created"],
     }).notNull(),
-    // What it is about, e.g. the issue title.
+    // What it is about, e.g. the task title.
     title: text("title").notNull(),
-    // App path to open, e.g. `/<organizationId>/<teamId>/<issueId>#comment-<id>`.
+    // App path to open, e.g. `/<organizationId>/<teamId>/<taskId>#comment-<id>`.
     url: text("url"),
     readAt: timestamp("read_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

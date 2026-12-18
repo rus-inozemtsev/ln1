@@ -65,8 +65,8 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               badge: unreadWhere((u) => u.organizationId === organizationId),
             },
             {
-              title: t("Issues"),
-              url: `/${organizationId}/issue`,
+              title: t("Tasks"),
+              url: `/${organizationId}/task`,
               icon: <ListTodoIcon />,
             },
             {
@@ -97,7 +97,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         badge: unreadWhere((u) => u.teamId === team.id),
       },
       {
-        title: t("Issues"),
+        title: t("Tasks"),
         url: `/${organizationId}/${team.id}`,
         icon: <ListTodoIcon />,
       },

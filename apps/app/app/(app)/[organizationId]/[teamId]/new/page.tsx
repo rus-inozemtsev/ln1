@@ -1,9 +1,9 @@
 import { Suspense } from "react";
-import { CreateIssueForm } from "@/components/create-issue-form";
+import { CreateTaskForm } from "@/components/create-task-form";
 import { PageStatus } from "@/components/page-status";
 import { T } from "@/lib/i18n";
 
-export default function NewIssuePage({
+export default function NewTaskPage({
   params,
 }: PageProps<"/[organizationId]/[teamId]/new">) {
   return (
@@ -15,7 +15,7 @@ export default function NewIssuePage({
           </PageStatus>
         }
       >
-        <CreateIssueForm params={params} />
+        <CreateTaskForm params={params} />
       </Suspense>
     </main>
   );

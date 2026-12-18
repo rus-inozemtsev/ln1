@@ -1,0 +1,218 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7461102e-e02f-4e1b-99f4-ffbd642da9b1",
+  "prevIds": ["82341b43-1004-4176-a077-ce55ea64511e"],
+  "footprints": [
+    {
+      "statementType": "rename_table",
+      "statementTarget": ["table", "public", "issue"],
+      "writes": [
+        "s|tbl|public.issue",
+        "n|tbl|public.issue",
+        "n|rel|public.issue",
+        "n|type|public.issue",
+        "s|tbl|public.task",
+        "n|tbl|public.task",
+        "n|rel|public.task",
+        "n|type|public.task"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": ["column", "public", "attachment", "issue_id"],
+      "writes": [
+        "s|col|public.attachment.issue_id",
+        "n|col|public.attachment.issue_id",
+        "s|col|public.attachment.task_id",
+        "n|col|public.attachment.task_id"
+      ],
+      "reads": ["n|tbl|public.attachment", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_column",
+      "statementTarget": ["column", "public", "comment", "issue_id"],
+      "writes": [
+        "s|col|public.comment.issue_id",
+        "n|col|public.comment.issue_id",
+        "s|col|public.comment.task_id",
+        "n|col|public.comment.task_id"
+      ],
+      "reads": ["n|tbl|public.comment", "n|sch|public"]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "attachment",
+        "attachment_issueId_idx"
+      ],
+      "writes": [
+        "s|idx|public.attachment_issueId_idx",
+        "n|idx|public.attachment_issueId_idx",
+        "n|rel|public.attachment_issueId_idx",
+        "s|idx|public.attachment_taskId_idx",
+        "n|idx|public.attachment_taskId_idx",
+        "n|rel|public.attachment_taskId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.attachment",
+        "n|sch|public",
+        "e|col|public.attachment.task_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": ["index", "public", "comment", "comment_issueId_idx"],
+      "writes": [
+        "s|idx|public.comment_issueId_idx",
+        "n|idx|public.comment_issueId_idx",
+        "n|rel|public.comment_issueId_idx",
+        "s|idx|public.comment_taskId_idx",
+        "n|idx|public.comment_taskId_idx",
+        "n|rel|public.comment_taskId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.comment",
+        "n|sch|public",
+        "e|col|public.comment.task_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": ["index", "public", "task", "issue_teamId_idx"],
+      "writes": [
+        "s|idx|public.issue_teamId_idx",
+        "n|idx|public.issue_teamId_idx",
+        "n|rel|public.issue_teamId_idx",
+        "s|idx|public.task_teamId_idx",
+        "n|idx|public.task_teamId_idx",
+        "n|rel|public.task_teamId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.task",
+        "n|sch|public",
+        "e|col|public.task.team_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": ["index", "public", "task", "issue_assigneeId_idx"],
+      "writes": [
+        "s|idx|public.issue_assigneeId_idx",
+        "n|idx|public.issue_assigneeId_idx",
+        "n|rel|public.issue_assigneeId_idx",
+        "s|idx|public.task_assigneeId_idx",
+        "n|idx|public.task_assigneeId_idx",
+        "n|rel|public.task_assigneeId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.task",
+        "n|sch|public",
+        "e|col|public.task.assignee_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": ["index", "public", "task", "issue_statusId_idx"],
+      "writes": [
+        "s|idx|public.issue_statusId_idx",
+        "n|idx|public.issue_statusId_idx",
+        "n|rel|public.issue_statusId_idx",
+        "s|idx|public.task_statusId_idx",
+        "n|idx|public.task_statusId_idx",
+        "n|rel|public.task_statusId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.task",
+        "n|sch|public",
+        "e|col|public.task.status_id"
+      ]
+    },
+    {
+      "statementType": "rename_index",
+      "statementTarget": ["index", "public", "task", "issue_projectId_idx"],
+      "writes": [
+        "s|idx|public.issue_projectId_idx",
+        "n|idx|public.issue_projectId_idx",
+        "n|rel|public.issue_projectId_idx",
+        "s|idx|public.task_projectId_idx",
+        "n|idx|public.task_projectId_idx",
+        "n|rel|public.task_projectId_idx"
+      ],
+      "reads": [
+        "e|tbl|public.task",
+        "n|sch|public",
+        "e|col|public.task.project_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "rename",
+      "key": "tables\u0000[\"public\",\"issue\"]",
+      "set": {
+        "name": "task"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"attachment\",\"issue_id\"]",
+      "set": {
+        "name": "task_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "columns\u0000[\"public\",\"comment\",\"issue_id\"]",
+      "set": {
+        "name": "task_id"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"attachment_issueId_idx\"]",
+      "set": {
+        "name": "attachment_taskId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"comment_issueId_idx\"]",
+      "set": {
+        "name": "comment_taskId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"issue_teamId_idx\"]",
+      "set": {
+        "name": "task_teamId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"issue_assigneeId_idx\"]",
+      "set": {
+        "name": "task_assigneeId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"issue_statusId_idx\"]",
+      "set": {
+        "name": "task_statusId_idx"
+      }
+    },
+    {
+      "op": "rename",
+      "key": "indexes\u0000[\"public\",\"issue_projectId_idx\"]",
+      "set": {
+        "name": "task_projectId_idx"
+      }
+    }
+  ]
+}

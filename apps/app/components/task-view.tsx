@@ -2,30 +2,30 @@
 
 import type { ChangeEvent } from "react";
 import { use, useCallback, useEffect, useId, useState } from "react";
-import { fileKey, IssueAttachments } from "@/components/issue-attachments";
-import { IssueComments } from "@/components/issue-comments";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { MemberPicker } from "@/components/member-picker";
 import { PageHeader } from "@/components/page-header";
 import { ProjectSelect } from "@/components/project-select";
 import { QueryStatus } from "@/components/query-status";
+import { fileKey, TaskAttachments } from "@/components/task-attachments";
+import { TaskComments } from "@/components/task-comments";
 import { TitleInput } from "@/components/title-input";
-import type { Issue, Status } from "@/lib/api-types";
+import type { Status, Task } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useAutosave } from "@/lib/use-autosave";
 import { useSend } from "@/lib/use-send";
 
-/** Issue page. Title, status, assignee, project and description are edited in place and saved on blur / change. */
-export function IssueView({
+/** Task page. Title, status, assignee, project and description are edited in place and saved on blur / change. */
+export function TaskView({
   params,
 }: {
-  params: Promise<{ organizationId: string; teamId: string; issueId: string }>;
+  params: Promise<{ organizationId: string; teamId: string; taskId: string }>;
 }) {
-  const { organizationId, teamId, issueId } = use(params);
-  const issueUrl = `/api/organization/${organizationId}/team/${teamId}/issue/${issueId}`;
-  const { data, error, mutate } = useApi<Issue>(issueUrl);
-  // Fetched here, alongside the issue, rather than after it loads.
+  const { organizationId, teamId, taskId } = use(params);
+  const taskUrl = `/api/organization/${organizationId}/team/${teamId}/task/${taskId}`;
+  const { data, error, mutate } = useApi<Task>(taskUrl);
+  // Fetched here, alongside the task, rather than after it loads.
   const { data: statuses } = useApi<Status[]>(
     `/api/organization/${organizationId}/team/${teamId}/status`
   );
@@ -34,18 +34,18 @@ export function IssueView({
     return (
       <QueryStatus
         error={error}
-        failed="Could not load the issue."
-        notFound="Issue not found."
+        failed="Could not load the task."
+        notFound="Task not found."
       />
     );
   }
   return (
-    <IssueEditor
-      issue={data}
-      issueUrl={issueUrl}
+    <TaskEditor
       onSaved={mutate}
       organizationId={organizationId}
       statuses={statuses}
+      task={data}
+      taskUrl={taskUrl}
       teamId={teamId}
     />
   );
@@ -57,17 +57,17 @@ const MAX_FILE_SIZE = 95 * 1024 * 1024;
 const fieldClass =
   "border-input text-foreground focus-visible:ring-ring h-8 rounded-md border bg-transparent px-2 outline-none focus-visible:ring-2";
 
-function IssueEditor({
-  issue,
-  issueUrl,
+function TaskEditor({
+  task,
+  taskUrl,
   onSaved,
   organizationId,
   teamId,
   statuses,
 }: {
   statuses: Status[] | undefined;
-  issue: Issue;
-  issueUrl: string;
+  task: Task;
+  taskUrl: string;
   onSaved: () => unknown;
   organizationId: string;
   teamId: string;
@@ -188,24 +188,24 @@ function IssueEditor({
     async (
       change: Partial<
         Pick<
-          Issue,
+          Task,
           "title" | "description" | "statusId" | "assigneeId" | "projectId"
         >
       >
     ) => {
       setSaveError(null);
-      const res = await send("PATCH", issueUrl, change);
+      const res = await send("PATCH", taskUrl, change);
       if (!res?.ok) {
         setSaveError(
           res?.status === 422
             ? (await res.text()) || t("Invalid value")
-            : t("Could not save issue")
+            : t("Could not save task")
         );
         return;
       }
       void onSaved();
     },
-    [issueUrl, onSaved, send, t]
+    [taskUrl, onSaved, send, t]
   );
 
   const saveTitle = useCallback(
@@ -227,11 +227,11 @@ function IssueEditor({
 
   const onAssigneeChange = useCallback(
     (next: string | null) => {
-      if (next !== issue.assigneeId) {
+      if (next !== task.assigneeId) {
         void save({ assigneeId: next });
       }
     },
-    [issue.assigneeId, save]
+    [task.assigneeId, save]
   );
 
   const onProjectChange = useCallback(
@@ -243,26 +243,26 @@ function IssueEditor({
     <div className="flex flex-col gap-2">
       <PageHeader
         crumbs={[
-          { title: t("Issues"), href: `/${organizationId}/${teamId}` },
-          { title: t("Issue") },
+          { title: t("Tasks"), href: `/${organizationId}/${teamId}` },
+          { title: t("Task") },
         ]}
       />
-      <TitleInput onSave={saveTitle} value={issue.title} />
+      <TitleInput onSave={saveTitle} value={task.title} />
       {/* shortcut: closing the tab within the debounce loses the last edit, add a beforeunload flush if that bites */}
       <div className="min-h-24 rounded-md py-2 text-sm" ref={description.ref}>
         <MarkdownEditor
-          markdown={issue.description ?? ""}
+          markdown={task.description ?? ""}
           onChange={description.onChange}
         />
       </div>
-      <IssueAttachments
+      <TaskAttachments
         onAdd={addPending}
         onOpenChange={onAttachOpenChange}
         onSent={removePending}
         organizationId={organizationId}
         pending={pending}
         problems={problems}
-        url={`${issueUrl}/attachment`}
+        url={`${taskUrl}/attachment`}
       />
       <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
         {statuses ? (
@@ -271,7 +271,7 @@ function IssueEditor({
             <select
               className={fieldClass}
               onChange={onStatusChange}
-              value={issue.statusId ?? ""}
+              value={task.statusId ?? ""}
             >
               <option value="">{t("No status")}</option>
               {statuses.map((status) => (
@@ -293,7 +293,7 @@ function IssueEditor({
             onChange={onAssigneeChange}
             organizationId={organizationId}
             placeholder={t("Unassigned")}
-            value={issue.assigneeId}
+            value={task.assigneeId}
           />
         </label>
         <label
@@ -307,7 +307,7 @@ function IssueEditor({
             onChange={onProjectChange}
             organizationId={organizationId}
             teamId={teamId}
-            value={issue.projectId}
+            value={task.projectId}
           />
         </label>
       </div>
@@ -315,7 +315,7 @@ function IssueEditor({
         <p className="text-destructive text-sm">{saveError}</p>
       ) : null}
       <div className="mt-6">
-        <IssueComments url={`${issueUrl}/comment`} />
+        <TaskComments url={`${taskUrl}/comment`} />
       </div>
     </div>
   );

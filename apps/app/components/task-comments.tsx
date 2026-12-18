@@ -11,8 +11,8 @@ import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
-/** An issue's comments, oldest first, and a form to add one. */
-export function IssueComments({ url }: { url: string }) {
+/** A task's comments, oldest first, and a form to add one. */
+export function TaskComments({ url }: { url: string }) {
   const send = useSend();
   const t = useT();
   const locale = useLocale();

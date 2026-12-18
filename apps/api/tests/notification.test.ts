@@ -3,18 +3,18 @@ import { as, createUser } from "@tests/support";
 
 const api = as(await createUser());
 
-test("a new issue notifies the organization, and reading clears the count", async () => {
+test("a new task notifies the organization, and reading clears the count", async () => {
   const ws = (await api("POST", "/organization", { title: "WS" })).json;
   const team = (
     await api("POST", `/organization/${ws.id}/team`, { title: "Team" })
   ).json;
-  await api("POST", `/organization/${ws.id}/team/${team.id}/issue`, {
+  await api("POST", `/organization/${ws.id}/team/${team.id}/task`, {
     title: "Bug",
   });
 
   const list = (await api("GET", `/notification?organizationId=${ws.id}`)).json;
   expect(list).toMatchObject([
-    { type: "issue_created", title: "Bug", teamTitle: "Team" },
+    { type: "task_created", title: "Bug", teamTitle: "Team" },
   ]);
   expect((await api("GET", "/notification/unread")).json).toEqual([
     { organizationId: ws.id, teamId: team.id, count: 1 },

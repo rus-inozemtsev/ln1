@@ -25,10 +25,10 @@ export function fileKey(file: File) {
 }
 
 /**
- * An issue's attached files, the paperclip that opens the upload modal, and the modal itself.
+ * A task's attached files, the paperclip that opens the upload modal, and the modal itself.
  * `pending` holds the files picked or dropped but not sent yet; null keeps the modal closed.
  */
-export function IssueAttachments({
+export function TaskAttachments({
   url,
   organizationId,
   pending,

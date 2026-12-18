@@ -1,16 +1,16 @@
 "use client";
 
 import { use, useCallback } from "react";
-import { IssueList } from "@/components/issue-list";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { ProjectDialog } from "@/components/project-dialog";
 import { QueryStatus } from "@/components/query-status";
-import type { ProjectWithIssues } from "@/lib/api-types";
+import { TaskList } from "@/components/task-list";
+import type { ProjectWithTasks } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
-/** A project: its lead, teams and issues. */
+/** A project: its lead, teams and tasks. */
 export function ProjectView({
   params,
 }: {
@@ -18,7 +18,7 @@ export function ProjectView({
 }) {
   const { organizationId, projectId } = use(params);
   const t = useT();
-  const { data, error, mutate } = useApi<ProjectWithIssues>(
+  const { data, error, mutate } = useApi<ProjectWithTasks>(
     `/api/organization/${organizationId}/project/${projectId}`
   );
   const onSaved = useCallback(() => void mutate(), [mutate]);
@@ -55,14 +55,10 @@ export function ProjectView({
           teams: data.teams.map((team) => team.title).join(", "),
         })}
       </p>
-      {data.issues.length === 0 ? (
-        <PageStatus>{t("No issues in this project yet.")}</PageStatus>
+      {data.tasks.length === 0 ? (
+        <PageStatus>{t("No tasks in this project yet.")}</PageStatus>
       ) : (
-        <IssueList
-          issues={data.issues}
-          organizationId={organizationId}
-          showTeam
-        />
+        <TaskList organizationId={organizationId} showTeam tasks={data.tasks} />
       )}
     </div>
   );

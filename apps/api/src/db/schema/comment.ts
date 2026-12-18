@@ -1,5 +1,5 @@
 import { index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
-import { issue } from "@/db/schema/issue";
+import { task } from "@/db/schema/task";
 import { user } from "@/db/schema/user";
 
 export const comment = pgTable(
@@ -9,9 +9,9 @@ export const comment = pgTable(
       .primaryKey()
       .$defaultFn(() => Bun.randomUUIDv7()),
     body: text("body").notNull(),
-    issueId: text("issue_id")
+    taskId: text("task_id")
       .notNull()
-      .references(() => issue.id, { onDelete: "cascade" }),
+      .references(() => task.id, { onDelete: "cascade" }),
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
@@ -23,5 +23,5 @@ export const comment = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("comment_issueId_idx").on(table.issueId)]
+  (table) => [index("comment_taskId_idx").on(table.taskId)]
 );

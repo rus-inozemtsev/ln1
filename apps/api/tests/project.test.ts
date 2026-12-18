@@ -4,7 +4,7 @@ import { as, createUser } from "@tests/support";
 const me = await createUser();
 const api = as(me);
 
-test("a project spans teams and lists their issues", async () => {
+test("a project spans teams and lists their tasks", async () => {
   const ws = (await api("POST", "/organization", { title: "WS" })).json;
   const team = (
     await api("POST", `/organization/${ws.id}/team`, { title: "Team" })
@@ -25,11 +25,11 @@ test("a project spans teams and lists their issues", async () => {
   });
   expect((await api("GET", path)).json).toHaveLength(1);
 
-  await api("POST", `/organization/${ws.id}/team/${team.id}/issue`, {
+  await api("POST", `/organization/${ws.id}/team/${team.id}/task`, {
     title: "Ship",
     projectId: project.id,
   });
-  expect((await api("GET", `${path}/${project.id}`)).json.issues).toHaveLength(
+  expect((await api("GET", `${path}/${project.id}`)).json.tasks).toHaveLength(
     1
   );
   expect(

@@ -2,10 +2,10 @@ import { and, asc, eq, ilike, isNull, or } from "drizzle-orm";
 import { status } from "elysia";
 import { db } from "@/db";
 import {
-  issue,
   organization,
   organizationMembership,
   status as statusTable,
+  task,
   team,
   user as userTable,
 } from "@/db/tables";
@@ -61,7 +61,7 @@ export abstract class OrganizationService {
     return row?.role ?? null;
   }
 
-  /** Whether `userId` belongs to the organization; an issue's assignee and a project's lead must. */
+  /** Whether `userId` belongs to the organization; a task's assignee and a project's lead must. */
   static async isMember(organizationId: string, userId: string) {
     return (await OrganizationService.role(organizationId, userId)) !== null;
   }
@@ -206,7 +206,7 @@ export abstract class OrganizationService {
       );
   }
 
-  /** Only the owner deletes an organization; its teams, issues, documents and memberships go with it (ON DELETE CASCADE). */
+  /** Only the owner deletes an organization; its teams, tasks, documents and memberships go with it (ON DELETE CASCADE). */
   static async remove(organizationId: string, userId: string) {
     const found = await OrganizationService.find(organizationId, userId);
     if ((await OrganizationService.role(found.id, userId)) !== "owner") {
@@ -216,25 +216,25 @@ export abstract class OrganizationService {
     await db.delete(organization).where(eq(organization.id, found.id));
   }
 
-  /** Issues of all the organization's teams. */
-  static async listIssues(organizationId: string, userId: string) {
+  /** Tasks of all the organization's teams. */
+  static async listTasks(organizationId: string, userId: string) {
     const found = await OrganizationService.find(organizationId, userId);
     return db
       .select({
-        id: issue.id,
-        title: issue.title,
-        statusId: issue.statusId,
+        id: task.id,
+        title: task.title,
+        statusId: task.statusId,
         statusTitle: statusTable.title,
         teamId: team.id,
         teamTitle: team.title,
-        assigneeId: issue.assigneeId,
+        assigneeId: task.assigneeId,
         assigneeName: userTable.name,
       })
-      .from(issue)
-      .innerJoin(team, eq(issue.teamId, team.id))
-      .leftJoin(statusTable, eq(issue.statusId, statusTable.id))
-      .leftJoin(userTable, eq(issue.assigneeId, userTable.id))
+      .from(task)
+      .innerJoin(team, eq(task.teamId, team.id))
+      .leftJoin(statusTable, eq(task.statusId, statusTable.id))
+      .leftJoin(userTable, eq(task.assigneeId, userTable.id))
       .where(eq(team.organizationId, found.id))
-      .orderBy(asc(issue.createdAt), asc(issue.id));
+      .orderBy(asc(task.createdAt), asc(task.id));
   }
 }

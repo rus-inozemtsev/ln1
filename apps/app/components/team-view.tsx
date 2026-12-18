@@ -3,12 +3,12 @@
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { use, useCallback } from "react";
-import { IssueList } from "@/components/issue-list";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
+import { TaskList } from "@/components/task-list";
 import { buttonVariants } from "@/components/ui/button";
-import type { TeamWithIssues } from "@/lib/api-types";
+import type { TeamWithTasks } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
@@ -19,13 +19,13 @@ export function TeamView({
 }) {
   const { organizationId, teamId } = use(params);
   const t = useT();
-  const { data, error, mutate } = useApi<TeamWithIssues>(
+  const { data, error, mutate } = useApi<TeamWithTasks>(
     `/api/organization/${organizationId}/team/${teamId}`
   );
 
   const onChange = useCallback(
-    (issues: TeamWithIssues["issues"]) =>
-      void mutate((current) => current && { ...current, issues }, {
+    (tasks: TeamWithTasks["tasks"]) =>
+      void mutate((current) => current && { ...current, tasks }, {
         revalidate: false,
       }),
     [mutate]
@@ -44,24 +44,24 @@ export function TeamView({
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader crumbs={[{ title: data.title }, { title: t("Issues") }]}>
+      <PageHeader crumbs={[{ title: data.title }, { title: t("Tasks") }]}>
         <Link
           className={buttonVariants({ variant: "ghost", size: "sm" })}
           href={`/${data.organizationId}/${data.id}/new`}
         >
           <PlusIcon />
-          {t("New issue")}
+          {t("New task")}
         </Link>
       </PageHeader>
-      {data.issues.length === 0 ? (
-        <PageStatus>{t("No issues yet.")}</PageStatus>
+      {data.tasks.length === 0 ? (
+        <PageStatus>{t("No tasks yet.")}</PageStatus>
       ) : (
-        <IssueList
-          issues={data.issues}
+        <TaskList
           onChange={onChange}
           onRevert={onRevert}
           organizationId={data.organizationId}
           statuses={data.statuses}
+          tasks={data.tasks}
         />
       )}
     </div>

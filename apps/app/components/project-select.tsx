@@ -6,7 +6,7 @@ import type { Project } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
-/** Picks an issue's project among the organization projects that include the issue's team. */
+/** Picks a task's project among the organization projects that include the task's team. */
 export function ProjectSelect({
   organizationId,
   teamId,

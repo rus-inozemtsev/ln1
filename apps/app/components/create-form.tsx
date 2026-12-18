@@ -30,14 +30,14 @@ const COPY = {
   organization: {
     title: "Create an organization",
     description:
-      "An organization is your company. It holds your teams and their issues. Everyone you add to it sees the same teams and issues.",
+      "An organization is your company. It holds your teams and their tasks. Everyone you add to it sees the same teams and tasks.",
     submit: "Create organization",
     failure: "Could not create organization",
   },
   team: {
     title: "Create a team",
     description:
-      "A team is a group inside an organization that works on one area, for example Engineering or Design. It has its own statuses and issues.",
+      "A team is a group inside an organization that works on one area, for example Engineering or Design. It has its own statuses and tasks.",
     submit: "Create team",
     failure: "Could not create team",
   },

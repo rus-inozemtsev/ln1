@@ -2,7 +2,7 @@ import { s3 } from "bun";
 import { like } from "drizzle-orm";
 import { status } from "elysia";
 import { db } from "@/db";
-import { comment, document, issue } from "@/db/tables";
+import { comment, document, task } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { OrganizationService } from "@/modules/organization/service";
 
@@ -87,14 +87,14 @@ export abstract class FileService {
     );
   }
 
-  /** Deletes the upload unless an issue, comment or document links it; true if deleted. */
+  /** Deletes the upload unless a task, comment or document links it; true if deleted. */
   static async deleteIfUnlinked(organizationId: string, fileId: string) {
     const link = `%/api/organization/${organizationId}/file/${fileId}%`;
     const found = await Promise.all([
       db
-        .select({ id: issue.id })
-        .from(issue)
-        .where(like(issue.description, link))
+        .select({ id: task.id })
+        .from(task)
+        .where(like(task.description, link))
         .limit(1),
       db
         .select({ id: comment.id })

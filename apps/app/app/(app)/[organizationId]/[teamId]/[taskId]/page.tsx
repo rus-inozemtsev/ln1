@@ -1,11 +1,11 @@
 import { Suspense } from "react";
-import { IssueView } from "@/components/issue-view";
 import { PageStatus } from "@/components/page-status";
+import { TaskView } from "@/components/task-view";
 import { T } from "@/lib/i18n";
 
-export default function IssuePage({
+export default function TaskPage({
   params,
-}: PageProps<"/[organizationId]/[teamId]/[issueId]">) {
+}: PageProps<"/[organizationId]/[teamId]/[taskId]">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col p-6">
       <Suspense
@@ -15,7 +15,7 @@ export default function IssuePage({
           </PageStatus>
         }
       >
-        <IssueView params={params} />
+        <TaskView params={params} />
       </Suspense>
     </main>
   );
