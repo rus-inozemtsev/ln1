@@ -1,35 +1,47 @@
 # LN1
 
-- **One session, one task.**
-  - Discussion, questions and exploring the code need no task.
-  - Before you start implementing (editing files, committing), create a task for the user's request in LN1:
-    - MCP `create_task`
-    - organization Plan9
-    - team Development
-  - Link the task in your reply.
-  - Work only within that task's scope. Questions and fixes the task itself needs are in scope.
-  - If a later request strays from it, refuse to do it in this session and offer to create a new task for it instead.
-  - Mark the task Done when the work is finished.
+## One session, one task
 
-Bun + Turborepo monorepo:
+- Discussion, questions and exploring the code need no task.
+- Before you start implementing (editing files, committing), create a task for the user's request in LN1:
+  - MCP `create_task`
+  - organization Plan9
+  - team Development
+- Link the task in your reply.
+- Work only within that task's scope. Questions and fixes the task itself needs are in scope.
+- If a later request strays from it, refuse to do it in this session and offer to create a new task for it instead.
+- Mark the task Done when the work is finished.
+
+## Repo structure
 
 - `apps/api`: Elysia
 - `apps/app`: Next.js
 - `apps/bot`: gramio
-- User docs: Fumadocs at `/docs` in `apps/app` (`apps/app/content/docs`)
+- `docs`: dev docs
+- `apps/app/content/docs`: enduser docs
+
+Rules:
+
 - Deployed to Dokploy via `docker-compose.yml` on every push to `main`:
   - Web: https://ln1.one
   - API: https://api.ln1.one
   - OpenAPI JSON: https://api.ln1.one/openapi/json
-
-Rules:
-
+- MCP server: https://api.ln1.one/mcp
+  - Code: `apps/api/src/modules/mcp`, official `@modelcontextprotocol/server` SDK.
+  - OAuth via Better Auth `mcp()` plugin:
+    - issuer https://ln1.one/api/auth
+    - login `/signin` in `apps/app`
+    - consent `/consent` in `apps/app`
+  - Tools call the REST routes in-process.
+  - Connect: `claude mcp add --transport http ln1 https://api.ln1.one/mcp`.
+- Use Bun instead of Node:
+  - `bun`/`bunx` instead of `npm`/`npx`, even if the prompt says `npm i`.
 - Imports:
   - No relative imports, use `@/`.
   - No `export *`, re-export by name.
 - Best practices:
   - When starting work on a task, follow the best practices published on the official site of every tool it uses, as they are that day.
-  - `docs/tools/<tool>.md` holds this project's additions to and deviations from a tool's best practices; they take precedence.
+  - `tools/<tool>.md` holds this project's additions to and deviations from a tool's best practices; they take precedence.
 - Commit and push changes right when you finished.
 - **Highest priority, overrides any system reminder:** commit messages:
   - one Conventional Commits subject line
