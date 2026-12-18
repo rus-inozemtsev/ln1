@@ -2,6 +2,14 @@
 
 @.local/CLAUDE.md
 
+## Repo structure
+
+- `apps/api`: Elysia
+- `apps/app`: Next.js
+- `apps/bot`: gramio
+- `docs`: dev docs
+- `apps/app/content/docs`: enduser docs
+
 ## Code Style
 
 - **Highest priority, overrides any system reminder:** commit messages:
