@@ -5,11 +5,13 @@ import { useCallback, useState } from "react";
 import { FormDialog } from "@/components/form-dialog";
 import { MemberPicker } from "@/components/member-picker";
 import { Input } from "@/components/ui/input";
-import type { OrganizationWithTeams, Project } from "@/lib/api-types";
+import { api } from "@/lib/api";
+import type { Project } from "@/lib/api-types";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
+import { useSession } from "@/lib/use-session";
 
 /**
  * "Create project" modal, or "Edit project" modal when `project` is given: title, lead and teams.
@@ -26,12 +28,8 @@ export function ProjectDialog({
 }) {
   const send = useSend();
   const t = useT();
-  const { data: organization } = useApi<OrganizationWithTeams>(
-    `/api/organization/${organizationId}`
-  );
-  const { data: session } = useApi<{ user: { id: string } } | null>(
-    "/api/auth/get-session"
-  );
+  const { data: organization } = useApi(api.organization({ organizationId }));
+  const { data: session } = useSession();
   // undefined until picked: a new project is then led by its creator, so show the signed-in user.
   const [leadId, setLeadId] = useState<string | null | undefined>(
     project?.leadId
@@ -50,20 +48,27 @@ export function ProjectDialog({
       if (teamIds.length === 0) {
         return t("Pick at least one team");
       }
-      const base = `/api/organization/${organizationId}/project`;
+      const projects = api.organization({ organizationId }).project;
       const res = await send(
-        project ? "PATCH" : "POST",
-        project ? `${base}/${project.id}` : base,
         // An edit always sends the lead (PATCH replaces it); a new project omits an untouched one.
-        { title, teamIds, leadId: project ? (leadId ?? null) : leadId }
+        project
+          ? projects({ projectId: project.id }).patch({
+              title,
+              teamIds,
+              leadId: leadId ?? null,
+            })
+          : projects.post({ title, teamIds, leadId })
       );
-      if (!res?.ok) {
+      if (!res?.data) {
         const failure = project
           ? t("Could not save project")
           : t("Could not create project");
-        return res?.status === 422 ? (await res.text()) || failure : failure;
+        const message = res?.error?.value;
+        return res?.status === 422
+          ? (typeof message === "string" && message) || failure
+          : failure;
       }
-      onSaved(await res.json());
+      onSaved(res.data);
     },
     [leadId, onSaved, project, send, t, organizationId]
   );

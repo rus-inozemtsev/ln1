@@ -20,6 +20,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { api } from "@/lib/api";
 import { fetcher } from "@/lib/fetcher";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
@@ -66,20 +67,25 @@ export function CreateForm({ kind }: { kind: keyof typeof COPY }) {
       setError(null);
       // The list the new item joins; RequireOrganization would send a stale empty one back here.
       const list = `/api/organization${base}`;
-      const res = await send("POST", kind === "team" ? `${list}/team` : list, {
-        title,
-      });
-      if (!res?.ok) {
+      const res = await send(
+        kind === "team"
+          ? api
+              .organization({ organizationId: organizationId ?? "" })
+              .team.post({
+                title,
+              })
+          : api.organization.post({ title })
+      );
+      if (!res?.data) {
         setError(t(copy.failure));
         setPending(false);
         return;
       }
-      const created: { id: string } = await res.json();
       // Fetched here: nothing on this page uses the key, so a plain `mutate(list)` would not refetch.
       await mutate(list, fetcher(list));
-      router.replace(`${base}/${created.id}`);
+      router.replace(`${base}/${res.data.id}`);
     },
-    [base, copy, kind, router, send, t]
+    [base, copy, kind, organizationId, router, send, t]
   );
 
   return (

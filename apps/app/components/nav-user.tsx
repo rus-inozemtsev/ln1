@@ -21,11 +21,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useT } from "@/lib/i18n";
-import { useApi } from "@/lib/use-api";
-
-type Session = {
-  user: { name: string; email: string; image?: string | null };
-} | null;
+import { useSession } from "@/lib/use-session";
 
 const WHITESPACE = /\s+/u;
 
@@ -41,7 +37,7 @@ function initials(name: string) {
 export function NavUser() {
   const router = useRouter();
   const { isMobile } = useSidebar();
-  const { data } = useApi<Session>("/api/auth/get-session");
+  const { data } = useSession();
   const t = useT();
   const { organizationId } = useParams<{ organizationId?: string }>();
   const user = data?.user;

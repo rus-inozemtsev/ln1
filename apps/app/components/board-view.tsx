@@ -7,7 +7,8 @@ import { KanbanBoard } from "@/components/kanban-board";
 import { PageHeader } from "@/components/page-header";
 import { QueryStatus } from "@/components/query-status";
 import { buttonVariants } from "@/components/ui/button";
-import type { TaskSummary, TeamWithTasks } from "@/lib/api-types";
+import { api } from "@/lib/api";
+import type { TaskSummary } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
@@ -19,8 +20,8 @@ export function BoardView({
 }) {
   const { organizationId, teamId } = use(params);
   const t = useT();
-  const { data, error, mutate } = useApi<TeamWithTasks>(
-    `/api/organization/${organizationId}/team/${teamId}`
+  const { data, error, mutate } = useApi(
+    api.organization({ organizationId }).team({ teamId })
   );
   const onChange = useCallback(
     (tasks: TaskSummary[]) => {

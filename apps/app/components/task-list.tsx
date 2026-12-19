@@ -7,6 +7,7 @@ import { useCallback, useState } from "react";
 import { SortableList } from "@/components/sortable-list";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
+import { api } from "@/lib/api";
 import type { Status, TaskSummary } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
@@ -106,7 +107,8 @@ export function TaskList<T extends Row>({
   const reorder = useCallback(
     async (group: T[]) => {
       const [first] = group;
-      if (!first) {
+      // Only one team's rows are reorderable, so they have a team.
+      if (!first?.teamId) {
         return;
       }
       const status = first.statusTitle ?? "";
@@ -117,11 +119,12 @@ export function TaskList<T extends Row>({
       );
       onChange?.(next);
       const res = await send(
-        "PUT",
-        `/api/organization/${organizationId}/team/${first.teamId}/task/order`,
-        { ids: next.map((i) => i.id) }
+        api
+          .organization({ organizationId })
+          .team({ teamId: first.teamId })
+          .task.order.put({ ids: next.map((i) => i.id) })
       );
-      if (!res?.ok) {
+      if (!res?.response.ok) {
         setError(t("Could not save the new order."));
         onRevert?.();
       }

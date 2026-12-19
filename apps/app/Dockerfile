@@ -4,8 +4,10 @@ COPY package.json bun.lock ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/app/package.json apps/app/package.json
 COPY apps/bot/package.json apps/bot/package.json
-RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile --filter app
+RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile --filter app --filter api
 COPY apps/app ./apps/app
+# The app type-checks against the API's routes (Eden Treaty), so `next build` needs its sources.
+COPY apps/api ./apps/api
 # Rewrites in next.config.ts are baked in at build time.
 ARG API_URL
 ENV API_URL=$API_URL NEXT_TELEMETRY_DISABLED=1

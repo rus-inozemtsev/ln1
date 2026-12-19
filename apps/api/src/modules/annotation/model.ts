@@ -2,9 +2,14 @@ import { t } from "elysia";
 
 // Positions are fractions of the image's width (x) and height (y); sizes are fractions of its width.
 const n = t.Number();
-const color = t.Union(
-  ["red", "amber", "emerald", "blue", "black", "white"].map((c) => t.Literal(c))
-);
+const color = t.Union([
+  t.Literal("red"),
+  t.Literal("amber"),
+  t.Literal("emerald"),
+  t.Literal("blue"),
+  t.Literal("black"),
+  t.Literal("white"),
+]);
 // `id` is the client's key for the shape.
 const id = t.String({ maxLength: 64 });
 const box = { id, x: n, y: n, w: n, h: n, color };

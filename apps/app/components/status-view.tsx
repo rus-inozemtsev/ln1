@@ -7,6 +7,7 @@ import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
 import { SortableList } from "@/components/sortable-list";
 import { StatusDialog } from "@/components/status-dialog";
+import { api } from "@/lib/api";
 import type { Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -24,8 +25,8 @@ export function StatusView({
   const { organizationId, teamId } = use(params);
   const t = useT();
   const send = useSend();
-  const { data, error, mutate } = useApi<Status[]>(
-    `/api/organization/${organizationId}/team/${teamId}/status`
+  const { data, error, mutate } = useApi(
+    api.organization({ organizationId }).team({ teamId }).status
   );
   const refresh = useCallback(() => void mutate(), [mutate]);
   const [orderError, setOrderError] = useState<string | null>(null);
@@ -35,11 +36,12 @@ export function StatusView({
       setOrderError(null);
       void mutate(next, { revalidate: false });
       const res = await send(
-        "PUT",
-        `/api/organization/${organizationId}/team/${teamId}/status/order`,
-        { ids: next.map((s) => s.id) }
+        api
+          .organization({ organizationId })
+          .team({ teamId })
+          .status.order.put({ ids: next.map((s) => s.id) })
       );
-      if (!res?.ok) {
+      if (!res?.response.ok) {
         setOrderError(t("Could not save the new order."));
         void mutate();
       }

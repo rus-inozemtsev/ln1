@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { api } from "@/lib/api";
 import type { Team } from "@/lib/api-types";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
@@ -33,8 +34,11 @@ export function TeamGeneralView({
   const router = useRouter();
   const send = useSend();
   const { mutate: mutateKey } = useSWRConfig();
-  const url = `/api/organization/${organizationId}/team/${teamId}`;
-  const { data: team, error, mutate } = useApi<Team>(url);
+  const {
+    data: team,
+    error,
+    mutate,
+  } = useApi(api.organization({ organizationId }).team({ teamId }));
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
@@ -50,12 +54,17 @@ export function TeamGeneralView({
       setPending(true);
       setSaveError(null);
       setSaved(false);
-      const res = await send("PATCH", url, {
-        title,
-        description: String(new FormData(form).get("description") ?? ""),
-      });
+      const res = await send(
+        api
+          .organization({ organizationId })
+          .team({ teamId })
+          .patch({
+            title,
+            description: String(new FormData(form).get("description") ?? ""),
+          })
+      );
       setPending(false);
-      if (!res?.ok) {
+      if (!res?.response.ok) {
         return setSaveError(t("Could not save settings"));
       }
       setSaved(true);
@@ -63,7 +72,7 @@ export function TeamGeneralView({
       // The sidebar lists team titles from the organization.
       void mutateKey(`/api/organization/${organizationId}`);
     },
-    [mutate, mutateKey, send, t, url, organizationId]
+    [mutate, mutateKey, send, t, teamId, organizationId]
   );
 
   const onDeleted = useCallback(() => {
@@ -131,7 +140,7 @@ export function TeamGeneralView({
               )}
             </span>
           </div>
-          <DeleteTeamDialog onDeleted={onDeleted} team={team} url={url} />
+          <DeleteTeamDialog onDeleted={onDeleted} team={team} />
         </div>
       </section>
     </div>
@@ -141,11 +150,9 @@ export function TeamGeneralView({
 /** Asks to type the team's title before deleting it, so a slip of the mouse cannot. */
 function DeleteTeamDialog({
   team,
-  url,
   onDeleted,
 }: {
   team: Team;
-  url: string;
   onDeleted: () => void;
 }) {
   const t = useT();
@@ -153,13 +160,18 @@ function DeleteTeamDialog({
   const [typed, setTyped] = useState("");
 
   const onSubmit = useCallback(async () => {
-    const res = await send("DELETE", url);
+    const res = await send(
+      api
+        .organization({ organizationId: team.organizationId })
+        .team({ teamId: team.id })
+        .delete()
+    );
     // 404 means it is already gone: treat as done.
-    if (!res || (!res.ok && res.status !== 404)) {
+    if (!res || (!res.response.ok && res.status !== 404)) {
       return t("Could not delete team");
     }
     onDeleted();
-  }, [onDeleted, send, t, url]);
+  }, [onDeleted, send, t, team]);
 
   const onClose = useCallback(() => setTyped(""), []);
   const onTypedChange = useCallback(

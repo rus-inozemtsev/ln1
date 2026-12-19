@@ -6,7 +6,7 @@ import { use, useCallback, useState } from "react";
 import { FormDialog } from "@/components/form-dialog";
 import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
-import type { TelegramSettings } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
@@ -20,12 +20,13 @@ export function TelegramChatView({
   const { organizationId, teamId } = use(params);
   const send = useSend();
   const t = useT();
-  const url = teamId
-    ? `/api/organization/${organizationId}/team/${teamId}/telegram`
-    : `/api/organization/${organizationId}/telegram`;
+  const organization = api.organization({ organizationId });
+  const route = teamId
+    ? organization.team({ teamId }).telegram
+    : organization.telegram;
   // After "Link" is clicked, poll until the bot reports the chat.
   const [waiting, setWaiting] = useState(false);
-  const { data, error, mutate } = useApi<TelegramSettings>(url, {
+  const { data, error, mutate } = useApi(route, undefined, {
     refreshInterval: (latest) => (waiting && !latest?.chat ? 3000 : 0),
   });
   const [actionError, setActionError] = useState<string | null>(null);
@@ -37,11 +38,11 @@ export function TelegramChatView({
     setPending(true);
     setActionError(null);
     try {
-      const res = await send("POST", `${url}/link`);
-      if (!res?.ok) {
+      const res = await send(route.link.post());
+      if (!res?.data) {
         throw new Error(`Link request failed: ${res?.status}`);
       }
-      const { url: link } = (await res.json()) as { url: string };
+      const link = res.data.url;
       if (tab) {
         tab.location.href = link;
       } else {
@@ -54,16 +55,16 @@ export function TelegramChatView({
     } finally {
       setPending(false);
     }
-  }, [send, t, url]);
+  }, [send, t, route]);
 
   const onUnlink = useCallback(async () => {
-    const res = await send("DELETE", url);
-    if (!res?.ok) {
+    const res = await send(route.delete());
+    if (!res?.response.ok) {
       return t("Could not unlink the chat");
     }
     setWaiting(false);
     void mutate();
-  }, [mutate, send, t, url]);
+  }, [mutate, send, t, route]);
 
   let body: ReactNode;
   if (error || !data) {

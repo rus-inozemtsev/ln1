@@ -3,7 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { mutate } from "swr";
-import type { Organization, OrganizationWithTeams } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
@@ -19,23 +19,23 @@ export function RequireOrganization() {
   const router = useRouter();
   const send = useSend();
   const { organizationId } = useParams<{ organizationId?: string }>();
-  const { data: organizations } = useApi<Organization[]>("/api/organization");
-  const { data: organization } = useApi<OrganizationWithTeams>(
-    organizationId ? `/api/organization/${organizationId}` : null
+  const { data: organizations } = useApi(api.organization);
+  const { data: organization } = useApi(
+    organizationId ? api.organization({ organizationId }) : null
   );
   const noOrganization = organizations?.length === 0;
   const noTeam = organization?.teams.length === 0;
-  const { data: invites } = useApi<{ id: string; organizationId: string }[]>(
-    noOrganization ? "/api/invite" : null
-  );
+  const { data: invites } = useApi(noOrganization ? api.invite : null);
   const invite = invites?.[0];
 
   useEffect(() => {
     if (invite) {
-      void send("POST", `/api/invite/${invite.id}/accept`).then(async () => {
-        await mutate("/api/organization");
-        router.replace(`/${invite.organizationId}`);
-      });
+      void send(api.invite({ inviteId: invite.id }).accept.post()).then(
+        async () => {
+          await mutate("/api/organization");
+          router.replace(`/${invite.organizationId}`);
+        }
+      );
     } else if (noOrganization && invites) {
       router.replace("/organization/new");
     } else if (noTeam) {

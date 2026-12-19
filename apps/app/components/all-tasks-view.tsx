@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
 import { TaskList } from "@/components/task-list";
-import type { OrganizationTask } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
@@ -18,9 +18,7 @@ export function AllTasksView({
 }) {
   const { organizationId } = use(params);
   const t = useT();
-  const { data, error } = useApi<OrganizationTask[]>(
-    `/api/organization/${organizationId}/task`
-  );
+  const { data, error } = useApi(api.organization({ organizationId }).task);
 
   let body: ReactNode;
   if (error || !data) {

@@ -7,6 +7,7 @@ import { mutate } from "swr";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
+import { api } from "@/lib/api";
 import type { Notification } from "@/lib/api-types";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -40,17 +41,18 @@ export function NotificationsView({
     }
     return teamId ? { teamId } : { organizationId };
   }, [personal, teamId, organizationId]);
-  const query = new URLSearchParams(scope).toString();
-  const { data, error } = useApi<Notification[]>(`/api/notification?${query}`, {
-    revalidateOnFocus: false,
-  });
+  const { data, error } = useApi(
+    api.notification,
+    { query: scope },
+    { revalidateOnFocus: false }
+  );
   const loaded = data !== undefined;
 
   useEffect(() => {
     if (!loaded) {
       return;
     }
-    void send("POST", "/api/notification/read", scope).then(() =>
+    void send(api.notification.read.post(scope)).then(() =>
       mutate("/api/notification/unread")
     );
   }, [loaded, scope, send]);

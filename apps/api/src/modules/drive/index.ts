@@ -6,10 +6,16 @@ import { DriveService } from "@/modules/drive/service";
 /** Folders and documents of a space: "personal", "team-<teamId>" or an organization id. */
 export const driveController = new Elysia({ prefix: "/drive/:space" })
   .use(authService)
+  // Two routes, not `/folder/:folderId?`: Eden Treaty cannot type an optional path param.
   .get(
-    "/folder/:folderId?",
+    "/folder",
+    ({ user, params }) => DriveService.listFolder(params.space, null, user.id),
+    { auth: true }
+  )
+  .get(
+    "/folder/:folderId",
     ({ user, params }) =>
-      DriveService.listFolder(params.space, params.folderId ?? null, user.id),
+      DriveService.listFolder(params.space, params.folderId, user.id),
     { auth: true }
   )
   .post(

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { PageStatus } from "@/components/page-status";
-import type { Organization } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
 export function OrganizationList() {
-  const { data, error } = useApi<Organization[]>("/api/organization");
+  const { data, error } = useApi(api.organization);
   const t = useT();
 
   if (error) {

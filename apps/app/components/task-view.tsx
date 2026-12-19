@@ -12,6 +12,7 @@ import { fileKey, TaskAttachments } from "@/components/task-attachments";
 import { TaskComments } from "@/components/task-comments";
 import { TaskPlacement } from "@/components/task-placement";
 import { TitleInput } from "@/components/title-input";
+import { api } from "@/lib/api";
 import type { PersonalTask, Status, Task } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -28,14 +29,14 @@ export function TaskView({
   params: Promise<{ organizationId: string; teamId?: string; taskId: string }>;
 }) {
   const { organizationId, teamId, taskId } = use(params);
-  const taskUrl = teamId
-    ? `/api/organization/${organizationId}/team/${teamId}/task/${taskId}`
-    : `/api/personal/task/${taskId}`;
-  const { data, error, mutate } = useApi<Task | PersonalTask>(taskUrl);
-  // Fetched here, alongside the task, rather than after it loads.
-  const { data: statuses } = useApi<Status[]>(
-    teamId ? `/api/organization/${organizationId}/team/${teamId}/status` : null
+  const team = teamId
+    ? api.organization({ organizationId }).team({ teamId })
+    : null;
+  const { data, error, mutate } = useApi(
+    team ? team.task({ taskId }) : api.personal.task({ taskId })
   );
+  // Fetched here, alongside the task, rather than after it loads.
+  const { data: statuses } = useApi(team ? team.status : null);
 
   if (error || !data) {
     return (
@@ -52,7 +53,6 @@ export function TaskView({
       organizationId={organizationId}
       statuses={statuses}
       task={data}
-      taskUrl={taskUrl}
       teamId={teamId}
     />
   );
@@ -66,7 +66,6 @@ const fieldClass =
 
 function TaskEditor({
   task,
-  taskUrl,
   onSaved,
   organizationId,
   teamId,
@@ -74,7 +73,6 @@ function TaskEditor({
 }: {
   statuses: Status[] | undefined;
   task: Task | PersonalTask;
-  taskUrl: string;
   onSaved: () => unknown;
   organizationId: string;
   teamId?: string;
@@ -118,10 +116,12 @@ function TaskEditor({
         })
       );
       // Temporary diagnostics, to read in the API log.
-      void send("POST", `/api/organization/${organizationId}/file/log`, {
-        ua: navigator.userAgent,
-        files: report,
-      });
+      void send(
+        api.organization({ organizationId }).file.log.post({
+          ua: navigator.userAgent,
+          files: report,
+        })
+      );
       const names = (list: string[]) => ({ names: list.join(", ") });
       setProblems([
         ...(tooLarge.length
@@ -195,23 +195,33 @@ function TaskEditor({
   const save = useCallback(
     async (
       change: Partial<
-        Pick<
-          Task,
-          "title" | "description" | "statusId" | "assigneeId" | "projectId"
-        > & { organizationId: string; teamId: string }
+        Pick<Task, "title" | "statusId" | "assigneeId" | "projectId"> & {
+          description: string;
+          organizationId: string;
+          teamId: string;
+        }
       >
     ) => {
       setSaveError(null);
-      const res = await send("PATCH", taskUrl, change);
-      if (!res?.ok) {
+      const res = await send(
+        teamId
+          ? api
+              .organization({ organizationId })
+              .team({ teamId })
+              .task({ taskId: task.id })
+              .patch(change)
+          : api.personal.task({ taskId: task.id }).patch(change)
+      );
+      if (!res?.data) {
+        const message = res?.error?.value;
         setSaveError(
           res?.status === 422
-            ? (await res.text()) || t("Invalid value")
+            ? (typeof message === "string" && message) || t("Invalid value")
             : t("Could not save task")
         );
         return;
       }
-      const saved: Task | PersonalTask = await res.json();
+      const saved = res.data;
       // A personal task that got a team now lives on the team's page.
       if (!teamId && saved.teamId) {
         router.replace(`/${organizationId}/${saved.teamId}/${saved.id}`);
@@ -219,7 +229,7 @@ function TaskEditor({
       }
       void onSaved();
     },
-    [taskUrl, onSaved, send, t, teamId, router, organizationId]
+    [task.id, onSaved, send, t, teamId, router, organizationId]
   );
   const onMove = useCallback(
     (_: string, change: { organizationId?: string; teamId?: string }) =>
@@ -290,7 +300,8 @@ function TaskEditor({
             organizationId={organizationId}
             pending={pending}
             problems={problems}
-            url={`${taskUrl}/attachment`}
+            taskId={task.id}
+            teamId={teamId}
           />
           <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-6">
             {statuses ? (
@@ -351,7 +362,11 @@ function TaskEditor({
       ) : null}
       {teamId ? (
         <div className="mt-6">
-          <TaskComments url={`${taskUrl}/comment`} />
+          <TaskComments
+            organizationId={organizationId}
+            taskId={task.id}
+            teamId={teamId}
+          />
         </div>
       ) : null}
     </div>

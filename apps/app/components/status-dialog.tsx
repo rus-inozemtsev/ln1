@@ -4,9 +4,11 @@ import { PencilIcon, PlusIcon } from "lucide-react";
 import { useCallback } from "react";
 import { FormDialog } from "@/components/form-dialog";
 import { Input } from "@/components/ui/input";
+import { api } from "@/lib/api";
 import type { Status } from "@/lib/api-types";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
+import type { StatusColor } from "@/lib/status-colors";
 import { statusColors } from "@/lib/status-colors";
 import { useSend } from "@/lib/use-send";
 
@@ -35,16 +37,17 @@ export function StatusDialog({
       if (!title) {
         return t("Title is required");
       }
-      const base = `/api/organization/${organizationId}/team/${teamId}/status`;
+      const base = api.organization({ organizationId }).team({ teamId }).status;
+      // The picker offers only `statusColors`; the API validates it again.
+      const color = formValue(form, "color") as StatusColor;
+      const body = { title, color };
       const res = await send(
-        status ? "PATCH" : "POST",
-        status ? `${base}/${status.id}` : base,
-        { title, color: formValue(form, "color") }
+        status ? base({ statusId: status.id }).patch(body) : base.post(body)
       );
       if (res?.status === 404) {
         return status ? t("Status not found") : t("Team not found");
       }
-      if (!res?.ok) {
+      if (!res?.response.ok) {
         return status
           ? t("Could not save status")
           : t("Could not create status");

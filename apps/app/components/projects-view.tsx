@@ -9,6 +9,7 @@ import { PageStatus } from "@/components/page-status";
 import { ProjectDialog } from "@/components/project-dialog";
 import { QueryStatus } from "@/components/query-status";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { api } from "@/lib/api";
 import type { Project } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -22,9 +23,7 @@ export function ProjectsView({
   const { organizationId } = use(params);
   const router = useRouter();
   const t = useT();
-  const { data, error } = useApi<Project[]>(
-    `/api/organization/${organizationId}/project`
-  );
+  const { data, error } = useApi(api.organization({ organizationId }).project);
 
   const onSaved = useCallback(
     (project: Project) =>

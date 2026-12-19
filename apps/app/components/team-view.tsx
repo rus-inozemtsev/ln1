@@ -8,6 +8,7 @@ import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
 import { TaskList } from "@/components/task-list";
 import { buttonVariants } from "@/components/ui/button";
+import { api } from "@/lib/api";
 import type { TeamWithTasks } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -19,8 +20,8 @@ export function TeamView({
 }) {
   const { organizationId, teamId } = use(params);
   const t = useT();
-  const { data, error, mutate } = useApi<TeamWithTasks>(
-    `/api/organization/${organizationId}/team/${teamId}`
+  const { data, error, mutate } = useApi(
+    api.organization({ organizationId }).team({ teamId })
   );
 
   const onChange = useCallback(

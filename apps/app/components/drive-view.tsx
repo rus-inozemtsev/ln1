@@ -10,7 +10,7 @@ import { NewFolderDialog } from "@/components/new-folder-dialog";
 import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
-import type { Document, FolderContents } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
@@ -38,22 +38,24 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
   const t = useT();
   const locale = useLocale();
   const [createError, setCreateError] = useState<string | null>(null);
-  const { data, error, mutate } = useApi<FolderContents>(
-    `/api/drive/${space}/folder${folderId ? `/${folderId}` : ""}`
+  const { folder } = api.drive({ space });
+  const { data, error, mutate } = useApi(
+    folderId ? folder({ folderId }) : folder
   );
 
   // Like Google Docs: a new document starts untitled and opens right away.
   const newDocument = useCallback(async () => {
     setCreateError(null);
-    const res = await send("POST", `/api/drive/${space}/document`, {
-      title: t("Untitled document"),
-      folderId,
-    });
-    if (!res?.ok) {
+    const res = await send(
+      api.drive({ space }).document.post({
+        title: t("Untitled document"),
+        folderId,
+      })
+    );
+    if (!res?.data) {
       return setCreateError(t("Could not create document"));
     }
-    const created: Document = await res.json();
-    router.push(`${base}/document/${created.id}`);
+    router.push(`${base}/document/${res.data.id}`);
   }, [base, folderId, router, send, space, t]);
 
   const refresh = useCallback(() => void mutate(), [mutate]);

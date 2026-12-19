@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { api } from "@/lib/api";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
@@ -32,7 +33,6 @@ export function DriveItemMenu({
   const send = useSend();
   const t = useT();
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
-  const url = `/api/drive/${space}/${kind}/${item.id}`;
 
   const onOpenChange = useCallback((open: boolean) => {
     if (!open) {
@@ -51,22 +51,33 @@ export function DriveItemMenu({
       if (title === item.title) {
         return;
       }
-      const res = await send("PATCH", url, { title });
-      if (!res?.ok) {
+      const res = await send(
+        kind === "folder"
+          ? api.drive({ space }).folder({ folderId: item.id }).patch({ title })
+          : api
+              .drive({ space })
+              .document({ documentId: item.id })
+              .patch({ title })
+      );
+      if (!res?.response.ok) {
         return t("Could not rename");
       }
       onRenamed();
     },
-    [item.title, onRenamed, send, t, url]
+    [item.id, item.title, kind, onRenamed, send, space, t]
   );
 
   const onDelete = useCallback(async () => {
-    const res = await send("DELETE", url);
-    if (!res?.ok) {
+    const res = await send(
+      kind === "folder"
+        ? api.drive({ space }).folder({ folderId: item.id }).delete()
+        : api.drive({ space }).document({ documentId: item.id }).delete()
+    );
+    if (!res?.response.ok) {
       return t("Could not delete");
     }
     onDeleted();
-  }, [onDeleted, send, t, url]);
+  }, [item.id, kind, onDeleted, send, space, t]);
 
   return (
     <>

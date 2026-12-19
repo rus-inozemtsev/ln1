@@ -9,11 +9,12 @@ import { MemberPicker } from "@/components/member-picker";
 import { PageHeader } from "@/components/page-header";
 import { ProjectSelect } from "@/components/project-select";
 import { Button, buttonVariants } from "@/components/ui/button";
-import type { Status, Task } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
+import { useSession } from "@/lib/use-session";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -38,12 +39,10 @@ export function CreateTaskForm({
   const [statusId, setStatusId] = useState<string | null>(
     useSearchParams().get("status")
   );
-  const { data: statuses } = useApi<Status[]>(
-    teamId ? `/api/organization/${organizationId}/team/${teamId}/status` : null
+  const { data: statuses } = useApi(
+    teamId ? api.organization({ organizationId }).team({ teamId }).status : null
   );
-  const { data: session } = useApi<{ user: { id: string } } | null>(
-    "/api/auth/get-session"
-  );
+  const { data: session } = useSession();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const teamUrl = teamId
@@ -69,20 +68,23 @@ export function CreateTaskForm({
 
       const res = teamId
         ? await send(
-            "POST",
-            `/api/organization/${organizationId}/team/${teamId}/task`,
-            { title, description, assigneeId, projectId, statusId }
+            api.organization({ organizationId }).team({ teamId }).task.post({
+              title,
+              description,
+              assigneeId,
+              projectId,
+              statusId,
+            })
           )
-        : await send("POST", "/api/personal/task", { title, description });
-      if (!res?.ok) {
+        : await send(api.personal.task.post({ title, description }));
+      if (!res?.data) {
         setError(
           res?.status === 404 ? t("Team not found") : t("Could not create task")
         );
         setPending(false);
         return;
       }
-      const task: Task = await res.json();
-      router.push(`${teamUrl}/${task.id}`);
+      router.push(`${teamUrl}/${res.data.id}`);
     },
     [
       assigneeId,

@@ -2,7 +2,7 @@
 
 import type { ChangeEvent } from "react";
 import { useCallback } from "react";
-import type { Project } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
@@ -24,9 +24,7 @@ export function ProjectSelect({
   id?: string;
 }) {
   const t = useT();
-  const { data } = useApi<Project[]>(
-    `/api/organization/${organizationId}/project`
-  );
+  const { data } = useApi(api.organization({ organizationId }).project);
   const onSelectChange = useCallback(
     (e: ChangeEvent<HTMLSelectElement>) => onChange(e.target.value || null),
     [onChange]

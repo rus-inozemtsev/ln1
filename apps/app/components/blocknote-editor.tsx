@@ -9,6 +9,7 @@ import { en, ru } from "@blocknote/core/locales";
 import { BlockNoteView } from "@blocknote/mantine";
 import { useCreateBlockNote } from "@blocknote/react";
 import { AnnotatedImageBlock } from "@/components/annotated-image-block";
+import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
 import { useLocale } from "@/lib/i18n";
 
@@ -37,19 +38,17 @@ export function BlockNoteEditor({
     schema,
     dictionary: locale === "ru" ? ru : en,
     uploadFile: async (file) => {
-      const body = new FormData();
-      body.append("file", file);
-      const res = await fetch(`/api/organization/${organizationId}/file`, {
-        method: "POST",
-        body,
-      });
-      if (!res.ok) {
+      const res = await api
+        .organization({ organizationId })
+        .file.post({ file });
+      if (res.error) {
+        const { value } = res.error;
         throw new ApiError(
           res.status,
-          (await res.text().catch(() => "")) || res.statusText
+          (typeof value === "string" && value) || res.response.statusText
         );
       }
-      return ((await res.json()) as { url: string }).url;
+      return res.data.url;
     },
   });
 

@@ -30,3 +30,6 @@ export const api = new Elysia()
   .use(inviteController)
   .use(notificationController)
   .use(telegramController);
+
+/** The type of `api` for Eden Treaty clients. */
+export type Api = typeof api;

@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { Invite } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
@@ -31,8 +31,8 @@ export function InviteView({
   const router = useRouter();
   // The emailed link carries `token`, which lets an account with another email take the invite.
   const token = useSearchParams().get("token");
-  const query = token ? `?${new URLSearchParams({ token })}` : "";
-  const { data, error } = useApi<Invite>(`/api/invite/${inviteId}${query}`);
+  const options = token ? { query: { token } } : undefined;
+  const { data, error } = useApi(api.invite({ inviteId }), options);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -40,11 +40,13 @@ export function InviteView({
     async (action: "accept" | "decline") => {
       setPending(true);
       setFailed(false);
-      const res = await send(
-        "POST",
-        `/api/invite/${inviteId}/${action}${query}`
-      );
-      if (!res?.ok) {
+      const invite = api.invite({ inviteId });
+      const answerOptions = token ? { query: { token } } : undefined;
+      const res =
+        action === "accept"
+          ? await send(invite.accept.post(undefined, answerOptions))
+          : await send(invite.decline.post(undefined, answerOptions));
+      if (!res?.response.ok) {
         setPending(false);
         setFailed(true);
         return;
@@ -52,11 +54,11 @@ export function InviteView({
       await mutate("/api/organization");
       router.replace(
         action === "accept"
-          ? `/${((await res.json()) as { organizationId: string }).organizationId}`
+          ? `/${(res.data as { organizationId: string }).organizationId}`
           : "/"
       );
     },
-    [inviteId, query, router, send]
+    [inviteId, token, router, send]
   );
   const accept = useCallback(() => answer("accept"), [answer]);
   const decline = useCallback(() => answer("decline"), [answer]);

@@ -2,11 +2,8 @@
 
 import type { ChangeEvent } from "react";
 import { useCallback } from "react";
-import type {
-  Organization,
-  OrganizationWithTeams,
-  PersonalTask,
-} from "@/lib/api-types";
+import { api } from "@/lib/api";
+import type { PersonalTask } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
@@ -25,10 +22,11 @@ export function TaskPlacement({
   ) => void;
 }) {
   const t = useT();
-  const { data: organizations = [] } =
-    useApi<Organization[]>("/api/organization");
-  const { data: organization } = useApi<OrganizationWithTeams>(
-    task.organizationId ? `/api/organization/${task.organizationId}` : null
+  const { data: organizations = [] } = useApi(api.organization);
+  const { data: organization } = useApi(
+    task.organizationId
+      ? api.organization({ organizationId: task.organizationId })
+      : null
   );
   const onOrganization = useCallback(
     (e: ChangeEvent<HTMLSelectElement>) =>

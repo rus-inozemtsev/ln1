@@ -13,6 +13,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
+import { api } from "@/lib/api";
 import type { Member, PendingInvite, UserHit } from "@/lib/api-types";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -43,20 +44,25 @@ function renderHit(hit: UserHit) {
 
 /** "Remove" button and confirmation modal for one member. */
 function RemoveMemberDialog({
-  url,
+  organizationId,
   member,
   onRemoved,
 }: {
-  url: string;
+  organizationId: string;
   member: Member;
   onRemoved: () => void;
 }) {
   const send = useSend();
   const t = useT();
   const onSubmit = useCallback(async () => {
-    const res = await send("DELETE", `${url}/${member.userId}`);
+    const res = await send(
+      api
+        .organization({ organizationId })
+        .membership({ memberId: member.userId })
+        .delete()
+    );
     // 404 means they are already gone: treat as done.
-    if (!res || (!res.ok && res.status !== 404)) {
+    if (!res || (!res.response.ok && res.status !== 404)) {
       return t(
         res?.status === 403
           ? "Only owners and admins can remove members"
@@ -64,7 +70,7 @@ function RemoveMemberDialog({
       );
     }
     onRemoved();
-  }, [member.userId, onRemoved, send, t, url]);
+  }, [member.userId, onRemoved, send, t, organizationId]);
 
   return (
     <FormDialog
@@ -88,10 +94,12 @@ function RemoveMemberDialog({
 
 /** Sends a pending invite's email again, once a minute at most; says "Sent" after, or why not. */
 function ResendInviteButton({
-  url,
+  organizationId,
+  inviteId,
   onSent,
 }: {
-  url: string;
+  organizationId: string;
+  inviteId: string;
   onSent: () => void;
 }) {
   const send = useSend();
@@ -101,14 +109,16 @@ function ResendInviteButton({
   >("idle");
   const onClick = useCallback(async () => {
     setState("pending");
-    const res = await send("POST", `${url}/resend`);
-    if (res?.ok) {
+    const res = await send(
+      api.organization({ organizationId }).invite({ inviteId }).resend.post()
+    );
+    if (res?.response.ok) {
       setState("sent");
       onSent();
     } else {
       setState(res?.status === 429 ? "wait" : "failed");
     }
-  }, [onSent, send, url]);
+  }, [onSent, send, organizationId, inviteId]);
   const labels = {
     idle: "Resend",
     pending: "Sending…",
@@ -132,24 +142,29 @@ function ResendInviteButton({
 
 /** "Revoke" button and confirmation modal for one pending invite. */
 function RevokeInviteDialog({
-  url,
+  organizationId,
   invite,
   onRevoked,
 }: {
-  url: string;
+  organizationId: string;
   invite: PendingInvite;
   onRevoked: () => void;
 }) {
   const send = useSend();
   const t = useT();
   const onSubmit = useCallback(async () => {
-    const res = await send("DELETE", `${url}/${invite.id}`);
+    const res = await send(
+      api
+        .organization({ organizationId })
+        .invite({ inviteId: invite.id })
+        .delete()
+    );
     // 404 means it is already gone (answered or revoked): treat as done.
-    if (!res || (!res.ok && res.status !== 404)) {
+    if (!res || (!res.response.ok && res.status !== 404)) {
       return t("Could not revoke invite");
     }
     onRevoked();
-  }, [invite.id, onRevoked, send, t, url]);
+  }, [invite.id, onRevoked, send, t, organizationId]);
 
   return (
     <FormDialog
@@ -182,22 +197,19 @@ export function MembershipView({
   const send = useSend();
   const t = useT();
   const locale = useLocale();
-  const url = `/api/organization/${organizationId}/membership`;
-  const { data, error, mutate } = useApi<Member[]>(url);
+  const organization = api.organization({ organizationId });
+  const { data, error, mutate } = useApi(organization.membership);
   const [email, setEmail] = useState("");
   const query = email.trim();
-  const { data: hits } = useApi<UserHit[]>(
-    query.length >= 2
-      ? `/api/organization/${organizationId}/user?${new URLSearchParams({ query })}`
-      : null,
+  const { data: hits } = useApi(
+    query.length >= 2 ? organization.user : null,
+    { query: { query } },
     { keepPreviousData: true }
   );
   const [message, setMessage] = useState<{ error: boolean; text: string }>();
   const [pending, setPending] = useState(false);
   const refresh = useCallback(() => void mutate(), [mutate]);
-  const invitesUrl = `/api/organization/${organizationId}/invite`;
-  const { data: invites, mutate: mutateInvites } =
-    useApi<PendingInvite[]>(invitesUrl);
+  const { data: invites, mutate: mutateInvites } = useApi(organization.invite);
   const refreshInvites = useCallback(
     () => void mutateInvites(),
     [mutateInvites]
@@ -211,11 +223,11 @@ export function MembershipView({
       }
       setPending(true);
       setMessage(undefined);
-      const res = await send("POST", invitesUrl, {
-        email: query,
-      });
+      const res = await send(
+        api.organization({ organizationId }).invite.post({ email: query })
+      );
       setPending(false);
-      if (!res?.ok) {
+      if (!res?.response.ok) {
         setMessage({
           error: true,
           text: t(INVITE_ERRORS[res?.status ?? 0] ?? "Could not invite"),
@@ -229,7 +241,7 @@ export function MembershipView({
       setEmail("");
       void mutateInvites();
     },
-    [invitesUrl, mutateInvites, query, send, t]
+    [organizationId, mutateInvites, query, send, t]
   );
 
   let body: ReactNode;
@@ -311,13 +323,14 @@ export function MembershipView({
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     <ResendInviteButton
+                      inviteId={invite.id}
                       onSent={refreshInvites}
-                      url={`${invitesUrl}/${invite.id}`}
+                      organizationId={organizationId}
                     />
                     <RevokeInviteDialog
                       invite={invite}
                       onRevoked={refreshInvites}
-                      url={invitesUrl}
+                      organizationId={organizationId}
                     />
                   </div>
                 </li>
@@ -342,7 +355,7 @@ export function MembershipView({
                   <RemoveMemberDialog
                     member={member}
                     onRemoved={refresh}
-                    url={url}
+                    organizationId={organizationId}
                   />
                 )}
                 <span className="text-muted-foreground text-xs">

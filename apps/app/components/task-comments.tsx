@@ -6,17 +6,29 @@ import { MarkdownEditor } from "@/components/markdown-editor";
 import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
 import { Button } from "@/components/ui/button";
-import type { Comment } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
 /** A task's comments, oldest first, and a form to add one. */
-export function TaskComments({ url }: { url: string }) {
+export function TaskComments({
+  organizationId,
+  teamId,
+  taskId,
+}: {
+  organizationId: string;
+  teamId: string;
+  taskId: string;
+}) {
   const send = useSend();
   const t = useT();
   const locale = useLocale();
-  const { data, error, mutate } = useApi<Comment[]>(url);
+  const comments = api
+    .organization({ organizationId })
+    .team({ teamId })
+    .task({ taskId }).comment;
+  const { data, error, mutate } = useApi(comments);
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [body, setBody] = useState("");
@@ -33,9 +45,9 @@ export function TaskComments({ url }: { url: string }) {
       setPending(true);
       setFormError(null);
 
-      const res = await send("POST", url, { body });
+      const res = await send(comments.post({ body }));
       setPending(false);
-      if (!res?.ok) {
+      if (!res?.response.ok) {
         setFormError(t("Could not add comment"));
         return;
       }
@@ -43,7 +55,7 @@ export function TaskComments({ url }: { url: string }) {
       setEditorKey((k) => k + 1);
       void mutate();
     },
-    [body, mutate, send, t, url]
+    [body, comments, mutate, send, t]
   );
 
   // Comments load after the page, so the browser cannot scroll to a `#comment-<id>` link by itself.

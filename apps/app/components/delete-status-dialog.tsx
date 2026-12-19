@@ -3,6 +3,7 @@
 import { Trash2Icon } from "lucide-react";
 import { useCallback } from "react";
 import { FormDialog } from "@/components/form-dialog";
+import { api } from "@/lib/api";
 import type { Status } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
@@ -24,11 +25,14 @@ export function DeleteStatusDialog({
 
   const onSubmit = useCallback(async () => {
     const res = await send(
-      "DELETE",
-      `/api/organization/${organizationId}/team/${teamId}/status/${status.id}`
+      api
+        .organization({ organizationId })
+        .team({ teamId })
+        .status({ statusId: status.id })
+        .delete()
     );
     // 404 means it is already gone: treat as done.
-    if (!res || (!res.ok && res.status !== 404)) {
+    if (!res || (!res.response.ok && res.status !== 404)) {
       return t("Could not delete status");
     }
     onDeleted();

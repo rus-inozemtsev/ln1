@@ -5,6 +5,7 @@ import type { ChangeEvent } from "react";
 import { useCallback } from "react";
 import { FormDialog } from "@/components/form-dialog";
 import { Button } from "@/components/ui/button";
+import { api } from "@/lib/api";
 import type { Attachment } from "@/lib/api-types";
 import { useLocale, useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -29,16 +30,18 @@ export function fileKey(file: File) {
  * `pending` holds the files picked or dropped but not sent yet; null keeps the modal closed.
  */
 export function TaskAttachments({
-  url,
   organizationId,
+  teamId,
+  taskId,
   pending,
   problems,
   onAdd,
   onSent,
   onOpenChange,
 }: {
-  url: string;
   organizationId: string;
+  teamId: string;
+  taskId: string;
   pending: File[] | null;
   /** Why some added files were left out, ready to show. */
   problems: string[];
@@ -51,7 +54,11 @@ export function TaskAttachments({
   const send = useSend();
   const t = useT();
   const locale = useLocale();
-  const { data, mutate } = useApi<Attachment[]>(url);
+  const attachments = api
+    .organization({ organizationId })
+    .team({ teamId })
+    .task({ taskId }).attachment;
+  const { data, mutate } = useApi(attachments);
 
   const onPick = useCallback(
     (e: ChangeEvent<HTMLInputElement>) => {
@@ -65,10 +72,8 @@ export function TaskAttachments({
   const onSubmit = useCallback(async () => {
     const results = await Promise.all(
       (pending ?? []).map(async (file) => {
-        const body = new FormData();
-        body.append("files", file);
-        const res = await send("POST", url, body);
-        if (res?.ok) {
+        const res = await send(attachments.post({ files: [file] }));
+        if (res?.response.ok) {
           // A sent file leaves the list, so a retry after a failure does not send it twice.
           onSent(file);
         } else {
@@ -81,17 +86,17 @@ export function TaskAttachments({
     if (results.some((res) => res?.status === 422)) {
       return t("Each file must be at most 95 MB");
     }
-    if (results.some((res) => !res?.ok)) {
+    if (results.some((res) => !res?.response.ok)) {
       return t("Could not upload files");
     }
-  }, [mutate, onSent, pending, send, t, url]);
+  }, [attachments, mutate, onSent, pending, send, t]);
 
   const remove = useCallback(
     async (id: string) => {
-      await send("DELETE", `${url}/${id}`);
+      await send(attachments({ attachmentId: id }).delete());
       void mutate();
     },
-    [mutate, send, url]
+    [attachments, mutate, send]
   );
 
   return (

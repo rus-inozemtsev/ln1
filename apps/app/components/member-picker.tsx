@@ -9,6 +9,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
+import { api } from "@/lib/api";
 import type { Member } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -63,8 +64,8 @@ export function MemberPicker({
   onChange: (userId: string | null) => void;
 }) {
   const t = useT();
-  const { data: members } = useApi<Member[]>(
-    `/api/organization/${organizationId}/membership`
+  const { data: members } = useApi(
+    api.organization({ organizationId }).membership
   );
   const onValueChange = useCallback(
     (member: Member | null) => onChange(member?.userId ?? null),

@@ -22,31 +22,24 @@ import {
   SidebarHeader,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import type {
-  Organization,
-  OrganizationWithTeams,
-  UnreadCount,
-} from "@/lib/api-types";
+import { api } from "@/lib/api";
+import type { UnreadCount } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
+import { useSession } from "@/lib/use-session";
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { organizationId } = useParams<{ organizationId?: string }>();
   const t = useT();
-  const { data: organizations } = useApi<Organization[]>("/api/organization");
-  const { data: organization } = useApi<OrganizationWithTeams>(
-    organizationId ? `/api/organization/${organizationId}` : null
+  const { data: organizations } = useApi(api.organization);
+  const { data: organization } = useApi(
+    organizationId ? api.organization({ organizationId }) : null
   );
   // Same key as NavUser's, so SWR fetches the session once.
-  const { data: session } = useApi<{ user: { name: string } }>(
-    "/api/auth/get-session"
-  );
-  const { data: unread = [] } = useApi<UnreadCount[]>(
-    "/api/notification/unread",
-    {
-      refreshInterval: 30_000,
-    }
-  );
+  const { data: session } = useSession();
+  const { data: unread = [] } = useApi(api.notification.unread, undefined, {
+    refreshInterval: 30_000,
+  });
   const unreadWhere = (match: (u: UnreadCount) => boolean) =>
     unread.filter(match).reduce((sum, u) => sum + u.count, 0);
 

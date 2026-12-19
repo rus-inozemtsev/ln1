@@ -1,5 +1,5 @@
 /** Preset status colors as `<hue>-<shade>`, the same list as the API's; `globals.css` generates their `bg-*` classes. */
-export const statusColors = [
+const hues = [
   "gray",
   "red",
   "orange",
@@ -8,6 +8,11 @@ export const statusColors = [
   "teal",
   "blue",
   "violet",
-].flatMap((hue) =>
-  [200, 300, 400, 500, 600, 700, 800, 900].map((shade) => `${hue}-${shade}`)
+] as const;
+const shades = [200, 300, 400, 500, 600, 700, 800, 900] as const;
+
+export type StatusColor = `${(typeof hues)[number]}-${(typeof shades)[number]}`;
+
+export const statusColors: StatusColor[] = hues.flatMap((hue) =>
+  shades.map((shade) => `${hue}-${shade}` as const)
 );

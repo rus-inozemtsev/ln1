@@ -5,7 +5,7 @@ import { use } from "react";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
-import type { OrganizationWithTeams } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
@@ -16,9 +16,7 @@ export function OrganizationView({
 }) {
   const { organizationId } = use(params);
   const t = useT();
-  const { data, error } = useApi<OrganizationWithTeams>(
-    `/api/organization/${organizationId}`
-  );
+  const { data, error } = useApi(api.organization({ organizationId }));
 
   if (error || !data) {
     return (

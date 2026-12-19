@@ -10,6 +10,7 @@ import { QueryStatus } from "@/components/query-status";
 import { TaskList } from "@/components/task-list";
 import { TaskPlacement } from "@/components/task-placement";
 import { buttonVariants } from "@/components/ui/button";
+import { api } from "@/lib/api";
 import type { PersonalTask } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -23,7 +24,7 @@ export function PersonalTasksView({
 }) {
   const t = useT();
   const send = useSend();
-  const { data, error, mutate } = useApi<PersonalTask[]>("/api/personal/task");
+  const { data, error, mutate } = useApi(api.personal.task);
   const [failed, setFailed] = useState<string | null>(null);
 
   const move = useCallback(
@@ -32,8 +33,8 @@ export function PersonalTasksView({
       change: { organizationId?: string; teamId?: string }
     ) => {
       setFailed(null);
-      const res = await send("PATCH", `/api/personal/task/${taskId}`, change);
-      if (!res?.ok) {
+      const res = await send(api.personal.task({ taskId }).patch(change));
+      if (!res?.response.ok) {
         setFailed(t("Could not save task"));
       }
       await mutate();

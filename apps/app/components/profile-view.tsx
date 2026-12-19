@@ -10,13 +10,11 @@ import { formValue } from "@/lib/form-value";
 import { setLocaleCookie, useLocale, useT } from "@/lib/i18n";
 import type { Locale } from "@/lib/locales";
 import { locales } from "@/lib/locales";
-import { useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
+import { useSession } from "@/lib/use-session";
 
 const inputClass =
   "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
-
-type Session = { user: { name: string } } | null;
 
 /** The user's own settings: name, saved with a button, and interface language, applied on change. */
 export function ProfileView({
@@ -29,7 +27,7 @@ export function ProfileView({
   const send = useSend();
   const t = useT();
   const locale = useLocale();
-  const { data, error, mutate } = useApi<Session>("/api/auth/get-session");
+  const { data, error, mutate } = useSession();
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -45,7 +43,13 @@ export function ProfileView({
       setPending(true);
       setFormError(null);
       setSaved(false);
-      const res = await send("POST", "/api/auth/update-user", { name });
+      const res = await send(
+        fetch("/api/auth/update-user", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name }),
+        })
+      );
       setPending(false);
       if (!res?.ok) {
         setFormError(t("Could not save settings"));

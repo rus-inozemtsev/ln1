@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { OrganizationWithTeams } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -30,12 +30,11 @@ export function OrganizationGeneralView({
   const t = useT();
   const send = useSend();
   const { mutate: mutateKey } = useSWRConfig();
-  const url = `/api/organization/${organizationId}`;
   const {
     data: organization,
     error,
     mutate,
-  } = useApi<OrganizationWithTeams>(url);
+  } = useApi(api.organization({ organizationId }));
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState(false);
@@ -51,12 +50,14 @@ export function OrganizationGeneralView({
       setPending(true);
       setSaveError(null);
       setSaved(false);
-      const res = await send("PATCH", url, {
-        title,
-        description: String(new FormData(form).get("description") ?? ""),
-      });
+      const res = await send(
+        api.organization({ organizationId }).patch({
+          title,
+          description: String(new FormData(form).get("description") ?? ""),
+        })
+      );
       setPending(false);
-      if (!res?.ok) {
+      if (!res?.response.ok) {
         return setSaveError(t("Could not save settings"));
       }
       setSaved(true);
@@ -64,7 +65,7 @@ export function OrganizationGeneralView({
       // The organization switcher lists organization titles.
       void mutateKey("/api/organization");
     },
-    [mutate, mutateKey, send, t, url]
+    [mutate, mutateKey, organizationId, send, t]
   );
 
   if (error || !organization) {

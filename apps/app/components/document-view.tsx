@@ -7,6 +7,7 @@ import { DriveItemMenu } from "@/components/drive-item-menu";
 import { MarkdownEditor } from "@/components/markdown-editor";
 import { QueryStatus } from "@/components/query-status";
 import { TitleInput } from "@/components/title-input";
+import { api } from "@/lib/api";
 import type { Document } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -31,8 +32,9 @@ export function DocumentView({
     personal,
     teamId
   );
-  const url = `/api/drive/${space}/document/${documentId}`;
-  const { data, error, mutate } = useApi<Document>(url);
+  const { data, error, mutate } = useApi(
+    api.drive({ space }).document({ documentId })
+  );
 
   if (error || !data) {
     return (
@@ -50,7 +52,6 @@ export function DocumentView({
       mutate={mutate}
       rootTitle={rootTitle}
       space={space}
-      url={url}
     />
   );
 }
@@ -61,14 +62,12 @@ function DocumentEditor({
   mutate,
   rootTitle,
   space,
-  url,
 }: {
   base: string;
   doc: Document;
   mutate: () => unknown;
   rootTitle: string;
   space: string;
-  url: string;
 }) {
   const router = useRouter();
   const send = useSend();
@@ -77,15 +76,17 @@ function DocumentEditor({
 
   // PATCH changes only the fields sent.
   const save = useCallback(
-    async (change: Partial<Pick<Document, "title" | "content">>) => {
+    async (change: { title?: string; content?: string }) => {
       setSaveError(null);
-      const res = await send("PATCH", url, change);
-      if (!res?.ok) {
+      const res = await send(
+        api.drive({ space }).document({ documentId: doc.id }).patch(change)
+      );
+      if (!res?.response.ok) {
         return setSaveError(t("Could not save document"));
       }
       void mutate();
     },
-    [mutate, send, t, url]
+    [doc.id, mutate, send, space, t]
   );
 
   const saveTitle = useCallback(

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { Annotation } from "@/lib/annotation";
 import { parseImageUrl } from "@/lib/annotation";
+import { api } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
@@ -49,11 +50,16 @@ function AnnotatedImage(props: Props) {
   const { block, editor } = props;
   const { url } = block.props;
   const upload = parseImageUrl(url);
-  const key = upload?.annotationId
-    ? `/api/organization/${upload.organizationId}/annotation/${upload.annotationId}`
-    : null;
-  const annotation = useApi<{ data: Annotation }>(key);
-  const shapes = annotation.data?.data.shapes ?? [];
+  const annotation = useApi(
+    upload?.annotationId
+      ? api
+          .organization({ organizationId: upload.organizationId })
+          .annotation({ id: upload.annotationId })
+      : null
+  );
+  // The API stores `data` as JSON it validated on write.
+  const shapes =
+    (annotation.data?.data as Annotation | undefined)?.shapes ?? [];
 
   const { mutate } = annotation;
   const save = useCallback(
@@ -61,27 +67,32 @@ function AnnotatedImage(props: Props) {
       if (!upload) {
         return;
       }
-      const base = `/api/organization/${upload.organizationId}/annotation`;
-      const res = key
-        ? await send("PUT", key, { data })
-        : await send("POST", base, { fileId: upload.fileId, data });
-      if (!res?.ok) {
+      const route = api.organization({
+        organizationId: upload.organizationId,
+      }).annotation;
+      const res = upload.annotationId
+        ? await send(route({ id: upload.annotationId }).put({ data }))
+        : await send(route.post({ fileId: upload.fileId, data }));
+      if (!res?.response.ok) {
+        const value = res?.error?.value;
         throw new ApiError(
           res?.status ?? 0,
-          (await res?.text().catch(() => "")) || t("Could not save")
+          (typeof value === "string" && value) || t("Could not save")
         );
       }
-      if (key) {
-        await mutate({ data }, { revalidate: false });
+      if (upload.annotationId) {
+        await mutate((current) => current && { ...current, data }, {
+          revalidate: false,
+        });
       } else {
-        const { id } = (await res.json()) as { id: string };
+        const { id } = res.data as { id: string };
         editor.updateBlock(block, {
           props: { url: `${url.split("#")[0]}#annotation=${id}` },
         });
       }
       setOpen(false);
     },
-    [upload, key, send, t, mutate, editor, block, url]
+    [upload, send, t, mutate, editor, block, url]
   );
 
   return (

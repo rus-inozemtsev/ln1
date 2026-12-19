@@ -6,7 +6,7 @@ import { PageStatus } from "@/components/page-status";
 import { ProjectDialog } from "@/components/project-dialog";
 import { QueryStatus } from "@/components/query-status";
 import { TaskList } from "@/components/task-list";
-import type { ProjectWithTasks } from "@/lib/api-types";
+import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import { useApi } from "@/lib/use-api";
 
@@ -18,8 +18,8 @@ export function ProjectView({
 }) {
   const { organizationId, projectId } = use(params);
   const t = useT();
-  const { data, error, mutate } = useApi<ProjectWithTasks>(
-    `/api/organization/${organizationId}/project/${projectId}`
+  const { data, error, mutate } = useApi(
+    api.organization({ organizationId }).project({ projectId })
   );
   const onSaved = useCallback(() => void mutate(), [mutate]);
 

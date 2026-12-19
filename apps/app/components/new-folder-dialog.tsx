@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import { useCallback } from "react";
 import { FormDialog } from "@/components/form-dialog";
 import { Input } from "@/components/ui/input";
+import { api } from "@/lib/api";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
@@ -27,11 +28,10 @@ export function NewFolderDialog({
       if (!title) {
         return t("Name is required");
       }
-      const res = await send("POST", `/api/drive/${space}/folder`, {
-        title,
-        parentId,
-      });
-      if (!res?.ok) {
+      const res = await send(
+        api.drive({ space }).folder.post({ title, parentId })
+      );
+      if (!res?.response.ok) {
         return t("Could not create folder");
       }
       onCreated();

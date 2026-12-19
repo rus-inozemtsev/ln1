@@ -28,6 +28,7 @@ import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { api } from "@/lib/api";
 import type { Status, TaskSummary } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
@@ -164,11 +165,12 @@ export function KanbanBoard({
         [NONE, ...statuses.map((s) => s.id)].flatMap((key) => final[key] ?? [])
       );
       const res = await send(
-        "PUT",
-        `/api/organization/${organizationId}/team/${teamId}/task/order`,
-        { statusId, ids: list.map((i) => i.id) }
+        api
+          .organization({ organizationId })
+          .team({ teamId })
+          .task.order.put({ statusId, ids: list.map((i) => i.id) })
       );
-      if (!res?.ok) {
+      if (!res?.response.ok) {
         setError(t("Could not save the move."));
         onRevert();
       }
