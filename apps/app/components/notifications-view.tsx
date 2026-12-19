@@ -10,7 +10,7 @@ import { QueryStatus } from "@/components/query-status";
 import { api } from "@/lib/api";
 import type { Notification } from "@/lib/api-types";
 import { useLocale, useT } from "@/lib/i18n";
-import { useApi } from "@/lib/use-api";
+import { apiKey, useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +53,7 @@ export function NotificationsView({
       return;
     }
     void send(api.notification.read.post(scope)).then(() =>
-      mutate("/api/notification/unread")
+      mutate(apiKey(api.notification.unread))
     );
   }, [loaded, scope, send]);
 

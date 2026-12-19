@@ -4,14 +4,15 @@ import { db } from "@/db";
 import {
   organization,
   organizationMembership,
-  status as statusTable,
   task,
   team,
   user as userTable,
 } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
+import { textOrNull } from "@/lib/optional-text";
 import { requireTitle } from "@/lib/require-title";
+import { taskSummaries } from "@/lib/task-summaries";
 import type { OrganizationModel } from "@/modules/organization/model";
 
 export abstract class OrganizationService {
@@ -107,12 +108,8 @@ export abstract class OrganizationService {
     body: OrganizationModel["updateBody"]
   ) {
     const found = await OrganizationService.find(organizationId, userId);
-    const title =
-      body.title === undefined ? undefined : requireTitle(body.title);
-    const description =
-      body.description === undefined
-        ? undefined
-        : body.description.trim() || null;
+    const title = requireTitle(body.title);
+    const description = textOrNull(body.description);
     return one(
       await db
         .update(organization)
@@ -219,22 +216,7 @@ export abstract class OrganizationService {
   /** Tasks of all the organization's teams. */
   static async listTasks(organizationId: string, userId: string) {
     const found = await OrganizationService.find(organizationId, userId);
-    return db
-      .select({
-        id: task.id,
-        title: task.title,
-        statusId: task.statusId,
-        statusTitle: statusTable.title,
-        statusColor: statusTable.color,
-        teamId: team.id,
-        teamTitle: team.title,
-        assigneeId: task.assigneeId,
-        assigneeName: userTable.name,
-      })
-      .from(task)
-      .innerJoin(team, eq(task.teamId, team.id))
-      .leftJoin(statusTable, eq(task.statusId, statusTable.id))
-      .leftJoin(userTable, eq(task.assigneeId, userTable.id))
+    return taskSummaries()
       .where(eq(team.organizationId, found.id))
       .orderBy(asc(task.createdAt), asc(task.id));
   }

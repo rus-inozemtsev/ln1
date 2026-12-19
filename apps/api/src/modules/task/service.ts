@@ -19,6 +19,7 @@ import {
 } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
+import { contentOrNull, textOrNull } from "@/lib/optional-text";
 import { requireTitle } from "@/lib/require-title";
 import { FileService } from "@/modules/file/service";
 import { JobService } from "@/modules/job/service";
@@ -41,11 +42,6 @@ const taskColumns = {
   deadEnds: task.deadEnds,
   findings: task.findings,
 };
-
-/** Empty text clears the field; undefined keeps it. */
-function textOrNull(value: string | undefined) {
-  return value === undefined ? undefined : value.trim() || null;
-}
 
 /** 422 unless each id given (null and undefined skip the check) fits the team's tasks. */
 async function checkLinks(
@@ -139,7 +135,7 @@ export abstract class TaskService {
   ) {
     const found = await TeamService.find(organizationId, teamId, userId);
     const title = requireTitle(body.title);
-    const description = body.description?.trim() ? body.description : null;
+    const description = contentOrNull(body.description) ?? null;
     // Assigned to the creator unless the body says otherwise (null = unassigned).
     const assigneeId = body.assigneeId === undefined ? userId : body.assigneeId;
     const projectId = body.projectId ?? null;
@@ -209,7 +205,7 @@ export abstract class TaskService {
         .insert(task)
         .values({
           title: requireTitle(body.title),
-          description: body.description?.trim() ? body.description : null,
+          description: contentOrNull(body.description) ?? null,
           creatorId: userId,
           assigneeId: userId,
           position: sql`(SELECT coalesce(max(${task.position}), -1) + 1 FROM ${task})`,
@@ -255,12 +251,8 @@ export abstract class TaskService {
     } else if (body.organizationId !== undefined) {
       await OrganizationService.find(body.organizationId, userId);
     }
-    const title =
-      body.title === undefined ? undefined : requireTitle(body.title);
-    let description: string | null | undefined;
-    if (body.description !== undefined) {
-      description = body.description.trim() ? body.description : null;
-    }
+    const title = requireTitle(body.title);
+    const description = contentOrNull(body.description);
     // shortcut: files unlinked from a personal description stay in storage (their organization is the page's, not the task's); clean up like team tasks if storage grows.
     return one(
       await db
@@ -346,12 +338,8 @@ export abstract class TaskService {
     if (!isUuid(taskId)) {
       throw status(404, "Not Found");
     }
-    const title =
-      body.title === undefined ? undefined : requireTitle(body.title);
-    let description: string | null | undefined;
-    if (body.description !== undefined) {
-      description = body.description.trim() ? body.description : null;
-    }
+    const title = requireTitle(body.title);
+    const description = contentOrNull(body.description);
     const { statusId, assigneeId, projectId } = body;
     const deadEnds = textOrNull(body.deadEnds);
     const findings = textOrNull(body.findings);

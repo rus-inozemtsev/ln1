@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/card";
 import { api } from "@/lib/api";
 import { useLocale, useT } from "@/lib/i18n";
-import { useApi } from "@/lib/use-api";
+import { apiKey, useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
 /** The invitee's view of an invite: the organization, who invited them, Decline and Accept. */
@@ -51,7 +51,7 @@ export function InviteView({
         setFailed(true);
         return;
       }
-      await mutate("/api/organization");
+      await mutate(apiKey(api.organization));
       router.replace(
         action === "accept"
           ? `/${(res.data as { organizationId: string }).organizationId}`

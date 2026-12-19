@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
-import { useApi } from "@/lib/use-api";
+import { apiKey, useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
 /** Organization settings, General section: title and description. */
@@ -63,7 +63,7 @@ export function OrganizationGeneralView({
       setSaved(true);
       void mutate();
       // The organization switcher lists organization titles.
-      void mutateKey("/api/organization");
+      void mutateKey(apiKey(api.organization));
     },
     [mutate, mutateKey, organizationId, send, t]
   );

@@ -1,4 +1,4 @@
-/** Preset status colors: 8 Tailwind hues × 8 shades, as `<hue>-<shade>`. Keep in step with `apps/app/lib/status-colors.ts`. */
+/** Preset status colors: 8 Tailwind hues × 8 shades, as `<hue>-<shade>`. The app imports this file too; its `globals.css` generates their `bg-*` classes. */
 const hues = [
   "gray",
   "red",

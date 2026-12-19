@@ -20,7 +20,7 @@ import { api } from "@/lib/api";
 import type { Team } from "@/lib/api-types";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
-import { useApi } from "@/lib/use-api";
+import { apiKey, useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
 /** Team settings, General section: title and description, and a danger zone to delete the team, like GitHub's repository settings. */
@@ -70,13 +70,13 @@ export function TeamGeneralView({
       setSaved(true);
       void mutate();
       // The sidebar lists team titles from the organization.
-      void mutateKey(`/api/organization/${organizationId}`);
+      void mutateKey(apiKey(api.organization({ organizationId })));
     },
     [mutate, mutateKey, send, t, teamId, organizationId]
   );
 
   const onDeleted = useCallback(() => {
-    void mutateKey(`/api/organization/${organizationId}`);
+    void mutateKey(apiKey(api.organization({ organizationId })));
     router.replace(`/${organizationId}`);
   }, [mutateKey, router, organizationId]);
 

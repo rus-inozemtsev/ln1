@@ -2,15 +2,13 @@
 
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
-import { use, useCallback } from "react";
+import { use } from "react";
 import { KanbanBoard } from "@/components/kanban-board";
 import { PageHeader } from "@/components/page-header";
 import { QueryStatus } from "@/components/query-status";
 import { buttonVariants } from "@/components/ui/button";
-import { api } from "@/lib/api";
-import type { TaskSummary } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
-import { useApi } from "@/lib/use-api";
+import { useTeamTasks } from "@/lib/use-team-tasks";
 
 /** The team's tasks as a kanban board, one column per status. */
 export function BoardView({
@@ -20,18 +18,10 @@ export function BoardView({
 }) {
   const { organizationId, teamId } = use(params);
   const t = useT();
-  const { data, error, mutate } = useApi(
-    api.organization({ organizationId }).team({ teamId })
+  const { data, error, onChange, onRevert } = useTeamTasks(
+    organizationId,
+    teamId
   );
-  const onChange = useCallback(
-    (tasks: TaskSummary[]) => {
-      if (data) {
-        void mutate({ ...data, tasks }, { revalidate: false });
-      }
-    },
-    [data, mutate]
-  );
-  const onRevert = useCallback(() => void mutate(), [mutate]);
 
   if (error || !data) {
     return (

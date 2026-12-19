@@ -21,9 +21,9 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
-import { fetcher } from "@/lib/fetcher";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
+import { apiKey, fetchApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
 /** Copy matches docs/pages/new-organization.md and docs/pages/new-team.md. */
@@ -65,8 +65,6 @@ export function CreateForm({ kind }: { kind: keyof typeof COPY }) {
       }
       setPending(true);
       setError(null);
-      // The list the new item joins; RequireOrganization would send a stale empty one back here.
-      const list = `/api/organization${base}`;
       const res = await send(
         kind === "team"
           ? api
@@ -81,8 +79,13 @@ export function CreateForm({ kind }: { kind: keyof typeof COPY }) {
         setPending(false);
         return;
       }
-      // Fetched here: nothing on this page uses the key, so a plain `mutate(list)` would not refetch.
-      await mutate(list, fetcher(list));
+      // The list the new item joins; RequireOrganization would send a stale empty one back here.
+      // Fetched here: nothing on this page uses the key, so a plain `mutate(key)` would not refetch.
+      const list =
+        kind === "team"
+          ? api.organization({ organizationId: organizationId ?? "" })
+          : api.organization;
+      await mutate(apiKey(list), fetchApi(list));
       router.replace(`${base}/${res.data.id}`);
     },
     [base, copy, kind, organizationId, router, send, t]

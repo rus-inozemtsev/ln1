@@ -13,7 +13,10 @@ import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
 
 /** A personal task has no team and no status title (it is left out of its row). */
-type Row = Omit<TaskSummary, "teamId" | "statusTitle" | "statusColor"> & {
+type Row = Omit<
+  TaskSummary,
+  "teamId" | "teamTitle" | "statusTitle" | "statusColor"
+> & {
   teamId: string | null;
   statusTitle?: string | null;
   statusColor?: string | null;

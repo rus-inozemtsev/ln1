@@ -4,13 +4,13 @@ import { db } from "@/db";
 import {
   project,
   projectTeam,
-  status as statusTable,
   task,
   team,
   user as userTable,
 } from "@/db/tables";
 import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
+import { taskSummaries } from "@/lib/task-summaries";
 import { OrganizationService } from "@/modules/organization/service";
 import type { ProjectModel } from "@/modules/project/model";
 
@@ -148,22 +148,7 @@ export abstract class ProjectService {
   static async get(organizationId: string, projectId: string, userId: string) {
     const found = await OrganizationService.find(organizationId, userId);
     const row = await findProject(found.id, projectId);
-    const tasks = await db
-      .select({
-        id: task.id,
-        title: task.title,
-        statusId: task.statusId,
-        statusTitle: statusTable.title,
-        statusColor: statusTable.color,
-        teamId: team.id,
-        teamTitle: team.title,
-        assigneeId: task.assigneeId,
-        assigneeName: userTable.name,
-      })
-      .from(task)
-      .innerJoin(team, eq(task.teamId, team.id))
-      .leftJoin(statusTable, eq(task.statusId, statusTable.id))
-      .leftJoin(userTable, eq(task.assigneeId, userTable.id))
+    const tasks = await taskSummaries()
       .where(eq(task.projectId, row.id))
       .orderBy(asc(task.createdAt), asc(task.id));
     return { ...row, tasks };
@@ -178,8 +163,7 @@ export abstract class ProjectService {
   ) {
     const found = await OrganizationService.find(organizationId, userId);
     const row = await findProject(found.id, projectId);
-    const title =
-      body.title === undefined ? undefined : requireTitle(body.title);
+    const title = requireTitle(body.title);
     const { teamIds, leadId } = body;
     if (teamIds) {
       await requireOrganizationTeams(found.id, teamIds);

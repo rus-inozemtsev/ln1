@@ -7,11 +7,12 @@ import {
   status as statusTable,
   task,
   team,
-  user as userTable,
 } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
+import { textOrNull } from "@/lib/optional-text";
 import { requireTitle } from "@/lib/require-title";
+import { taskSummaries } from "@/lib/task-summaries";
 import { OrganizationService } from "@/modules/organization/service";
 import type { TeamModel } from "@/modules/team/model";
 
@@ -98,20 +99,7 @@ export abstract class TeamService {
     const found = await TeamService.find(organizationId, teamId, userId);
     const [statuses, tasks] = await Promise.all([
       TeamService.statuses(found.id),
-      db
-        .select({
-          id: task.id,
-          title: task.title,
-          statusId: task.statusId,
-          statusTitle: statusTable.title,
-          statusColor: statusTable.color,
-          teamId: task.teamId,
-          assigneeId: task.assigneeId,
-          assigneeName: userTable.name,
-        })
-        .from(task)
-        .leftJoin(statusTable, eq(task.statusId, statusTable.id))
-        .leftJoin(userTable, eq(task.assigneeId, userTable.id))
+      taskSummaries()
         .where(eq(task.teamId, found.id))
         .orderBy(asc(task.position), asc(task.createdAt), asc(task.id)),
     ]);
@@ -126,12 +114,8 @@ export abstract class TeamService {
     body: TeamModel["updateBody"]
   ) {
     const found = await TeamService.find(organizationId, teamId, userId);
-    const title =
-      body.title === undefined ? undefined : requireTitle(body.title);
-    const description =
-      body.description === undefined
-        ? undefined
-        : body.description.trim() || null;
+    const title = requireTitle(body.title);
+    const description = textOrNull(body.description);
     return one(
       await db
         .update(team)

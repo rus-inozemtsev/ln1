@@ -4,7 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { mutate } from "swr";
 import { api } from "@/lib/api";
-import { useApi } from "@/lib/use-api";
+import { apiKey, useApi } from "@/lib/use-api";
 import { useSend } from "@/lib/use-send";
 
 const LAST_ORGANIZATION = "last-organization";
@@ -32,7 +32,7 @@ export function RequireOrganization() {
     if (invite) {
       void send(api.invite({ inviteId: invite.id }).accept.post()).then(
         async () => {
-          await mutate("/api/organization");
+          await mutate(apiKey(api.organization));
           router.replace(`/${invite.organizationId}`);
         }
       );

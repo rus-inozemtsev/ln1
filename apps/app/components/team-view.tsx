@@ -2,16 +2,14 @@
 
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
-import { use, useCallback } from "react";
+import { use } from "react";
 import { PageHeader } from "@/components/page-header";
 import { PageStatus } from "@/components/page-status";
 import { QueryStatus } from "@/components/query-status";
 import { TaskList } from "@/components/task-list";
 import { buttonVariants } from "@/components/ui/button";
-import { api } from "@/lib/api";
-import type { TeamWithTasks } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
-import { useApi } from "@/lib/use-api";
+import { useTeamTasks } from "@/lib/use-team-tasks";
 
 export function TeamView({
   params,
@@ -20,18 +18,10 @@ export function TeamView({
 }) {
   const { organizationId, teamId } = use(params);
   const t = useT();
-  const { data, error, mutate } = useApi(
-    api.organization({ organizationId }).team({ teamId })
+  const { data, error, onChange, onRevert } = useTeamTasks(
+    organizationId,
+    teamId
   );
-
-  const onChange = useCallback(
-    (tasks: TeamWithTasks["tasks"]) =>
-      void mutate((current) => current && { ...current, tasks }, {
-        revalidate: false,
-      }),
-    [mutate]
-  );
-  const onRevert = useCallback(() => void mutate(), [mutate]);
 
   if (error || !data) {
     return (

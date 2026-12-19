@@ -10,6 +10,7 @@ import {
 } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
+import { contentOrNull } from "@/lib/optional-text";
 import { requireTitle } from "@/lib/require-title";
 import type { DriveModel } from "@/modules/drive/model";
 import { OrganizationService } from "@/modules/organization/service";
@@ -250,12 +251,8 @@ export abstract class DriveService {
   ) {
     const space = await findSpace(spaceId, userId);
     const found = await findDocument(space, documentId);
-    const title =
-      body.title === undefined ? undefined : requireTitle(body.title);
-    let content: string | null | undefined;
-    if (body.content !== undefined) {
-      content = body.content.trim() ? body.content : null;
-    }
+    const title = requireTitle(body.title);
+    const content = contentOrNull(body.content);
     await db
       .update(document)
       .set({ title, content, updatedAt: new Date() })

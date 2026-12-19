@@ -1,55 +1,9 @@
-// Mirrors `AnnotationModel` in apps/api. Positions are fractions of the image's width (x) and height (y); sizes are fractions of its width.
-export type AnnotationColor =
-  | "red"
-  | "amber"
-  | "emerald"
-  | "blue"
-  | "black"
-  | "white";
+import type { AnnotationModel } from "@/modules/annotation/model";
 
-interface Box {
-  color: AnnotationColor;
-  h: number;
-  id: string;
-  w: number;
-  x: number;
-  y: number;
-}
-
-export type Shape =
-  | {
-      type: "arrow";
-      id: string;
-      x1: number;
-      y1: number;
-      x2: number;
-      y2: number;
-      color: AnnotationColor;
-      width: number;
-    }
-  | (Box & { type: "rect" | "ellipse"; width: number })
-  | (Box & { type: "highlight" })
-  | {
-      type: "pen";
-      id: string;
-      points: number[];
-      color: AnnotationColor;
-      width: number;
-    }
-  | {
-      type: "text";
-      id: string;
-      x: number;
-      y: number;
-      text: string;
-      color: AnnotationColor;
-      size: number;
-    };
-
-export interface Annotation {
-  shapes: Shape[];
-  v: 1;
-}
+/** An image's drawing, as `AnnotationModel` in apps/api validates it. Positions are fractions of the image's width (x) and height (y); sizes are fractions of its width. */
+export type Annotation = (typeof AnnotationModel)["data"]["static"];
+export type Shape = Annotation["shapes"][number];
+export type AnnotationColor = Shape["color"];
 
 /** Tailwind palette values; the canvas cannot read CSS variables. */
 export const annotationColors: Record<AnnotationColor, string> = {
