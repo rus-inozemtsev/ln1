@@ -24,6 +24,7 @@ export interface TaskSummary {
   assigneeId: string | null;
   assigneeName: string | null;
   id: string;
+  statusColor: string | null;
   statusId: string | null;
   statusTitle: string | null;
   teamId: string;

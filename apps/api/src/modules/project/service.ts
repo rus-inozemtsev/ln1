@@ -154,6 +154,7 @@ export abstract class ProjectService {
         title: task.title,
         statusId: task.statusId,
         statusTitle: statusTable.title,
+        statusColor: statusTable.color,
         teamId: team.id,
         teamTitle: team.title,
         assigneeId: task.assigneeId,

@@ -226,6 +226,7 @@ function TaskEditor({
       void save(change),
     [save]
   );
+  const statusColor = statuses?.find((s) => s.id === task.statusId)?.color;
 
   const saveTitle = useCallback(
     (title: string) => void save({ title }),
@@ -295,6 +296,11 @@ function TaskEditor({
             {statuses ? (
               <label className="text-muted-foreground flex items-center gap-2 text-sm">
                 {t("Status")}
+                {statusColor ? (
+                  <span
+                    className={`size-2.5 shrink-0 rounded-full bg-${statusColor}`}
+                  />
+                ) : null}
                 <select
                   className={fieldClass}
                   onChange={onStatusChange}

@@ -12,9 +12,10 @@ import { useT } from "@/lib/i18n";
 import { useSend } from "@/lib/use-send";
 
 /** A personal task has no team and no status title (it is left out of its row). */
-type Row = Omit<TaskSummary, "teamId" | "statusTitle"> & {
+type Row = Omit<TaskSummary, "teamId" | "statusTitle" | "statusColor"> & {
   teamId: string | null;
   statusTitle?: string | null;
+  statusColor?: string | null;
   teamTitle?: string;
 };
 
@@ -72,7 +73,10 @@ export function TaskList<T extends Row>({
       ) : null}
       <span className="min-w-0 flex-1 truncate font-medium">{task.title}</span>
       {statuses || task.statusTitle === undefined ? null : (
-        <span className="text-muted-foreground hidden shrink-0 text-xs sm:inline">
+        <span className="text-muted-foreground hidden shrink-0 items-center gap-1.5 text-xs sm:flex">
+          {task.statusColor ? (
+            <span className={`size-2 rounded-full bg-${task.statusColor}`} />
+          ) : null}
           {task.statusTitle ?? t("No status")}
         </span>
       )}
@@ -142,9 +146,15 @@ export function TaskList<T extends Row>({
         if (!first) {
           return null;
         }
+        const color = statuses.find((s) => s.title === status)?.color;
         return (
           <section className="flex flex-col gap-1" key={status}>
             <h2 className="bg-muted flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium">
+              {color ? (
+                <span
+                  className={`size-2.5 shrink-0 rounded-full bg-${color}`}
+                />
+              ) : null}
               {status || t("No status")}
               <span className="text-muted-foreground font-normal">
                 {items.length}

@@ -225,6 +225,7 @@ export abstract class OrganizationService {
         title: task.title,
         statusId: task.statusId,
         statusTitle: statusTable.title,
+        statusColor: statusTable.color,
         teamId: team.id,
         teamTitle: team.title,
         assigneeId: task.assigneeId,

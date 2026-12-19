@@ -104,6 +104,7 @@ export abstract class TeamService {
           title: task.title,
           statusId: task.statusId,
           statusTitle: statusTable.title,
+          statusColor: statusTable.color,
           teamId: task.teamId,
           assigneeId: task.assigneeId,
           assigneeName: userTable.name,

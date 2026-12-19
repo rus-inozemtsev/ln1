@@ -157,6 +157,7 @@ export function KanbanBoard({
           ...i,
           statusId,
           statusTitle: statuses.find((s) => s.id === statusId)?.title ?? null,
+          statusColor: statuses.find((s) => s.id === statusId)?.color ?? null,
         })),
       };
       onChange(
