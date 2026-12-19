@@ -63,7 +63,12 @@ export function StatusView({
       <SortableList flat items={data} label={statusTitle} onReorder={reorder}>
         {(status) => (
           <div className="flex items-center justify-between gap-4 py-1 pr-3 pl-2">
-            <span className="truncate">{status.title}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span
+                className={`size-3 shrink-0 rounded-full bg-${status.color}`}
+              />
+              <span className="truncate">{status.title}</span>
+            </span>
             <div className="flex shrink-0 items-center gap-2">
               <StatusDialog
                 onSaved={refresh}

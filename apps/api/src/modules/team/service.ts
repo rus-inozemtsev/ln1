@@ -79,7 +79,11 @@ export abstract class TeamService {
   /** The team's statuses in board order. */
   static statuses(teamId: string) {
     return db
-      .select({ id: statusTable.id, title: statusTable.title })
+      .select({
+        id: statusTable.id,
+        title: statusTable.title,
+        color: statusTable.color,
+      })
       .from(statusTable)
       .where(eq(statusTable.teamId, teamId))
       .orderBy(

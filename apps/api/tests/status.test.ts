@@ -21,9 +21,19 @@ test("statuses are added, reordered, renamed and deleted", async () => {
   ).toBe(204);
   expect((await api("GET", path)).json[0].id).toBe(added.id);
 
+  expect(added.color).toBe("gray-500");
   expect(
-    (await api("PATCH", `${path}/${added.id}`, { title: "QA" })).json.title
-  ).toBe("QA");
+    (
+      await api("PATCH", `${path}/${added.id}`, {
+        title: "QA",
+        color: "teal-300",
+      })
+    ).json
+  ).toMatchObject({ title: "QA", color: "teal-300" });
+  expect(
+    (await api("PATCH", `${path}/${added.id}`, { title: "QA", color: "pink" }))
+      .status
+  ).toBe(422);
   expect((await api("DELETE", `${path}/${added.id}`)).status).toBe(200);
   expect((await api("DELETE", `${path}/${added.id}`)).status).toBe(404);
 });

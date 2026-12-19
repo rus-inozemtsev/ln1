@@ -177,6 +177,7 @@ export const ru: Record<string, string> = {
   "Team not found": "Команда не найдена",
   "Create status": "Создать статус",
   "Edit status": "Изменить статус",
+  Color: "Цвет",
   "Could not create team": "Не удалось создать команду",
   "Create team": "Создать команду",
   "Could not create folder": "Не удалось создать папку",

@@ -50,6 +50,8 @@ export interface Task {
 }
 
 export interface Status {
+  /** A preset from `statusColors`. */
+  color: string;
   id: string;
   title: string;
 }

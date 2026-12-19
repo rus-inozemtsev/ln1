@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import type { Status } from "@/lib/api-types";
 import { formValue } from "@/lib/form-value";
 import { useT } from "@/lib/i18n";
+import { statusColors } from "@/lib/status-colors";
 import { useSend } from "@/lib/use-send";
 
 /**
@@ -38,7 +39,7 @@ export function StatusDialog({
       const res = await send(
         status ? "PATCH" : "POST",
         status ? `${base}/${status.id}` : base,
-        { title }
+        { title, color: formValue(form, "color") }
       );
       if (res?.status === 404) {
         return status ? t("Status not found") : t("Team not found");
@@ -70,6 +71,26 @@ export function StatusDialog({
         {t("Title")}
         <Input autoFocus defaultValue={status?.title} name="title" required />
       </label>
+      <fieldset className="flex flex-col gap-1.5 text-sm">
+        <legend className="mb-1.5">{t("Color")}</legend>
+        <div className="grid w-fit grid-cols-8 gap-1.5">
+          {statusColors.map((color) => (
+            <label
+              className={`size-6 cursor-pointer rounded-full bg-${color} ring-offset-background has-checked:ring-ring has-focus-visible:outline-ring has-checked:ring-2 has-checked:ring-offset-2 has-focus-visible:outline-2`}
+              key={color}
+            >
+              <input
+                aria-label={color}
+                className="sr-only"
+                defaultChecked={color === (status?.color ?? "gray-500")}
+                name="color"
+                type="radio"
+                value={color}
+              />
+            </label>
+          ))}
+        </div>
+      </fieldset>
     </FormDialog>
   );
 }

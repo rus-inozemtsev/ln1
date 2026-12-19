@@ -206,6 +206,7 @@ export function KanbanBoard({
         <div className="flex items-start gap-3 overflow-x-auto pb-2">
           {visible.map((column) => (
             <Column
+              color={"color" in column ? column.color : undefined}
               id={column.id}
               key={column.id}
               newHref={`/${organizationId}/${teamId}/new${column.id === NONE ? "" : `?status=${column.id}`}`}
@@ -226,12 +227,15 @@ export function KanbanBoard({
 
 function Column({
   id,
+  color,
   title,
   tasks,
   taskHref,
   newHref,
 }: {
   id: string;
+  /** No dot for the "No status" column. */
+  color?: string;
   title: string;
   tasks: TaskSummary[];
   /** A task's link is this plus `/<task id>`. */
@@ -245,6 +249,9 @@ function Column({
   return (
     <section className="bg-muted/50 flex w-64 shrink-0 flex-col gap-2 rounded-lg p-2">
       <h2 className="flex items-center gap-2 px-1 text-sm font-medium">
+        {color ? (
+          <span className={`size-2.5 shrink-0 rounded-full bg-${color}`} />
+        ) : null}
         {title}
         <span className="text-muted-foreground">{tasks.length}</span>
         <Link

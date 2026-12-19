@@ -8,6 +8,8 @@ export const status = pgTable(
       .primaryKey()
       .$defaultFn(() => Bun.randomUUIDv7()),
     title: text("title").notNull(),
+    /** A preset from `statusColors`. */
+    color: text("color").notNull().default("gray-500"),
     teamId: text("team_id")
       .notNull()
       .references(() => team.id, { onDelete: "cascade" }),

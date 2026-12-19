@@ -1,0 +1,1 @@
+ALTER TABLE "status" ADD COLUMN "color" text DEFAULT 'gray-500' NOT NULL;

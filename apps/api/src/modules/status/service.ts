@@ -5,7 +5,10 @@ import { status as statusTable } from "@/db/tables";
 import { isUuid } from "@/lib/is-uuid";
 import { one } from "@/lib/one";
 import { requireTitle } from "@/lib/require-title";
+import type { StatusModel } from "@/modules/status/model";
 import { TeamService } from "@/modules/team/service";
+
+type StatusBody = typeof StatusModel.statusBody.static;
 
 export abstract class StatusService {
   /** Whether `statusId` is a status (board column) of the team. */
@@ -30,20 +33,25 @@ export abstract class StatusService {
     organizationId: string,
     teamId: string,
     userId: string,
-    rawTitle: string
+    body: StatusBody
   ) {
     const found = await TeamService.find(organizationId, teamId, userId);
-    const title = requireTitle(rawTitle);
+    const title = requireTitle(body.title);
     return one(
       await db
         .insert(statusTable)
         .values({
           title,
+          color: body.color,
           teamId: found.id,
           // New statuses go last.
           position: sql`(SELECT coalesce(max(${statusTable.position}), -1) + 1 FROM ${statusTable} WHERE ${statusTable.teamId} = ${found.id})`,
         })
-        .returning({ id: statusTable.id, title: statusTable.title })
+        .returning({
+          id: statusTable.id,
+          title: statusTable.title,
+          color: statusTable.color,
+        })
     );
   }
 
@@ -76,25 +84,29 @@ export abstract class StatusService {
     });
   }
 
-  static async rename(
+  static async update(
     organizationId: string,
     teamId: string,
     statusId: string,
     userId: string,
-    rawTitle: string
+    body: StatusBody
   ) {
     const found = await TeamService.find(organizationId, teamId, userId);
     if (!isUuid(statusId)) {
       throw status(404, "Not Found");
     }
-    const title = requireTitle(rawTitle);
+    const title = requireTitle(body.title);
     const [updated] = await db
       .update(statusTable)
-      .set({ title })
+      .set({ title, color: body.color })
       .where(
         and(eq(statusTable.id, statusId), eq(statusTable.teamId, found.id))
       )
-      .returning({ id: statusTable.id, title: statusTable.title });
+      .returning({
+        id: statusTable.id,
+        title: statusTable.title,
+        color: statusTable.color,
+      });
     if (!updated) {
       throw status(404, "Not Found");
     }

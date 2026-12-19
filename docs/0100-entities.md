@@ -16,7 +16,7 @@ A project is a larger piece of work in an organization, for example a launch. It
 
 ## Status
 
-A status is a column of the team's board, for example Todo or Done. The team orders its statuses; the board shows its columns in that order.
+A status is a column of the team's board, for example Todo or Done. The team orders its statuses; the board shows its columns in that order. Each status has a color picked from 64 presets; the board and the status list show it as a dot.
 
 ## Task
 

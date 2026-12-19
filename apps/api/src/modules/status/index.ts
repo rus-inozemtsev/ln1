@@ -18,13 +18,8 @@ export const statusController = new Elysia({
   .post(
     "",
     ({ user, params, body }) =>
-      StatusService.create(
-        params.organizationId,
-        params.teamId,
-        user.id,
-        body.title
-      ),
-    { auth: true, body: StatusModel.titleBody }
+      StatusService.create(params.organizationId, params.teamId, user.id, body),
+    { auth: true, body: StatusModel.statusBody }
   )
   .put(
     "/order",
@@ -42,14 +37,14 @@ export const statusController = new Elysia({
   .patch(
     "/:statusId",
     ({ user, params, body }) =>
-      StatusService.rename(
+      StatusService.update(
         params.organizationId,
         params.teamId,
         params.statusId,
         user.id,
-        body.title
+        body
       ),
-    { auth: true, body: StatusModel.titleBody }
+    { auth: true, body: StatusModel.statusBody }
   )
   .delete(
     "/:statusId",

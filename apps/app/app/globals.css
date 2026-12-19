@@ -4,6 +4,9 @@
 @import "fumadocs-ui/css/shadcn.css";
 @import "fumadocs-ui/css/preset.css";
 
+/* Status colors are built at runtime (`bg-${color}`), keep in step with `lib/status-colors.ts`. */
+@source inline("bg-{gray,red,orange,yellow,green,teal,blue,violet}-{200,300,400,500,600,700,800,900}");
+
 @custom-variant dark (&:is(.dark *));
 
 /* Fumadocs: the site's orange accent for active links, the rest from the Tailwind palette. */

@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1a8c2584-2d17-4a0a-ba39-2b08ad78f8af",
+  "prevIds": ["18f3d532-4e7e-4ad7-b03a-94ee60750a1b"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "status", "color"],
+      "writes": [
+        "s|col|public.status.color",
+        "n|col|public.status.color",
+        "e|col|public.status.color"
+      ],
+      "reads": ["n|tbl|public.status", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "status",
+        "name": "color",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'gray-500'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
