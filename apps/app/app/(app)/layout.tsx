@@ -24,6 +24,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
               orientation="vertical"
             />
           </div>
+          {/* PageHeader portals the page's breadcrumbs and actions here. */}
+          <div className="flex min-w-0 flex-1 pr-4" id="page-header" />
         </header>
         <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
       </SidebarInset>

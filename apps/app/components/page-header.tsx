@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -11,7 +12,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
-/** The bar atop every page: breadcrumbs ending in the page title (its h1), then the page's actions. */
+/** The bar atop every page, rendered into the layout header next to the sidebar trigger: breadcrumbs ending in the page title (its h1), then the page's actions. */
 export function PageHeader({
   crumbs,
   children,
@@ -19,8 +20,16 @@ export function PageHeader({
   crumbs: { title: ReactNode; href?: string }[];
   children?: ReactNode;
 }) {
-  return (
-    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pb-2">
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(
+    () => setSlot(document.querySelector<HTMLElement>("#page-header")),
+    []
+  );
+  if (!slot) {
+    return null;
+  }
+  return createPortal(
+    <div className="flex min-w-0 flex-1 items-center justify-between gap-4">
       <Breadcrumb className="min-w-0">
         <BreadcrumbList className="text-sm">
           {crumbs.map((crumb, i) => (
@@ -42,7 +51,8 @@ export function PageHeader({
       {children ? (
         <div className="flex items-center gap-1">{children}</div>
       ) : null}
-    </div>
+    </div>,
+    slot
   );
 }
 

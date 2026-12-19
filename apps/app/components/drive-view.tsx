@@ -70,20 +70,17 @@ export function DriveView({ personal = false }: { personal?: boolean }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b pb-2">
-        <DriveBreadcrumbs base={base} path={data.path} rootTitle={rootTitle} />
-        <div className="flex items-center gap-1">
-          <NewFolderDialog
-            onCreated={refresh}
-            parentId={folderId}
-            space={space}
-          />
-          <Button onClick={newDocument} size="sm" variant="ghost">
-            <PlusIcon />
-            {t("New document")}
-          </Button>
-        </div>
-      </div>
+      <DriveBreadcrumbs base={base} path={data.path} rootTitle={rootTitle}>
+        <NewFolderDialog
+          onCreated={refresh}
+          parentId={folderId}
+          space={space}
+        />
+        <Button onClick={newDocument} size="sm" variant="ghost">
+          <PlusIcon />
+          {t("New document")}
+        </Button>
+      </DriveBreadcrumbs>
       {createError ? (
         <p className="text-destructive text-sm">{createError}</p>
       ) : null}

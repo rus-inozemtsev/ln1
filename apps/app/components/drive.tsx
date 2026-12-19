@@ -1,15 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { Fragment } from "react";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
+import type { ReactNode } from "react";
+import { PageHeader } from "@/components/page-header";
 import type { FolderSummary } from "@/lib/api-types";
 import { useT } from "@/lib/i18n";
 
@@ -40,46 +32,27 @@ export function driveSpace(
   };
 }
 
-/** Top level › folders › `current` (a document's title); the last item is the open page. */
+/** Top level › folders › `current` (a document's title) in the page header, followed by the page's actions. */
 export function DriveBreadcrumbs({
   base,
   rootTitle,
   path,
   current,
+  children,
 }: {
   base: string;
   rootTitle: string;
   path: FolderSummary[];
   current?: string;
+  children?: ReactNode;
 }) {
   const t = useT();
-  const items = [
+  const crumbs: { title: ReactNode; href?: string }[] = [
     { title: t(rootTitle), href: `${base}/folder` },
     ...path.map((f) => ({ title: f.title, href: `${base}/folder/${f.id}` })),
   ];
   if (current !== undefined) {
-    items.push({ title: current, href: "" });
+    crumbs.push({ title: current });
   }
-  return (
-    <Breadcrumb>
-      <BreadcrumbList className="text-sm">
-        {items.map((item, i) => (
-          <Fragment key={item.href || "current"}>
-            {i > 0 && <BreadcrumbSeparator />}
-            <BreadcrumbItem>
-              {i === items.length - 1 ? (
-                <BreadcrumbPage className="font-medium">
-                  {item.title}
-                </BreadcrumbPage>
-              ) : (
-                <BreadcrumbLink render={<Link href={item.href} />}>
-                  {item.title}
-                </BreadcrumbLink>
-              )}
-            </BreadcrumbItem>
-          </Fragment>
-        ))}
-      </BreadcrumbList>
-    </Breadcrumb>
-  );
+  return <PageHeader crumbs={crumbs}>{children}</PageHeader>;
 }

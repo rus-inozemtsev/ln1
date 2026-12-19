@@ -106,13 +106,12 @@ function DocumentEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex min-h-11 items-center justify-between gap-4 border-b pb-2">
-        <DriveBreadcrumbs
-          base={base}
-          current={doc.title}
-          path={doc.path}
-          rootTitle={rootTitle}
-        />
+      <DriveBreadcrumbs
+        base={base}
+        current={doc.title}
+        path={doc.path}
+        rootTitle={rootTitle}
+      >
         <DriveItemMenu
           item={doc}
           kind="document"
@@ -120,7 +119,7 @@ function DocumentEditor({
           onRenamed={onRenamed}
           space={space}
         />
-      </div>
+      </DriveBreadcrumbs>
       {/* Remounted after a rename from the menu, so it shows the new title. */}
       <TitleInput key={doc.title} onSave={saveTitle} value={doc.title} />
       {/* shortcut: closing the tab within the debounce loses the last edit, add a beforeunload flush if that bites */}
