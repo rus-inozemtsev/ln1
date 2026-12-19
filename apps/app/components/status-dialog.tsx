@@ -73,10 +73,10 @@ export function StatusDialog({
       </label>
       <fieldset className="flex flex-col gap-1.5 text-sm">
         <legend className="mb-1.5">{t("Color")}</legend>
-        <div className="grid w-fit grid-cols-8 gap-1.5">
+        <div className="grid grid-cols-8 gap-2">
           {statusColors.map((color) => (
             <label
-              className={`size-6 cursor-pointer rounded-full bg-${color} ring-offset-background has-checked:ring-ring has-focus-visible:outline-ring has-checked:ring-2 has-checked:ring-offset-2 has-focus-visible:outline-2`}
+              className={`aspect-square cursor-pointer rounded-full bg-${color} ring-offset-background has-checked:ring-ring has-focus-visible:outline-ring has-checked:ring-2 has-checked:ring-offset-2 has-focus-visible:outline-2`}
               key={color}
             >
               <input
